@@ -1,0 +1,171 @@
+<?php
+/**
+ * Site configuration. Copy this file to config.php and edit the values.
+ * Конфигурация сайта. Скопируйте файл в config.php и поправьте значения.
+ *
+ * install.php does the copying and asks these questions in a browser; editing by hand is
+ * the same thing, only shorter.
+ * install.php делает копию сам и задаёт эти вопросы в браузере; правка руками — то же
+ * самое, только короче.
+ *
+ * Every constant is optional: the engine has a fallback for each (see core/Config.php).
+ * The two you must set are CALENDAR_NAME and the calendar source.
+ * Все константы необязательны: у каждой в движке есть значение по умолчанию
+ * (см. core/Config.php). Обязательно задать две — CALENDAR_NAME и источник календаря.
+ */
+declare(strict_types=1);
+
+/* ------------------------------------------------------------------ *
+ * 1. Who the site is about
+ * ------------------------------------------------------------------ */
+
+// Название общины: шапка, подвал, заголовок страницы, страница 404.
+// The community name: header, footer, page title, 404 page.
+const CALENDAR_NAME = 'Расписание общины';
+
+// Язык интерфейса: 'ru' или 'en'. Список языков — в lang/.
+// Interface language: 'ru' or 'en'. The languages live in lang/.
+const LANGUAGE = 'ru';
+
+// Часовой пояс, в который приводятся все даты из календаря.
+// Примеры: Europe/Moscow, Europe/Berlin, Asia/Jerusalem, America/New_York.
+// The time zone every feed date is converted to.
+// Examples: Europe/Moscow, Europe/Berlin, Asia/Jerusalem, America/New_York.
+const TIMEZONE = 'Europe/Moscow';
+
+/* ------------------------------------------------------------------ *
+ * 2. Where the events come from
+ * ------------------------------------------------------------------ */
+
+// Публичный адрес календаря в формате iCal (.ics).
+// Public iCalendar (.ics) address of the calendar.
+const CALENDAR_URL = 'https://calendar.google.com/calendar/ical/YOUR_CALENDAR_ID/public/basic.ics';
+
+// Локальный файл .ics: если путь задан, сеть не используется и CALENDAR_URL игнорируется.
+// Путь можно писать от корня проекта: 'data/calendar.ics'.
+// A local .ics file: when set, no network is used and CALENDAR_URL is ignored.
+// A path may start at the project root: 'data/calendar.ics'.
+const CALENDAR_FILE = '';
+
+/* ------------------------------------------------------------------ *
+ * 3. How much is shown
+ * ------------------------------------------------------------------ */
+
+// Сколько секунд скачанный .ics считается свежим, прежде чем сайт пойдёт за ним снова.
+// How many seconds a downloaded .ics stays fresh before the site asks for it again.
+const CACHE_LIFETIME = 300;
+
+// Сколько секунд ждём ответа источника, прежде чем показать прошлую копию.
+// How long to wait for the source before showing the previous copy.
+const FETCH_TIMEOUT = 10;
+
+// Насколько далеко в прошлое ещё показываем события: идущее сейчас не должно исчезать.
+// How far into the past events are still shown: an ongoing one must not vanish.
+const RECENT_HOURS = 2;
+
+// Сколько месяцев рисует сетка календаря.
+// How many months the calendar grid draws.
+const MONTHS_TO_SHOW = 2;
+
+// Показывать месяцы без событий (текущий месяц виден всегда).
+// Show months without events (the current month is always visible).
+const SHOW_EMPTY_MONTHS = false;
+
+// Первый день недели в сетке: 1 — понедельник, 7 — воскресенье.
+// The first day of the week in the grid: 1 is Monday, 7 is Sunday.
+const WEEK_START = 1;
+
+// Длинное название в плашке: true — переносить, false — обрезать многоточием.
+// A long chip title: true wraps it, false cuts it with an ellipsis.
+const CALENDAR_TITLE_WRAP = true;
+
+// Сколько символов описания попадает в подсказку.
+// How many description characters fit into the tooltip.
+const TOOLTIP_DESCRIPTION_LIMIT = 300;
+
+/* ------------------------------------------------------------------ *
+ * 4. What counts as important
+ * ------------------------------------------------------------------ */
+
+/*
+ * Категории событий — одна карта на две задачи: фильтры на странице и выбор главного
+ * события на первом экране.
+ * Event categories — one map for two jobs: the page filters and the featured event on the
+ * first screen.
+ *
+ * id       — попадает в адрес (?type[]=service), менять не стоит | goes into the URL, do not rename
+ * keywords — фрагменты названия в нижнем регистре | lowercase title fragments
+ * weight   — чем выше, тем важнее событие | the higher, the more important
+ * labels   — подпись для каждого языка | a label per language
+ *
+ * Событие попадает в категорию с наибольшим весом среди совпавших слов, поэтому порядок
+ * записей не важен.
+ * An event lands in the category with the highest weight among the matched words, so the
+ * order of the entries does not matter.
+ */
+const EVENT_CATEGORIES = [
+    'service' => [
+        'keywords' => ['богослуж', 'служба', 'литург'],
+        'weight' => 100,
+        'labels' => ['ru' => 'Богослужения', 'en' => 'Services'],
+    ],
+    'study' => [
+        'keywords' => ['охв', 'основы', 'оглаш'],
+        'weight' => 90,
+        'labels' => ['ru' => 'Оглашение', 'en' => 'Catechumens'],
+    ],
+    'bible' => [
+        'keywords' => ['библейск', 'групп'],
+        'weight' => 60,
+        'labels' => ['ru' => 'Библейские беседы', 'en' => 'Bible study'],
+    ],
+    'youth' => [
+        'keywords' => ['молодёж', 'молодеж'],
+        'weight' => 50,
+        'labels' => ['ru' => 'Молодёжь', 'en' => 'Youth'],
+    ],
+    'confession' => [
+        'keywords' => ['исповед'],
+        'weight' => 10,
+        'labels' => ['ru' => 'Исповедь', 'en' => 'Confession'],
+    ],
+    // Категория для всего, что не совпало ни с одним словом выше.
+    // The category for anything that matched no keyword above.
+    'other' => [
+        'keywords' => [],
+        'weight' => 20,
+        'labels' => ['ru' => 'Другое', 'en' => 'Other'],
+    ],
+];
+
+// Категория по умолчанию для событий без совпадений.
+// The default category for events without a match.
+const FALLBACK_CATEGORY = 'other';
+
+// Ниже этого веса событие не выбирается главным на первый экран.
+// Below this weight an event is never chosen as the featured one.
+const FEATURED_MIN_PRIORITY = 40;
+
+/* ------------------------------------------------------------------ *
+ * 5. Appearance
+ * ------------------------------------------------------------------ */
+
+// Шапка: 'text' — название словами, 'logo' — картинка из BRAND_LOGO.
+// Header: 'text' prints the name, 'logo' shows the image from BRAND_LOGO.
+const BRAND_MODE = 'text';
+
+// Путь к логотипу от корня проекта; пропорции сохраняются автоматически.
+// Logo path from the project root; its proportions are preserved automatically.
+const BRAND_LOGO = '';
+
+// Показывать меню ещё и в подвале.
+// Show the menu in the footer as well.
+const MENU_IN_FOOTER = true;
+
+/* ------------------------------------------------------------------ *
+ * 6. Troubleshooting
+ * ------------------------------------------------------------------ */
+
+// Показывать ошибки PHP на странице. На рабочем сайте должно быть false.
+// Show PHP errors on the page. Must be false on a live site.
+const APP_DEBUG = false;

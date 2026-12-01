@@ -1,0 +1,38 @@
+/*
+ * Donations module styles. Loaded by the module itself through the head.assets zone,
+ * so a site without the module never downloads these rules.
+ * Стили модуля пожертвований. Подключает сам модуль через зону head.assets, поэтому сайт
+ * без модуля эти правила не скачивает.
+ *
+ * Class names keep the .donations prefix: they must not collide with the theme.
+ * Имена классов держат префикс .donations, чтобы не столкнуться с темой.
+ */
+.donations {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 30px 0;
+}
+.donations h3 {
+    font-family: var(--font-title);
+    font-size: 26px;
+    color: var(--yellow);
+    margin: 0 0 6px;
+}
+.donations .intro { color: #bbb; margin: 0 0 16px; }
+.donations ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: #ddd; }
+.donations .kind { color: var(--muted); font-size: 13px; }
+.donations code { background: #222; padding: 3px 7px; border-radius: 6px; font-size: 13px; }
+.donations .note { color: #999; font-size: 13px; }
+.donations .more { margin: 16px 0 0; }
+.donations .more a { color: var(--primary); }
+.donations .qr { flex-basis: 100%; margin-top: 8px; }
+.donations .qr img {
+    max-width: 180px;
+    height: auto;
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px;
+}

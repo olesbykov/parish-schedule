@@ -1,0 +1,15 @@
+# Local configuration with the calendar address and module secrets
+config.php
+modules/*/config.php
+
+# Composer dependencies: restored with "composer install"
+/vendor/
+
+# Runtime data: downloaded .ics, rendered fragments, logs
+/cache/
+/logs/
+
+# Editor and OS noise
+.DS_Store
+*.log
+*.swp

@@ -1,0 +1,14 @@
+{
+    "name": "parish/schedule",
+    "description": "Event schedule website for a parish, built from a public iCalendar (.ics) feed. No database, no admin panel.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-mbstring": "*",
+        "sabre/vobject": "^4.6"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,291 @@
+<?php
+/**
+ * Module loader: zones, pages, menu items and failure isolation.
+ * Загрузчик модулей: зоны, страницы, пункты меню и изоляция сбоев.
+ *
+ * A module is a folder under modules/ with a module.php that returns a manifest array.
+ * Модуль — папка в modules/ с файлом module.php, который возвращает манифест.
+ *
+ * Rules the loader enforces:
+ * Правила, которые соблюдает загрузчик:
+ *  - a module never reads another module, only the core passes data;
+ *    модуль никогда не читает другой модуль, данные передаёт только ядро;
+ *  - a broken module disappears from the page instead of breaking the site;
+ *    сломанный модуль исчезает со страницы, а не ломает сайт;
+ *  - the error goes to logs/modules.log and never to the visitor, because the message may
+ *    contain a path or part of a token;
+ *    ошибка идёт в logs/modules.log и никогда посетителю: сообщение может содержать путь
+ *    или часть токена;
+ *  - the core caches rendered fragments, the module only declares a lifetime.
+ *    ядро кеширует готовые фрагменты, модуль объявляет только время жизни.
+ */
+declare(strict_types=1);
+
+final class Modules
+{
+    /**
+     * Contract version. A module built for another version is skipped, not guessed at.
+     * Версия контракта. Модуль под другую версию пропускается, а не угадывается.
+     */
+    public const CONTRACT = 1;
+
+    /**
+     * Zones a module may attach to. The list is closed on purpose: a theme renders exactly
+     * these places, so no module can invent a spot nobody displays.
+     * Зоны, к которым может подключаться модуль. Список закрыт намеренно: тема рисует
+     * ровно эти места, и модуль не может придумать точку, которую никто не выводит.
+     */
+    public const ZONES = [
+        'head.meta',        // <head>: meta tags, canonical, structured data | мета-теги в <head>
+        'head.assets',      // <head>: extra css | дополнительный CSS
+        'header.brand',     // inside the header, next to the site name | в шапке рядом с названием
+        'nav.header',       // header navigation items | пункты меню в шапке
+        'above_schedule',   // before the schedule section | перед разделом расписания
+        'below_schedule',   // after the schedule section | после раздела расписания
+        'footer.top',       // above the footer text | над подписью в подвале
+        'nav.footer',       // footer navigation items | пункты меню в подвале
+        'body.end',         // before </body>: counters, scripts | перед </body>
+    ];
+
+    private static ?self $instance = null;
+
+    /** @var array<string, array<string, mixed>> id => manifest */
+    private array $manifests = [];
+    /** @var array<string, mixed> */
+    private array $context = [];
+
+    private function __construct(private readonly Cache $cache)
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public static function boot(Cache $cache, array $context): self
+    {
+        $self = new self($cache);
+        $self->context = $context;
+        $self->manifests = $self->discover();
+        self::$instance = $self;
+        return $self;
+    }
+
+    public static function instance(): self
+    {
+        if (self::$instance === null) {
+            throw new RuntimeException('Modules::boot() must be called before any module call.');
+        }
+        return self::$instance;
+    }
+
+    /**
+     * Rendered HTML of a zone, or an empty string when no module fills it.
+     * HTML зоны или пустая строка, если её никто не заполняет.
+     *
+     * The theme wraps a zone in its own markup only when the result is not empty, so an
+     * unfilled zone leaves no empty block behind.
+     * Тема оборачивает зону в свою разметку только при непустом результате, поэтому
+     * незаполненная зона не оставляет пустой блок.
+     */
+    public function zone(string $zone): string
+    {
+        if (!in_array($zone, self::ZONES, true)) {
+            $this->log('unknown zone requested: ' . $zone);
+            return '';
+        }
+        $html = '';
+        foreach ($this->manifests as $manifest) {
+            $render = $manifest['zones'][$zone] ?? null;
+            if (!is_callable($render)) {
+                continue;
+            }
+            $html .= $this->render(
+                $manifest,
+                'zone:' . $zone,
+                fn(): string => (string)$render($this->moduleContext($manifest))
+            );
+        }
+        return $html;
+    }
+
+    /**
+     * A module page by slug, or null when no module owns it.
+     * Страница модуля по адресу или null, если её никто не обслуживает.
+     *
+     * @return array{title: string, body: string, module: string}|null
+     */
+    public function page(string $slug): ?array
+    {
+        foreach ($this->manifests as $id => $manifest) {
+            $page = $manifest['pages'][$slug] ?? null;
+            if (!is_array($page) || !is_callable($page['render'] ?? null)) {
+                continue;
+            }
+            $body = $this->render(
+                $manifest,
+                'page:' . $slug,
+                fn(): string => (string)$page['render']($this->moduleContext($manifest))
+            );
+            $title = $page['title'] ?? $manifest['name'] ?? $id;
+            return [
+                'title' => is_array($title) ? Lang::pick($title) : (string)$title,
+                'body' => $body,
+                'module' => (string)$id,
+            ];
+        }
+        return null;
+    }
+
+    /**
+     * Menu items contributed by modules, for the header or the footer.
+     * Пункты меню от модулей для шапки или подвала.
+     *
+     * @return array<int, array{href: string, label: string}>
+     */
+    public function menu(): array
+    {
+        $items = [];
+        foreach ($this->manifests as $manifest) {
+            foreach ((array)($manifest['menu'] ?? []) as $item) {
+                if (!is_array($item) || !isset($item['href'])) {
+                    continue;
+                }
+                $label = $item['label'] ?? '';
+                $items[] = [
+                    'href' => (string)$item['href'],
+                    'label' => is_array($label) ? Lang::pick($label) : (string)$label,
+                ];
+            }
+        }
+        return $items;
+    }
+
+    /**
+     * Loaded module ids — useful for the admin panel and for tests.
+     * Идентификаторы загруженных модулей — для админки и тестов.
+     *
+     * @return array<int, string>
+     */
+    public function loaded(): array
+    {
+        return array_keys($this->manifests);
+    }
+
+    /**
+     * Read every module.php inside modules/, validate it and drop what cannot run.
+     * Читает каждый module.php внутри modules/, проверяет и отбрасывает то, что не может работать.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function discover(): array
+    {
+        $found = [];
+        $dirs = glob(BASE_PATH . '/modules/*', GLOB_ONLYDIR) ?: [];
+        sort($dirs);
+
+        foreach ($dirs as $dir) {
+            $file = $dir . '/module.php';
+            if (!is_file($file)) {
+                continue;
+            }
+            try {
+                $manifest = require $file;
+            } catch (Throwable $e) {
+                $this->log(basename($dir) . ': manifest failed: ' . $e->getMessage());
+                continue;
+            }
+            if (!is_array($manifest)) {
+                $this->log(basename($dir) . ': manifest is not an array');
+                continue;
+            }
+            if ((int)($manifest['contract'] ?? 0) !== self::CONTRACT) {
+                $this->log(basename($dir) . ': contract ' . (string)($manifest['contract'] ?? '?') . ' is not supported');
+                continue;
+            }
+            $id = (string)($manifest['id'] ?? basename($dir));
+            $manifest['id'] = $id;
+            $manifest['dir'] = $dir;
+            // Словарь модуля подключается до первого рендера: его строки нужны и зонам, и страницам.
+            // The module dictionary is loaded before the first render: zones and pages need it.
+            Lang::loadModule($dir);
+            $manifest['settings'] = $this->settings($dir, $manifest);
+            $found[$id] = $manifest;
+        }
+
+        // Зависимости проверяем вторым проходом: модуль вправе требовать модуль, объявленный позже.
+        // Dependencies are checked in a second pass: a module may need one declared later.
+        foreach ($found as $id => $manifest) {
+            foreach ((array)($manifest['needs'] ?? []) as $need) {
+                if (!isset($found[$need])) {
+                    $this->log($id . ': disabled, missing dependency ' . (string)$need);
+                    unset($found[$id]);
+                    break;
+                }
+            }
+        }
+        return $found;
+    }
+
+    /**
+     * Module settings: modules/<id>/config.php when the manifest points at one.
+     * Настройки модуля: modules/<id>/config.php, если манифест на него указывает.
+     *
+     * @return array<string, mixed>
+     */
+    private function settings(string $dir, array $manifest): array
+    {
+        $name = $manifest['settings_file'] ?? 'config.php';
+        $file = $dir . '/' . $name;
+        if (!is_file($file)) {
+            return [];
+        }
+        try {
+            $settings = require $file;
+        } catch (Throwable $e) {
+            $this->log(basename($dir) . ': settings failed: ' . $e->getMessage());
+            return [];
+        }
+        return is_array($settings) ? $settings : [];
+    }
+
+    /**
+     * What a module gets from the site: data, never file access.
+     * Что модуль получает от сайта: данные, но не доступ к файлам.
+     *
+     * @return array<string, mixed>
+     */
+    private function moduleContext(array $manifest): array
+    {
+        return $this->context + [
+            'module' => $manifest['id'],
+            // Копия событий: модуль не может изменить расписание, которое увидит страница.
+            // A copy of the events: a module cannot change the schedule the page will show.
+            'events' => $this->context['events'] ?? [],
+            'settings' => $manifest['settings'] ?? [],
+        ];
+    }
+
+    /**
+     * Render one fragment through the cache, catching any module failure.
+     * Рендер одного фрагмента через кеш с перехватом любого сбоя модуля.
+     */
+    private function render(array $manifest, string $name, callable $producer): string
+    {
+        $ttl = (int)($manifest['ttl'] ?? 0);
+        // Версия модуля входит в ключ: обновили код — фрагмент соберётся заново.
+        // The module version is part of the key: updated code means a rebuilt fragment.
+        $extra = $manifest['id'] . '@' . (string)($manifest['version'] ?? '0');
+        try {
+            return $this->cache->remember($name . ':' . $manifest['id'], $ttl, $producer, $extra);
+        } catch (Throwable $e) {
+            $this->log($manifest['id'] . ' failed in ' . $name . ': ' . $e->getMessage());
+            return '';
+        }
+    }
+
+    private function log(string $message): void
+    {
+        $line = sprintf("[%s] %s\n", date('c'), $message);
+        @file_put_contents(Config::path('logs') . '/modules.log', $line, FILE_APPEND | LOCK_EX);
+    }
+}

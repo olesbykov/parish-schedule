@@ -1,0 +1,31 @@
+# Parish Schedule — Apache configuration.
+# Nginx users: see docs/install.md for the equivalent rules.
+
+# Real 404 for unknown addresses, rendered by our own page.
+ErrorDocument 404 /404.php
+
+# The engine core, theme templates, docs and service files must not be readable
+# from the web: they reveal the internal structure and the dependency versions.
+RedirectMatch 404 ^/(core|lang|docs|vendor)/
+RedirectMatch 404 ^/(README\.md|CHANGELOG\.md|LICENSE|THIRD-PARTY-NOTICES\.md|composer\.json|composer\.lock|config\.example\.php)$
+RedirectMatch 404 ^/(cache|logs)/
+
+# config.php stays readable for PHP but never served as a file.
+<Files "config.php">
+    Require all denied
+</Files>
+
+# Module manifests and settings are included by the engine, not served.
+<FilesMatch "^(module|config|config\.example)\.php$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
