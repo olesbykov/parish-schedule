@@ -361,11 +361,26 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                     <div>
                         <label for="weekStart">Первый день недели · First day of the week</label>
                         <select id="weekStart" name="weekStart">
-                            <?php foreach ([1, 2, 3, 4, 5, 6, 7] as $day): ?>
-                                <option value="<?= $day ?>" <?= (int)$values['weekStart'] === $day ? 'selected' : '' ?>><?= htmlspecialchars((string)$day, ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php
+                            // Названия дней даны на двух языках: установщик читают до того, как
+                            // выбран язык сайта, и цифры здесь ничего не говорят.
+                            // Day names carry both languages: the installer is read before the site
+                            // language is chosen, and bare numbers say nothing.
+                            $weekDayNames = [
+                                1 => 'Понедельник · Monday',
+                                2 => 'Вторник · Tuesday',
+                                3 => 'Среда · Wednesday',
+                                4 => 'Четверг · Thursday',
+                                5 => 'Пятница · Friday',
+                                6 => 'Суббота · Saturday',
+                                7 => 'Воскресенье · Sunday',
+                            ];
+                            ?>
+                            <?php foreach ($weekDayNames as $day => $dayName): ?>
+                                <option value="<?= $day ?>" <?= (int)$values['weekStart'] === $day ? 'selected' : '' ?>><?= htmlspecialchars($dayName, ENT_QUOTES, 'UTF-8') ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <span class="hint">1 — понедельник, 7 — воскресенье / 1 is Monday, 7 is Sunday</span>
+                        <span class="hint">С этого дня начинаются недели в сетке календаря.<br>The calendar grid weeks start on this day.</span>
                     </div>
                 </div>
 
