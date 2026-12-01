@@ -69,12 +69,20 @@ a { color: inherit; text-decoration: none; }
 /* List */
 .day { margin: 0 0 28px; }
 .day-title { font-family: var(--font-title); font-size: 23px; color: var(--yellow); border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 8px; }
-.event { display: grid; grid-template-columns: 115px 1fr; gap: 20px; padding: 17px 15px; border-left: 3px solid var(--primary); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; margin: 7px 0; transition: .2s; }
+/* minmax(0, 1fr) вместо 1fr: вторая колонка обязана сжиматься, иначе длинное
+   название распирает карточку и на узком экране появляется прокрутка.
+   minmax(0, 1fr) instead of 1fr: the second column must be allowed to shrink,
+   otherwise a long title widens the card and a narrow screen scrolls. */
+.event { display: grid; grid-template-columns: 115px minmax(0, 1fr); gap: 20px; padding: 17px 15px; border-left: 3px solid var(--primary); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; margin: 7px 0; transition: .2s; }
 .event:hover { background: rgba(148, 228, 177, .07); transform: translateX(3px); }
 .time { color: var(--primary); font-family: var(--font-title); font-size: 19px; }
-.event-title { font-size: 19px; font-weight: 700; }
+/* Переносим слово, только если оно действительно не влезает: в узкой колонке
+   это лучше прокрутки вбок.
+   A word breaks only when it truly does not fit: in a narrow column that beats
+   sideways scrolling. */
+.event-title { font-size: 19px; font-weight: 700; overflow-wrap: break-word; }
 .event-title a:hover { color: var(--primary); }
-.details { font-size: 14px; color: #999; margin-top: 5px; line-height: 1.5; }
+.details { font-size: 14px; color: #999; margin-top: 5px; line-height: 1.5; overflow-wrap: break-word; }
 
 /* Month grid */
 .calendar-month { margin-bottom: 55px; }
@@ -155,7 +163,14 @@ a { color: inherit; text-decoration: none; }
     .section { padding: 40px 0; }
     .section-title { align-items: flex-start; flex-direction: column; }
     .section h2 { font-size: 36px; }
-    .event { grid-template-columns: 75px 1fr; gap: 10px; padding: 14px 10px; }
+    .event { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; padding: 14px 10px; }
+    /* Колонка времени шире, чем на десктопе, но шрифт мельче: подпись
+       многодневного события должна остаться двумя строками, а не рассыпаться
+       на девять. 17px — «11:00 5 дек.» занимает 83px из 100 доступных.
+       The time column is wider than on the desktop while the font is smaller:
+       a multi-day caption must stay two lines instead of scattering into nine.
+       17px keeps "11:00 5 дек." at 83px of the 100 available. */
+    .time { font-size: 17px; }
     .event-title { font-size: 17px; }
     .filters { gap: 6px; }
     .filter { font-size: 12px; }

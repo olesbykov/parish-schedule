@@ -25,8 +25,13 @@ final class Schedule
         }
         // Конец на другом дне: без даты окончания событие выглядело бы часовым.
         // The end falls on another day: without the end date the event would look one hour long.
-        return $start->format('H:i') . ' ' . Lang::dateShort($start)
-            . ' — ' . $end->format('H:i') . ' ' . Lang::dateShort($end);
+        //
+        // Время и дата склеены неразрывным пробелом: «11:00 5 дек.» — один
+        // кусок, поэтому строка рвётся только перед тире, а не посреди даты.
+        // Time and date are joined by a non-breaking space: "11:00 5 дек." is
+        // one piece, so a line breaks before the dash only, never inside a date.
+        return $start->format('H:i') . "\u{00A0}" . Lang::dateShort($start)
+            . ' — ' . $end->format('H:i') . "\u{00A0}" . Lang::dateShort($end);
     }
 
     /**

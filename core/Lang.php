@@ -133,7 +133,11 @@ final class Lang
      */
     public static function dateShort(DateTimeImmutable $date): string
     {
-        return $date->format('j') . ' ' . self::name('months_short', (int)$date->format('n'));
+        // Неразрывный пробел: число и месяц — одно целое, «5 дек.» не должно
+        // разъезжаться по разным строкам в узкой колонке.
+        // A non-breaking space keeps the number and the month together: "5 дек."
+        // must not split across lines in a narrow column.
+        return $date->format('j') . "\u{00A0}" . self::name('months_short', (int)$date->format('n'));
     }
 
     /**
