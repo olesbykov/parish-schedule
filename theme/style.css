@@ -109,7 +109,9 @@ a { color: inherit; text-decoration: none; }
 .cal-event.tip-open::after { display: block; }
 
 /* Module pages (a module renders only this part) */
-.page { padding: 120px 0 40px; }
+/* Боковые отступы — от .wrap: страница модуля обёрнута в него же, и padding не должен их гасить. */
+/* Side padding comes from .wrap: a module page is wrapped in it, and padding must not cancel it. */
+.wrap.page { padding: 120px 25px 40px; }
 .page h1 { font-family: var(--font-title); font-size: 44px; color: var(--yellow); margin: 0 0 20px; }
 .page p, .page li { color: #ccc; line-height: 1.65; }
 .page .message { max-width: 640px; }
@@ -128,6 +130,7 @@ a { color: inherit; text-decoration: none; }
     .calendar { min-width: 720px; }
     .calendar-month { overflow-x: auto; }
     .page { padding-top: 100px; }
+    .wrap.page { padding: 100px 25px 40px; }
 }
 
 @media (max-width: 700px) {
@@ -136,6 +139,7 @@ a { color: inherit; text-decoration: none; }
     .topnav { gap: 12px; font-size: 13px; }
     .hero { padding-top: 90px; }
     .wrap { padding: 0 17px 50px; }
+    .wrap.page { padding: 90px 17px 40px; }
     .section { padding: 40px 0; }
     .section-title { align-items: flex-start; flex-direction: column; }
     .section h2 { font-size: 36px; }

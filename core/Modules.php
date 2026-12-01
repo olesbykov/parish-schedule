@@ -279,13 +279,61 @@ final class Modules
         $settingsFile = (string)($manifest['dir'] ?? '') . '/' . (string)($manifest['settings_file'] ?? 'config.php');
         $extra = $manifest['id']
             . '@' . (string)($manifest['version'] ?? '0')
-            . '@' . (is_file($settingsFile) ? (string)filemtime($settingsFile) : '0');
+            . '@' . (is_file($settingsFile) ? (string)filemtime($settingsFile) : '0')
+            // Правка любого файла модуля (стили, шаблон, переводы) тоже сбрасывает фрагмент:
+            // иначе ссылка на style.css осталась бы со старым mtime и правка не дошла до браузера.
+            // Editing any file of the module (styles, template, translations) also expires the
+            // fragment: otherwise the style.css link would keep its old mtime and the change
+            // would never reach the browser.
+            . '@' . $this->dirStamp((string)($manifest['dir'] ?? ''));
         try {
             return $this->cache->remember($name . ':' . $manifest['id'], $ttl, $producer, $extra);
         } catch (Throwable $e) {
             $this->log($manifest['id'] . ' failed in ' . $name . ': ' . $e->getMessage());
             return '';
         }
+    }
+
+    /**
+     * Newest modification time inside a module folder, one level of subfolders deep.
+     * Самое свежее время правки внутри папки модуля, на один уровень вложенности.
+     *
+     * A module is a handful of files, so the scan is cheap and keeps the cache honest.
+     * В модуле несколько файлов, поэтому обход дешёвый и кеш остаётся честным.
+     */
+    private function dirStamp(string $dir): string
+    {
+        if ($dir === '' || !is_dir($dir)) {
+            return '0';
+        }
+        $stamp = 0;
+        $entries = @scandir($dir);
+        if ($entries === false) {
+            return '0';
+        }
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $path = $dir . '/' . $entry;
+            if (is_file($path)) {
+                $stamp = max($stamp, (int)@filemtime($path));
+                continue;
+            }
+            if (!is_dir($path)) {
+                continue;
+            }
+            foreach ((array)@scandir($path) as $child) {
+                if ($child === '.' || $child === '..') {
+                    continue;
+                }
+                $nested = $path . '/' . $child;
+                if (is_file($nested)) {
+                    $stamp = max($stamp, (int)@filemtime($nested));
+                }
+            }
+        }
+        return (string)$stamp;
     }
 
     private function log(string $message): void

@@ -15,6 +15,12 @@ $siteName = Config::siteName();
 $robots = $robots ?? '';
 $year = (int)date('Y');
 
+// Модуль отдаёт только тело страницы: ширину, отступы и запас под фиксированную шапку
+// задаёт оболочка. Иначе каждый модуль пришлось бы учить вёрстке сайта.
+// A module returns the page body only: the shell supplies the width, the padding and the
+// room under the fixed header. Otherwise every module would have to know the site layout.
+$wrap = (bool)($wrap ?? false);
+
 // Файлы темы подключаются с меткой времени: правка стилей видна сразу, без сброса кеша браузера.
 // Theme files are linked with a timestamp: a style edit shows up at once, with no browser cache reset.
 $styleVersion = (int)@filemtime(BASE_PATH . '/theme/style.css');
@@ -74,7 +80,13 @@ $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
         <?= $modules->zone('nav.header') ?>
     </nav>
 </header>
+<?php if ($wrap): ?>
+<main class="wrap page">
 <?= $body ?>
+</main>
+<?php else: ?>
+<?= $body ?>
+<?php endif; ?>
 <footer class="footer wrap">
     <?= $modules->zone('footer.top') ?>
     <?php if ($menuInFooter && $navItems !== []): ?>

@@ -59,6 +59,9 @@ if ($slug !== null) {
         'title' => $page['title'] . ' · ' . Config::siteName(),
         'description' => $page['title'] . ' · ' . Config::siteName(),
         'body' => $page['body'],
+        // Модуль отдаёт только тело, обёртку страницы даёт оболочка.
+        // The module returns the body only; the shell supplies the page wrapper.
+        'wrap' => true,
     ]);
     exit;
 }

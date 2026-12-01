@@ -20,6 +20,12 @@
     color: var(--yellow);
     margin: 0 0 6px;
 }
+/* Заголовок своей страницы оформляет тема (.page h1): модуль задаёт только отступ. */
+/* The heading of its own page is styled by the theme (.page h1): the module adds the gap only. */
+.donations h1 { margin: 0 0 10px; }
+/* На своей странице оболочка уже даёт верхний отступ и ширину: карточка не дублирует их. */
+/* On its own page the shell supplies the top padding and the width: the card adds neither. */
+.page .donations { margin-top: 0; }
 .donations .intro { color: #bbb; margin: 0 0 16px; }
 .donations ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: #ddd; }

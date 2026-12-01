@@ -24,9 +24,15 @@ $title = (string)($title ?? '');
 $intro = (string)($intro ?? '');
 $moreHref = (string)($moreHref ?? '');
 $moreLabel = (string)($moreLabel ?? '');
+
+// Внутри страницы блок — часть документа, поэтому заголовок третьего уровня. На своей
+// странице он единственный заголовок и должен быть первого уровня.
+// Inside the page the block is part of the document, so a third-level heading. On its own
+// page it is the only heading and must be the first level.
+$headingTag = $compact ? 'h3' : 'h1';
 ?>
 <section class="donations<?= $compact ? ' donations-compact' : '' ?>">
-    <h3><?= h($title) ?></h3>
+    <<?= $headingTag ?>><?= h($title) ?></<?= $headingTag ?>>
     <?php if ($ways === []): ?>
         <p class="intro"><?= h(Lang::t('donations.empty')) ?></p>
     <?php else: ?>
