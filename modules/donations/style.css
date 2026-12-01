@@ -13,6 +13,11 @@
     border-radius: var(--radius);
     padding: 24px;
     margin: 30px 0;
+    /* Карточка не должна раздуваться шире своего места: по умолчанию flex- и
+       grid-элементы не дают сжаться ниже своего содержимого.
+       The card must not grow past its place: flex and grid items refuse to shrink
+       below their content by default. */
+    min-width: 0;
 }
 .donations h3 {
     font-family: var(--font-title);
@@ -27,11 +32,55 @@
 /* On its own page the shell supplies the top padding and the width: the card adds neither. */
 .page .donations { margin-top: 0; }
 .donations .intro { color: #bbb; margin: 0 0 16px; }
-.donations ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: #ddd; }
+.donations ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: #ddd; min-width: 0; }
 .donations .kind { color: var(--muted); font-size: 13px; }
-.donations code { background: #222; padding: 3px 7px; border-radius: 6px; font-size: 13px; }
+/* Длинная платёжная ссылка и длинный номер счёта переносятся: иначе они задают
+   минимальную ширину карточки и страница уезжает вбок на телефоне.
+   A long payment link and a long account number wrap: otherwise they set the
+   minimum width of the card and the page scrolls sideways on a phone. */
+.donations a { overflow-wrap: anywhere; }
+.donations code {
+    background: #222;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 13px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
 .donations .note { color: #999; font-size: 13px; }
+/* Реквизиты: таблица «подпись — значение» на всю ширину строки способа. */
+/* Requisites: a "label - value" table across the whole width of the way row. */
+.donations .requisites {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 14px;
+    margin: 6px 0 0;
+    min-width: 0;
+}
+.donations .requisites dt { color: var(--muted); font-size: 13px; }
+.donations .requisites dd {
+    margin: 0;
+    color: #ddd;
+    font-size: 13px;
+    /* Длинный номер счёта переносится, а не растягивает карточку на телефоне. */
+    /* A long account number wraps instead of widening the card on a phone. */
+    word-break: break-word;
+}
+.donations .requisites .requisite-wide { grid-column: 1 / -1; }
+/* На узком экране подпись встаёт над значением: две колонки не помещаются.
+   Заодно уменьшается внутренний отступ карточки — на телефоне 24px с каждой
+   стороны съедают почти половину ширины.
+   On a narrow screen the label sits above the value: two columns do not fit.
+   The card padding shrinks too: on a phone 24px on each side eats nearly half
+   the width. */
+@media (max-width: 560px) {
+    .donations { padding: 16px; }
+    .donations .requisites { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .donations .requisites dd { margin-bottom: 8px; }
+    .donations .requisites dd:last-child { margin-bottom: 0; }
+}
 .donations .more { margin: 16px 0 0; }
 .donations .more a { color: var(--primary); }
 .donations .qr { flex-basis: 100%; margin-top: 8px; }

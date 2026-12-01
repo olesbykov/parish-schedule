@@ -26,7 +26,7 @@ return [
     'contract' => 1,
     // Версия самого модуля: входит в ключ кеша, поэтому обновление кода сбрасывает фрагмент.
     // The module's own version: part of the cache key, so updated code rebuilds the fragment.
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'name' => ['ru' => 'Пожертвования', 'en' => 'Donations'],
     // Настройки лежат рядом с модулем и не попадают в репозиторий.
     // Settings live next to the module and are not committed.

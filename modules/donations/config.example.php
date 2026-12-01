@@ -9,12 +9,22 @@
  * подключаются, а страница сообщает, что способы пока не указаны.
  *
  * Each way / Каждый способ:
- *   kind  — caption: 'СБП', 'Реквизиты', 'Boosty' or ['ru' => '…', 'en' => '…']
- *   value — a payment link (http/https) or plain details such as a bank account
- *           платёжная ссылка (http/https) или обычные реквизиты
- *   note  — optional explanation | необязательное пояснение
- *   qr    — optional path to a ready QR image inside this folder
- *           необязательный путь к готовой картинке QR в этой папке
+ *   kind   — caption: 'СБП', 'Реквизиты', 'Boosty' or ['ru' => '…', 'en' => '…']
+ *   value  — a payment link (http/https) or plain details on one line
+ *            платёжная ссылка (http/https) или реквизиты одной строкой
+ *   fields — the same details listed field by field, shown as a "label - value" table:
+ *            те же реквизиты, перечисленные по полям, — выводятся таблицей «подпись — значение»:
+ *              ['key' => 'account', 'value' => '40700000000000000000']
+ *            a known key takes its caption from the module dictionary (account, corr_account,
+ *            bik, bank, inn, kpp, purpose, recipient, iban, swift, phone);
+ *            известный ключ берёт подпись из словаря модуля (account, corr_account, bik,
+ *            bank, inn, kpp, purpose, recipient, iban, swift, phone);
+ *              ['label' => ['ru' => 'Лицевой счёт', 'en' => 'Personal account'], 'value' => '…']
+ *            a custom caption for anything the dictionary does not cover;
+ *            своя подпись для всего, чего в словаре нет;
+ *   note   — optional explanation | необязательное пояснение
+ *   qr     — optional path to a ready QR image inside this folder
+ *            необязательный путь к готовой картинке QR в этой папке
  */
 declare(strict_types=1);
 
@@ -33,8 +43,37 @@ return [
         ],
         [
             'kind' => ['ru' => 'Банковские реквизиты', 'en' => 'Bank details'],
-            'value' => 'р/с 40700000000000000000, БИК 000000000',
-            'note' => ['ru' => 'С назначением «Пожертвование»', 'en' => 'Purpose: donation'],
+            // Обязательные реквизиты российского счёта: получатель, р/с, к/с, БИК и банк.
+            // ИНН и КПП — дополнительные, но их обычно просят для платёжного поручения.
+            // Mandatory parts of a Russian account: recipient, account, correspondent account,
+            // BIC and the bank. INN and KPP are optional but usually needed for a transfer.
+            'fields' => [
+                ['key' => 'recipient', 'value' => 'Местная религиозная организация «Община»'],
+                ['key' => 'account', 'value' => '40700000000000000000'],
+                ['key' => 'corr_account', 'value' => '30100000000000000000'],
+                ['key' => 'bik', 'value' => '044525000'],
+                ['key' => 'bank', 'value' => 'ПАО «Банк», г. Москва'],
+                ['key' => 'inn', 'value' => '7700000000'],
+                ['key' => 'kpp', 'value' => '770001001'],
+                ['key' => 'purpose', 'value' => 'Пожертвование'],
+            ],
         ],
+        /*
+         * Счёт вне России описывается теми же полями: в словаре модуля уже есть IBAN
+         * и SWIFT, остальное добавляется своей подписью.
+         * An account outside Russia uses the same fields: the module dictionary already
+         * ships IBAN and SWIFT, anything else gets a custom label.
+         *
+         * [
+         *     'kind' => ['ru' => 'Банковский перевод', 'en' => 'Bank transfer'],
+         *     'fields' => [
+         *         ['key' => 'recipient', 'value' => 'Gemeinde St. Anna'],
+         *         ['key' => 'iban', 'value' => 'DE00000000000000000000'],
+         *         ['key' => 'swift', 'value' => 'ABCDEFGHXXX'],
+         *         ['key' => 'bank', 'value' => 'Beispielbank AG'],
+         *         ['label' => ['ru' => 'Назначение', 'en' => 'Reference'], 'value' => 'Spende'],
+         *     ],
+         * ],
+         */
     ],
 ];

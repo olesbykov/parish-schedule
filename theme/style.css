@@ -112,7 +112,19 @@ a { color: inherit; text-decoration: none; }
 /* Боковые отступы — от .wrap: страница модуля обёрнута в него же, и padding не должен их гасить. */
 /* Side padding comes from .wrap: a module page is wrapped in it, and padding must not cancel it. */
 .wrap.page { padding: 120px 25px 40px; }
-.page h1 { font-family: var(--font-title); font-size: 44px; color: var(--yellow); margin: 0 0 20px; }
+/* Размер заголовка страницы подстраивается под ширину экрана: фиксированные 44px
+   на телефоне не влезают в отведённую ширину, и одно длинное слово растягивает
+   страницу вбок. overflow-wrap — страховка для совсем узких экранов.
+   The page heading scales with the viewport: a fixed 44px does not fit a phone,
+   and one long word widens the page. overflow-wrap is a guard for very narrow
+   screens. */
+.page h1 {
+    font-family: var(--font-title);
+    font-size: clamp(26px, 6.5vw, 44px);
+    color: var(--yellow);
+    margin: 0 0 20px;
+    overflow-wrap: break-word;
+}
 .page p, .page li { color: #ccc; line-height: 1.65; }
 .page .message { max-width: 640px; }
 .notfound { padding: 140px 0 60px; text-align: center; }

@@ -67,6 +67,48 @@ $headingTag = $compact ? 'h3' : 'h1';
                             <code><?= h($value) ?></code>
                         <?php endif; ?>
                     <?php endif; ?>
+                    <?php
+                    // Реквизиты можно перечислить по полям, а не одной строкой: тогда выходит
+                    // таблица «подпись — значение», удобная для сверки и для копирования.
+                    // Details may be listed field by field instead of a single line: the page
+                    // then shows a "label - value" table that is easy to check and to copy.
+                    $fields = $way['fields'] ?? [];
+                    ?>
+                    <?php if (is_array($fields) && $fields !== []): ?>
+                        <dl class="requisites">
+                            <?php foreach ($fields as $field): ?>
+                                <?php
+                                if (!is_array($field)) {
+                                    continue;
+                                }
+                                $fieldValue = trim((string)($field['value'] ?? ''));
+                                if ($fieldValue === '') {
+                                    continue;
+                                }
+                                // Подпись: заданная в настройках, затем стандартная по ключу
+                                // поля, в крайнем случае — сам ключ.
+                                // Label: the configured one, then the standard one for a known
+                                // field key, and the bare key as the last resort.
+                                $label = $field['label'] ?? null;
+                                $label = is_array($label) ? Lang::pick($label) : $label;
+                                $label = $label === null ? '' : trim((string)$label);
+                                if ($label === '') {
+                                    $fieldKey = trim((string)($field['key'] ?? ''));
+                                    $translated = $fieldKey === '' ? '' : Lang::t('donations.field.' . $fieldKey);
+                                    // Lang::t возвращает ключ, если перевода нет: показываем ключ.
+                                    // Lang::t returns the key when there is no translation.
+                                    $label = $translated === 'donations.field.' . $fieldKey ? $fieldKey : $translated;
+                                }
+                                ?>
+                                <?php if ($label !== ''): ?>
+                                    <dt><?= h($label) ?></dt>
+                                    <dd><?= h($fieldValue) ?></dd>
+                                <?php else: ?>
+                                    <dd class="requisite-wide"><?= h($fieldValue) ?></dd>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </dl>
+                    <?php endif; ?>
                     <?php if ($note !== ''): ?>
                         <span class="note"><?= h($note) ?></span>
                     <?php endif; ?>

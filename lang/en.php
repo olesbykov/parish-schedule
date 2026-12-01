@@ -6,6 +6,8 @@
 declare(strict_types=1);
 
 return [
+    'meta.description' => 'Schedule of services, meetings and events — {name}.',
+
     'nav.schedule' => 'Schedule',
     'nav.filters' => 'Filters',
     'nav.home' => 'Home',

@@ -6,6 +6,10 @@
 declare(strict_types=1);
 
 return [
+    // Описание страницы для поисковиков и соцсетей: подставляется название общины.
+    // The page description for search engines and social networks: the parish name is inserted.
+    'meta.description' => 'Расписание богослужений, встреч и событий — {name}.',
+
     // Navigation
     'nav.schedule' => 'Расписание',
     'nav.filters' => 'Фильтры',
