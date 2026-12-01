@@ -33,6 +33,17 @@ $logoPath = Config::string('BRAND_LOGO', '');
 $logoFile = $logoPath !== '' ? (str_starts_with($logoPath, '/') ? $logoPath : BASE_PATH . '/' . $logoPath) : '';
 $hasLogo = $brandMode === 'logo' && $logoFile !== '' && is_file($logoFile);
 
+// Веб-шрифты подключаются, только если адрес задан: приход может держать свои
+// файлы или обойтись системными. Пустая строка просто выключает подключение.
+// Web fonts are linked only when the address is set: a parish may keep its own
+// files or do without. An empty string turns the link off.
+$fontsUrl = Config::string('FONTS_URL', '');
+// Заранее открываем соединение только с известным CDN; для своего адреса это
+// бессмысленно, а лишний запрос стоит времени.
+// The connection is pre-opened for the known CDN only; pointless for a custom
+// address, where the extra request costs time.
+$fontsCdn = str_contains($fontsUrl, 'fonts.googleapis.com');
+
 $navItems = [
     ['href' => '#month', 'label' => Lang::t('nav.schedule')],
     ['href' => '#filters', 'label' => Lang::t('nav.filters')],
@@ -58,6 +69,14 @@ $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
 <meta property="og:title" content="<?= h($title) ?>">
 <meta property="og:description" content="<?= h($description) ?>">
 <meta property="og:locale" content="<?= h(Lang::current() === 'ru' ? 'ru_RU' : 'en_US') ?>">
+<?php if ($fontsUrl !== ''): ?>
+<?php if ($fontsCdn): ?>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<?php endif; ?>
+<?php // Шрифты идут до стилей темы: тогда первая отрисовка уже с нужными метриками | Fonts precede the theme styles, so the first paint already has the right metrics ?>
+<link rel="stylesheet" href="<?= h($fontsUrl) ?>">
+<?php endif; ?>
 <link rel="stylesheet" href="theme/style.css?v=<?= $styleVersion ?>">
 <?= $modules->zone('head.meta') ?>
 <?= $modules->zone('head.assets') ?>

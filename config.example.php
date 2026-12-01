@@ -162,6 +162,22 @@ const BRAND_LOGO = '';
 // Show the menu in the footer as well.
 const MENU_IN_FOOTER = true;
 
+// Адрес таблицы стилей с веб-шрифтами. Пустая строка — работать на системных.
+// URL of the web fonts stylesheet. An empty string keeps the system fonts.
+//
+// Это не украшение: тема набрана узким Roboto Condensed, и без него браузер
+// подставляет системный шрифт шире на четверть. Подписи времени перестают
+// влезать в отведённую ширину и ломаются на лишнюю строку.
+// This is not decoration: the theme is set in the narrow Roboto Condensed, and
+// without it the browser substitutes a system font about a quarter wider. Time
+// captions stop fitting their width and break into an extra line.
+//
+// Свой адрес нужен приходу, который держит шрифты у себя (приватность, скорость,
+// недоступность внешнего CDN): положите файлы в тему и укажите путь к вашему CSS.
+// A parish keeping the fonts locally (privacy, speed, an unreachable CDN) sets
+// its own address: put the files into the theme and point this at your CSS.
+const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@100..800&family=Roboto+Condensed:wght@300..700&display=swap';
+
 /* ------------------------------------------------------------------ *
  * 6. Troubleshooting
  * ------------------------------------------------------------------ */
