@@ -272,9 +272,14 @@ final class Modules
     private function render(array $manifest, string $name, callable $producer): string
     {
         $ttl = (int)($manifest['ttl'] ?? 0);
-        // Версия модуля входит в ключ: обновили код — фрагмент соберётся заново.
-        // The module version is part of the key: updated code means a rebuilt fragment.
-        $extra = $manifest['id'] . '@' . (string)($manifest['version'] ?? '0');
+        // Версия модуля и время правки его настроек входят в ключ: обновили код или
+        // поменяли ссылку в config.php — фрагмент соберётся заново, не дожидаясь ttl.
+        // The module version and its settings mtime are part of the key: updated code or an
+        // edited config.php rebuilds the fragment instead of waiting for the ttl.
+        $settingsFile = (string)($manifest['dir'] ?? '') . '/' . (string)($manifest['settings_file'] ?? 'config.php');
+        $extra = $manifest['id']
+            . '@' . (string)($manifest['version'] ?? '0')
+            . '@' . (is_file($settingsFile) ? (string)filemtime($settingsFile) : '0');
         try {
             return $this->cache->remember($name . ':' . $manifest['id'], $ttl, $producer, $extra);
         } catch (Throwable $e) {
