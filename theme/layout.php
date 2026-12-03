@@ -31,9 +31,18 @@ $scriptVersion = (int)@filemtime(BASE_PATH . '/theme/tooltip.js');
 // 'both' показывает и картинку, и название: у прихода бывает узнаваемый знак и полное имя.
 // 'both' shows the picture and the name: a parish may have a recognisable mark and a full name.
 $brandMode = Config::string('BRAND_MODE', 'text');
-$logoPath = Config::string('BRAND_LOGO', '');
-$logoFile = $logoPath !== '' ? (str_starts_with($logoPath, '/') ? $logoPath : BASE_PATH . '/' . $logoPath) : '';
-$hasLogo = in_array($brandMode, ['logo', 'both'], true) && $logoFile !== '' && is_file($logoFile);
+$logoPath = trim(Config::string('BRAND_LOGO', ''));
+// Полный адрес отдаётся браузеру как есть, путь проверяется по файлу. Ведущий слеш
+// означает корень сайта, а не корень файловой системы: раньше он подставлялся как
+// есть и файл не находился.
+// A full address goes to the browser as is; a path is checked on disk. A leading
+// slash means the site root, not the file system root: it used to be taken
+// literally and the file was never found.
+$logoIsUrl = preg_match('~^https?://~i', $logoPath) === 1;
+$logoFile = ($logoPath !== '' && !$logoIsUrl) ? BASE_PATH . '/' . ltrim($logoPath, '/') : '';
+$hasLogo = in_array($brandMode, ['logo', 'both'], true)
+    && $logoPath !== ''
+    && ($logoIsUrl || is_file($logoFile));
 // Режим 'logo' без файла оставил бы шапку пустой, поэтому название показываем как запасной вариант.
 // 'logo' without a file would leave the header empty, so the name stays as a fallback.
 $showName = $brandMode !== 'logo' || !$hasLogo;

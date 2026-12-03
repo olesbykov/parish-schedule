@@ -116,7 +116,11 @@ The settings a parish usually touches:
 - `THEME_COLORS` — nine colours; shades used by chips and dividers are derived
   from `primary` and `secondary`, and the text on top of `primary` follows the
   contrast
-- `BRAND_MODE` (`text`, `logo`, `both`) and `BRAND_LOGO`
+- `BRAND_MODE` (`text`, `logo`, `both`) and `BRAND_LOGO` — a path from the site
+  root or a full `https://…` address. The installer can also store an uploaded
+  PNG, JPEG or WebP in `data/`, which is the one folder it keeps open to the web;
+  `cache/` is closed, so an image there never loads. SVG is accepted by path or
+  address only: as an upload it could carry a script
 - `FONTS_URL` — leave empty to use the system fonts
 
 ## Modules

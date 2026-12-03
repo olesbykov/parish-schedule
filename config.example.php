@@ -158,8 +158,14 @@ const FEATURED_MIN_PRIORITY = 40;
 // When 'logo' points at a missing file the name is shown instead: the header is never empty.
 const BRAND_MODE = 'text';
 
-// Путь к логотипу от корня проекта; пропорции сохраняются автоматически.
-// Logo path from the project root; its proportions are preserved automatically.
+// Логотип: путь от корня сайта (можно с ведущим слешем) или полный адрес https://…
+// Пропорции сохраняются автоматически, картинка вписывается в высоту шапки.
+// Файл из установщика лежит в data/ — эту папку не надо закрывать от веба.
+// Папки cache/ и logs/ закрыты правилами .htaccess: картинка оттуда не загрузится.
+// Logo: a path from the site root (a leading slash is fine) or a full https://… address.
+// Proportions are preserved automatically and the image fits the header height.
+// A file uploaded by the installer lives in data/, which must stay open to the web.
+// The cache/ and logs/ folders are closed by .htaccess, so an image there never loads.
 const BRAND_LOGO = '';
 
 // Показывать меню ещё и в подвале.

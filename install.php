@@ -405,6 +405,101 @@ function testSource(string $url, string $file): array
     return ['ok' => true, 'message' => 'Календарь прочитан, событий в файле: ' . $count . ' / Feed read, events found: ' . $count];
 }
 
+/**
+ * A logo reference: a full address, a path from the site root, or nothing.
+ * Ссылка на логотип: полный адрес, путь от корня сайта или пусто.
+ *
+ * The path is stored without the leading slash and checked for directory
+ * traversal: the value ends up in an <img src> and in config.php.
+ * Путь сохраняется без ведущего слеша и проверяется на выход из каталога:
+ * значение попадает в <img src> и в config.php.
+ *
+ * @return string|null null when the value cannot be used
+ */
+function normalizeLogoRef(string $value): ?string
+{
+    $value = trim($value);
+    if ($value === '') {
+        return '';
+    }
+    // Адрес проверяется целиком: раньше схема принималась как самостоятельный
+    // вариант, и любой https://… отвергался.
+    // The address is validated as a whole: the scheme used to match on its own,
+    // so every https://… value was rejected.
+    if (preg_match('~^https?://~i', $value) === 1) {
+        return filter_var($value, FILTER_VALIDATE_URL) !== false ? $value : null;
+    }
+    $path = ltrim($value, '/');
+    if ($path === '' || str_contains($path, '..')) {
+        return null;
+    }
+    if (preg_match('~^[\w./-]+\.(png|jpe?g|svg|webp)$~i', $path) !== 1) {
+        return null;
+    }
+    // cache/ и logs/ закрыты от веба правилами .htaccess: картинка оттуда не
+    // загрузится ни в одном браузере.
+    // cache/ and logs/ are closed to the web by .htaccess, so an image stored
+    // there never loads.
+    if (preg_match('~^(cache|logs)/~', $path) === 1) {
+        return null;
+    }
+    return $path;
+}
+
+/**
+ * Store an uploaded logo in data/ and return its path, or '' when nothing came.
+ * Сохраняем загруженный логотип в data/ и возвращаем путь; '' — если файла не было.
+ *
+ * SVG is not accepted as an upload: it may carry a script and is served from the
+ * same origin. An SVG may still be referenced by path or address.
+ * SVG не принимается файлом: он может содержать скрипт, а отдаётся с того же
+ * домена. На SVG можно сослаться путём или адресом.
+ *
+ * @param array<string, mixed> $file entry from $_FILES
+ * @param list<string> $errors collected messages
+ */
+function saveLogoUpload(string $root, array $file, array &$errors): string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return '';
+    }
+    if (($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
+        $errors[] = 'Логотип не загрузился / The logo was not uploaded';
+        return '';
+    }
+    $tmp = (string)$file['tmp_name'];
+    if ((int)($file['size'] ?? 0) > 2 * 1024 * 1024) {
+        $errors[] = 'Логотип больше 2 МБ / The logo is larger than 2 MB';
+        return '';
+    }
+    $extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $types = [
+        'png' => IMAGETYPE_PNG,
+        'jpg' => IMAGETYPE_JPEG,
+        'jpeg' => IMAGETYPE_JPEG,
+        'webp' => IMAGETYPE_WEBP,
+    ];
+    $info = @getimagesize($tmp);
+    if (!isset($types[$extension]) || $info === false || ($info[2] ?? 0) !== $types[$extension]) {
+        $errors[] = 'Логотип: нужен файл PNG, JPEG или WebP / The logo must be a PNG, JPEG or WebP image';
+        return '';
+    }
+    if (!is_dir($root . '/data')) {
+        @mkdir($root . '/data', 0775, true);
+    }
+    // Имя следует за содержимым: повторная загрузка того же файла не плодит
+    // копии, а обновлённый логотип получает новый адрес и не залипает в кеше
+    // браузера.
+    // The name follows the contents: re-uploading the same file adds no copy,
+    // and a new logo gets a new address instead of sticking in the browser cache.
+    $name = 'logo-' . substr((string)hash_file('sha256', $tmp), 0, 12) . '.' . $extension;
+    if (!is_file($root . '/data/' . $name) && !@move_uploaded_file($tmp, $root . '/data/' . $name)) {
+        $errors[] = 'Не удалось сохранить data/' . $name . ' — проверьте права на папку';
+        return '';
+    }
+    return 'data/' . $name;
+}
+
 /* ------------------------------------------------------------------ *
  * Request handling
  * ------------------------------------------------------------------ */
@@ -456,15 +551,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
     $values['emptyMonth'] = isset($_POST['emptyMonth']);
     $values['weekStart'] = max(1, min(7, (int)($_POST['weekStart'] ?? 1)));
 
-    // Оформление: список режимов фиксирован, адрес логотипа проверяется на схему.
-    // Appearance: the mode list is fixed and the logo address is scheme-checked.
+    // Оформление: список режимов фиксирован, логотип — файл, путь или адрес.
+    // Appearance: the mode list is fixed; the logo is a file, a path or an address.
     $brandMode = (string)($_POST['brandMode'] ?? 'text');
     $values['brandMode'] = in_array($brandMode, ['text', 'logo', 'both'], true) ? $brandMode : 'text';
-    $logo = trim((string)($_POST['brandLogo'] ?? ''));
-    if ($logo !== '' && preg_match('~^(https?://|/|[\w./-]+\.(png|jpe?g|svg|webp))$~i', $logo) !== 1) {
-        $errors[] = 'Адрес логотипа выглядит неверно / The logo path looks wrong: ' . $logo;
-        $logo = '';
+
+    // Загруженный файл важнее строки в поле — тот же порядок, что и с календарём.
+    // An uploaded file wins over the field: the same order as with the calendar.
+    $logo = saveLogoUpload($root, $_FILES['logo'] ?? [], $errors);
+    if ($logo === '') {
+        $logoInput = trim((string)($_POST['brandLogo'] ?? ''));
+        $normalized = normalizeLogoRef($logoInput);
+        if ($normalized === null) {
+            $errors[] = 'Логотип: путь вида logo.png, файл из data/ или полный адрес https://… / '
+                . 'The logo must be a path like logo.png, a file in data/ or a full https://… address: ' . $logoInput;
+            $normalized = '';
+        }
+        $logo = $normalized;
     }
+    // В режиме «название словами» логотип не спрашивается и не требуется: пустое
+    // значение просто не попадает в config.php.
+    // In the name-only mode no logo is asked for or required: an empty value
+    // simply does not reach config.php.
     $values['brandLogo'] = $logo;
 
     // Цвета: принимаются только hex — установщик не даёт вписать произвольное
@@ -537,6 +645,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
                 }
             }
         }
+    }
+
+    // Файл, сохранённый в прошлый раз, остаётся на месте: если ошибка была в
+    // другом поле, выбирать его заново не нужно. Браузер не возвращает
+    // содержимое поля выбора файла, поэтому опираемся на копию в data/.
+    // A file stored during the previous attempt is still there: an error in
+    // another field does not force the visitor to pick it again. The browser
+    // never restores a file input, so the copy in data/ is the source of truth.
+    if ($values['file'] === '' && $values['url'] === '' && is_file($root . '/data/calendar.ics')) {
+        $values['file'] = 'data/calendar.ics';
     }
 
     if ($values['file'] === '' && $values['url'] === '') {
@@ -722,9 +840,16 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
 
                 <label for="ics">…или загрузите файл .ics · …or upload an .ics file</label>
                 <input type="file" id="ics" name="ics" accept=".ics,text/calendar">
-                <span class="hint">Файл сохранится в <code>data/calendar.ics</code> и будет главнее адреса.
-                    Обновлять его придётся вручную.<br>The file is stored as <code>data/calendar.ics</code> and wins
-                    over the address. You will have to update it by hand.</span>
+                <?php if ($values['file'] !== ''): ?>
+                    <span class="hint">Уже сохранён: <code><?= htmlspecialchars($values['file'], ENT_QUOTES, 'UTF-8') ?></code> —
+                        выбирать заново не нужно, новый файл заменит его.<br>Already stored:
+                        <code><?= htmlspecialchars($values['file'], ENT_QUOTES, 'UTF-8') ?></code> — no need to pick it
+                        again, a new file replaces it.</span>
+                <?php else: ?>
+                    <span class="hint">Файл сохранится в <code>data/calendar.ics</code> и будет главнее адреса.
+                        Обновлять его придётся вручную.<br>The file is stored as <code>data/calendar.ics</code> and wins
+                        over the address. You will have to update it by hand.</span>
+                <?php endif; ?>
 
                 <div class="row">
                     <div>
@@ -787,10 +912,18 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                         </select>
                         <span class="hint">В режиме «только логотип» без файла показывается название: пустой шапки не бывает.<br>Logo-only without a file falls back to the name.</span>
                     </div>
-                    <div>
-                        <label for="brandLogo">Логотип · Logo path</label>
-                        <input type="text" id="brandLogo" name="brandLogo" value="<?= htmlspecialchars($values['brandLogo'], ENT_QUOTES, 'UTF-8') ?>" placeholder="theme/logo.svg">
-                        <span class="hint">Путь от корня сайта или полный адрес. Пропорции сохраняются.<br>Path from the site root or a full address. The aspect ratio is kept.</span>
+                    <div id="logoBlock" style="flex-basis:100%">
+                        <label for="brandLogo">Логотип · Logo</label>
+                        <input type="text" id="brandLogo" name="brandLogo" value="<?= htmlspecialchars($values['brandLogo'], ENT_QUOTES, 'UTF-8') ?>" placeholder="data/logo.png">
+                        <span class="hint">Путь от корня сайта или полный адрес https://… Пропорции сохраняются.<br>Path from the site root or a full https://… address. The aspect ratio is kept.</span>
+
+                        <label for="logo">…или загрузите файл · …or upload a file</label>
+                        <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp">
+                        <span class="hint">PNG, JPEG или WebP до 2 МБ; файл сохранится в <code>data/</code> и будет
+                            главнее пути. SVG файлом не принимается — он может содержать скрипт; укажите его путём
+                            или адресом.<br>PNG, JPEG or WebP up to 2 MB; the file is stored in <code>data/</code> and
+                            wins over the path. SVG is not accepted as an upload, as it may carry a script — reference
+                            it by path or address.</span>
                     </div>
                 </div>
 
@@ -811,11 +944,12 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                         </div>
                     <?php endforeach; ?>
                 </div>
-                <p class="note">Оттенки плашек, наведения и разделителей вычисляются из «акцента действия» и
-                   «заголовков», а цвет текста поверх акцента подбирается по контрасту. Отмеченные поля
-                   записываются в <code>THEME_COLORS</code>.<br>Tints for chips, hover states and dividers are
-                   derived from the action and heading colours, and the text on the action colour follows the
-                   contrast. Ticked fields are written to <code>THEME_COLORS</code>.</p>
+                <p class="note">Оттенки плашек, наведения и разделителей вычисляются из основного и
+                   дополнительного цвета, а цвет текста поверх основного подбирается по контрасту. Отмеченные
+                   поля записываются в <code>THEME_COLORS</code>; выбор цвета включает галочку сам.<br>Tints for
+                   chips, hover states and dividers are derived from the primary and secondary colours, and the
+                   text on the primary colour follows the contrast. Ticked fields are written to
+                   <code>THEME_COLORS</code>; picking a colour ticks its box.</p>
 
                 <?php if ($modules !== []): ?>
                     <h2>4. Модули · Modules</h2>
@@ -871,6 +1005,41 @@ document.addEventListener('click', function (event) {
     holder.innerHTML = html;
     rows.appendChild(holder.firstElementChild);
 });
+
+// Выбор цвета сам включает галочку: без этого цвет задан, но в config.php не
+// попадает, и на сайте остаются цвета темы.
+// Picking a colour ticks its box: otherwise the colour is set but never reaches
+// config.php, and the site keeps the theme colours.
+function syncColorBox(event) {
+    var input = event.target;
+    if (!input || input.type !== 'color' || !input.id || input.id.indexOf('color_') !== 0) {
+        return;
+    }
+    var box = document.getElementById('use_' + input.id.slice('color_'.length));
+    if (box && !box.checked) {
+        box.checked = true;
+    }
+}
+document.addEventListener('input', syncColorBox);
+document.addEventListener('change', syncColorBox);
+
+// Логотип спрашивается, только когда он есть в шапке: в режиме «название
+// словами» поле не нужно и не мешает.
+// The logo is asked for only when the header shows one: in the name-only mode
+// the field is neither needed nor in the way.
+function syncLogoBlock() {
+    var mode = document.getElementById('brandMode');
+    var block = document.getElementById('logoBlock');
+    if (mode && block) {
+        block.hidden = mode.value === 'text';
+    }
+}
+document.addEventListener('change', function (event) {
+    if (event.target && event.target.id === 'brandMode') {
+        syncLogoBlock();
+    }
+});
+syncLogoBlock();
 </script>
 </body>
 </html>
