@@ -1,5 +1,5 @@
 # Parish Schedule — Apache configuration.
-# Nginx users: see docs/install.md for the equivalent rules.
+# Nginx users: the same rules are described in README.md ("Nginx" section).
 
 # Real 404 for unknown addresses, rendered by our own page.
 ErrorDocument 404 /404.php
