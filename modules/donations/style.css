@@ -24,7 +24,7 @@
     font-size: 26px;
     /* Цвет берётся у темы: модуль не знает, какие цвета выбрал приход.
        The colour comes from the theme: the module does not know the parish palette. */
-    color: var(--accent);
+    color: var(--secondary);
     margin: 0 0 6px;
 }
 /* Заголовок своей страницы оформляет тема (.page h1): модуль задаёт только отступ. */

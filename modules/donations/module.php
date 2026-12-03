@@ -36,6 +36,72 @@ return [
     // Donation details change rarely and the feed does not affect them: five minutes is sane.
     'ttl' => 300,
 
+    /*
+     * Схема настроек: по ней install.php и будущая админка рисуют поля сами, без кода
+     * под каждый модуль. Типы: text, url, number, bool, select, textarea, list.
+     * A settings schema: install.php and the future admin panel render the fields from
+     * it, without per-module code. Types: text, url, number, bool, select, textarea, list.
+     */
+    'settings' => [
+        'ways' => [
+            'type' => 'list',
+            'label' => ['ru' => 'Способы пожертвования', 'en' => 'Ways to donate'],
+            'hint' => [
+                'ru' => 'Пустой список выключает модуль: ни блока, ни страницы, ни стилей.',
+                'en' => 'An empty list switches the module off: no block, no page, no styles.',
+            ],
+            'item' => [
+                'kind' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Подпись', 'en' => 'Caption'],
+                    'hint' => ['ru' => 'Например: СБП по ссылке, Банковские реквизиты', 'en' => 'For example: payment link, bank details'],
+                ],
+                'value' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Ссылка или реквизиты одной строкой', 'en' => 'Link or details on one line'],
+                    'hint' => ['ru' => 'Ссылка http/https станет кнопкой, остальное — кодом', 'en' => 'An http/https link becomes a link, the rest is shown as code'],
+                ],
+                'qr' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Путь к картинке QR', 'en' => 'QR image path'],
+                    'hint' => ['ru' => 'Готовый файл внутри папки модуля, например modules/donations/qr.png', 'en' => 'A ready file inside the module folder'],
+                ],
+                'note' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Пояснение', 'en' => 'Note'],
+                ],
+                'fields' => [
+                    'type' => 'list',
+                    'label' => ['ru' => 'Реквизиты по полям', 'en' => 'Details field by field'],
+                    'hint' => ['ru' => 'Необязательно: если заполнено, выводится таблицей «подпись — значение»', 'en' => 'Optional: when filled, shown as a label - value table'],
+                    'item' => [
+                        'key' => [
+                            'type' => 'select',
+                            'label' => ['ru' => 'Поле', 'en' => 'Field'],
+                            'options' => [
+                                'recipient' => ['ru' => 'Получатель', 'en' => 'Recipient'],
+                                'account' => ['ru' => 'Расчётный счёт', 'en' => 'Account'],
+                                'corr_account' => ['ru' => 'Корреспондентский счёт', 'en' => 'Correspondent account'],
+                                'bik' => ['ru' => 'БИК', 'en' => 'BIC'],
+                                'bank' => ['ru' => 'Банк', 'en' => 'Bank'],
+                                'inn' => ['ru' => 'ИНН', 'en' => 'Tax ID'],
+                                'kpp' => ['ru' => 'КПП', 'en' => 'Tax registration code'],
+                                'purpose' => ['ru' => 'Назначение платежа', 'en' => 'Payment purpose'],
+                                'iban' => ['ru' => 'IBAN', 'en' => 'IBAN'],
+                                'swift' => ['ru' => 'SWIFT', 'en' => 'SWIFT'],
+                                'phone' => ['ru' => 'Телефон', 'en' => 'Phone'],
+                            ],
+                        ],
+                        'value' => [
+                            'type' => 'text',
+                            'label' => ['ru' => 'Значение', 'en' => 'Value'],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ],
+
     'zones' => [
         // Стили модуля подключаются только при настроенных способах: сайт без донатов
         // не скачивает лишний файл.

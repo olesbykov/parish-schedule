@@ -1,6 +1,10 @@
-# Local configuration with the calendar address and module secrets
-config.php
-modules/*/config.php
+# Local configuration with the calendar address and module secrets.
+# Слеш в начале обязателен: без него правило "config.php" игнорирует любой файл
+# с таким именем, включая core/Config.php — файл ядра.
+# The leading slash is required: without it "config.php" matches a file with that
+# name in any folder, core/Config.php included — and that file is part of the engine.
+/config.php
+/modules/*/config.php
 
 # Composer dependencies: restored with "composer install"
 /vendor/
@@ -8,6 +12,9 @@ modules/*/config.php
 # Runtime data: downloaded .ics, rendered fragments, logs
 /cache/
 /logs/
+
+# Uploaded local .ics kept by the installer: parish data, never published
+/data/
 
 # Editor and OS noise
 .DS_Store

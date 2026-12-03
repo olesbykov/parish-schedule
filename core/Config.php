@@ -1,0 +1,381 @@
+<?php
+/**
+ * Typed access to the constants in config.php, with defaults for anything missing.
+ * Типизированный доступ к константам config.php с умолчаниями для всего, чего нет в файле.
+ *
+ * Every constant is optional except CALENDAR_NAME: the engine must keep working with an
+ * old config after an update, so each setting has a sane fallback here.
+ * Все константы необязательны, кроме CALENDAR_NAME: движок обязан работать со старым
+ * конфигом после обновления, поэтому у каждой настройки есть разумное значение по умолчанию.
+ */
+declare(strict_types=1);
+
+final class Config
+{
+    /**
+     * Default event categories: keywords, weight and bilingual labels.
+     * Категории событий по умолчанию: ключевые слова, вес и подписи на двух языках.
+     *
+     * A parish overrides the whole map with EVENT_CATEGORIES in config.php. One map now
+     * serves both purposes that used to be split between EVENT_PRIORITIES and type():
+     * the weight decides the featured event, the category id decides the filter.
+     * Приход переопределяет всю карту константой EVENT_CATEGORIES. Одна карта теперь
+     * делает то, что раньше было разнесено между EVENT_PRIORITIES и type(): вес решает,
+     * какое событие главное, а идентификатор категории — какой фильтр его показывает.
+     */
+    private const DEFAULT_CATEGORIES = [
+        'service' => [
+            'keywords' => ['богослуж', 'служба', 'литург', 'service', 'mass'],
+            'weight' => 100,
+            'labels' => ['ru' => 'Богослужения', 'en' => 'Services'],
+        ],
+        'study' => [
+            'keywords' => ['охв', 'основы', 'оглаш', 'catechum'],
+            'weight' => 90,
+            'labels' => ['ru' => 'Оглашение', 'en' => 'Catechumens'],
+        ],
+        'bible' => [
+            'keywords' => ['библейск', 'групп', 'bible', 'study group'],
+            'weight' => 60,
+            'labels' => ['ru' => 'Библейские беседы', 'en' => 'Bible study'],
+        ],
+        'youth' => [
+            'keywords' => ['молодёж', 'молодеж', 'youth'],
+            'weight' => 50,
+            'labels' => ['ru' => 'Молодёжь', 'en' => 'Youth'],
+        ],
+        'confession' => [
+            'keywords' => ['исповед', 'confession'],
+            'weight' => 10,
+            'labels' => ['ru' => 'Исповедь', 'en' => 'Confession'],
+        ],
+        'other' => [
+            'keywords' => [],
+            'weight' => 20,
+            'labels' => ['ru' => 'Другое', 'en' => 'Other'],
+        ],
+    ];
+
+    /**
+     * Read a constant by name, falling back to a default.
+     * Читает константу по имени, при отсутствии возвращает значение по умолчанию.
+     */
+    public static function get(string $name, mixed $default = null): mixed
+    {
+        return defined($name) ? constant($name) : $default;
+    }
+
+    public static function string(string $name, string $default = ''): string
+    {
+        $value = self::get($name, $default);
+        return is_scalar($value) ? trim((string)$value) : $default;
+    }
+
+    public static function int(string $name, int $default = 0): int
+    {
+        $value = self::get($name, $default);
+        return is_numeric($value) ? (int)$value : $default;
+    }
+
+    public static function bool(string $name, bool $default = false): bool
+    {
+        $value = self::get($name, $default);
+        return is_bool($value) ? $value : (bool)$value;
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    public static function arr(string $name, array $default = []): array
+    {
+        $value = self::get($name);
+        return is_array($value) ? $value : $default;
+    }
+
+    /**
+     * Site name shown in the header, the footer and the page title.
+     * Название сайта в шапке, подвале и заголовке страницы.
+     */
+    public static function siteName(): string
+    {
+        $name = self::string('CALENDAR_NAME');
+        return $name !== '' ? $name : 'Parish schedule';
+    }
+
+    /**
+     * Site time zone: every date from the feed is converted to it.
+     * Часовой пояс сайта: к нему приводятся все даты из календаря.
+     */
+    public static function timezone(): DateTimeZone
+    {
+        $name = self::string('TIMEZONE', 'UTC');
+        try {
+            return new DateTimeZone($name);
+        } catch (Throwable) {
+            // Опечатка в конфиге не должна ронять сайт: откатываемся на UTC.
+            // A typo in the config must not take the site down: fall back to UTC.
+            return new DateTimeZone('UTC');
+        }
+    }
+
+    public static function debug(): bool
+    {
+        return self::bool('APP_DEBUG', false);
+    }
+
+    /**
+     * Absolute path of a runtime directory inside the project.
+     * Абсолютный путь рабочего каталога внутри проекта.
+     */
+    public static function path(string $name): string
+    {
+        $override = self::string(strtoupper($name) . '_PATH');
+        if ($override !== '') {
+            return str_starts_with($override, '/') ? $override : BASE_PATH . '/' . $override;
+        }
+        return BASE_PATH . '/' . $name;
+    }
+
+    /**
+     * Calendar source: a local file wins over a URL, both may be empty.
+     * Источник календаря: локальный файл важнее адреса, оба могут быть пустыми.
+     *
+     * @return array{file: string, url: string}
+     */
+    public static function calendarSource(): array
+    {
+        $file = self::string('CALENDAR_FILE');
+        if ($file !== '' && !str_starts_with($file, '/')) {
+            // Относительный путь считается от корня проекта — так удобнее указывать свой .ics.
+            // A relative path is resolved from the project root, which makes a local .ics easier to point at.
+            $file = BASE_PATH . '/' . $file;
+        }
+        return [
+            'file' => $file,
+            'url' => self::string('CALENDAR_URL'),
+        ];
+    }
+
+    /**
+     * Normalized categories: id => ['keywords' => string[], 'weight' => int, 'labels' => array].
+     * Нормализованные категории: id => ['keywords' => string[], 'weight' => int, 'labels' => array].
+     *
+     * @return array<string, array{keywords: array<int, string>, weight: int, labels: array<string, string>}>
+     */
+    public static function categories(): array
+    {
+        $raw = self::arr('EVENT_CATEGORIES', self::DEFAULT_CATEGORIES);
+        $out = [];
+        foreach ($raw as $id => $definition) {
+            if (!is_string($id) || !is_array($definition)) {
+                continue;
+            }
+            $keywords = [];
+            foreach ((array)($definition['keywords'] ?? []) as $keyword) {
+                if (is_scalar($keyword) && trim((string)$keyword) !== '') {
+                    $keywords[] = mb_strtolower(trim((string)$keyword));
+                }
+            }
+            $labels = [];
+            foreach ((array)($definition['labels'] ?? []) as $code => $label) {
+                if (is_scalar($label)) {
+                    $labels[(string)$code] = (string)$label;
+                }
+            }
+            $out[$id] = [
+                'keywords' => $keywords,
+                'weight' => (int)($definition['weight'] ?? 20),
+                'labels' => $labels,
+            ];
+        }
+        return $out !== [] ? $out : self::DEFAULT_CATEGORIES;
+    }
+
+    /**
+     * Category for events that matched no keyword.
+     * Категория для событий, не совпавших ни с одним ключевым словом.
+     */
+    public static function fallbackCategory(): string
+    {
+        $fallback = self::string('FALLBACK_CATEGORY', 'other');
+        $categories = self::categories();
+        return isset($categories[$fallback]) ? $fallback : (string)array_key_first($categories);
+    }
+
+    public static function recentHours(): int
+    {
+        return max(0, self::int('RECENT_HOURS', 2));
+    }
+
+    public static function cacheLifetime(): int
+    {
+        return max(0, self::int('CACHE_LIFETIME', 300));
+    }
+
+    public static function monthsToShow(): int
+    {
+        return max(1, min(12, self::int('MONTHS_TO_SHOW', 2)));
+    }
+
+    public static function showEmptyMonths(): bool
+    {
+        return self::bool('SHOW_EMPTY_MONTHS', false);
+    }
+
+    public static function titleWrap(): bool
+    {
+        return self::bool('CALENDAR_TITLE_WRAP', true);
+    }
+
+    public static function featuredMinPriority(): int
+    {
+        return self::int('FEATURED_MIN_PRIORITY', 40);
+    }
+
+    /**
+     * First day of the week in the grid: 1 = Monday … 7 = Sunday.
+     * Первый день недели в сетке: 1 = понедельник … 7 = воскресенье.
+     */
+    public static function weekStart(): int
+    {
+        return max(1, min(7, self::int('WEEK_START', 1)));
+    }
+
+    /**
+     * Colours a parish may override, in the order they are documented.
+     * Цвета, которые приход может переопределить, в порядке документации.
+     *
+     * primary and secondary are the two brand colours; the rest are supporting tones.
+     * primary и secondary — два фирменных цвета; остальные — вспомогательные.
+     */
+    private const COLOR_KEYS = ['bg', 'nav', 'surface', 'text', 'primary', 'secondary', 'muted', 'line', 'card'];
+
+    /**
+     * CSS variables for the theme, derived from THEME_COLORS.
+     * CSS-переменные темы, вычисленные из THEME_COLORS.
+     *
+     * Only the colours the parish actually set come back, plus the shades derived from the
+     * two brand ones. Anything missing keeps the value written in theme/style.css, so an
+     * empty config reproduces the default look exactly.
+     * Возвращаются только заданные приходом цвета плюс оттенки, вычисленные из двух
+     * фирменных. Всё остальное берёт значение из theme/style.css, поэтому пустой конфиг
+     * в точности повторяет исходное оформление.
+     *
+     * @return array<string, string> css variable name => value
+     */
+    public static function themeColors(): array
+    {
+        $raw = self::arr('THEME_COLORS', []);
+        // Совместимость: до 1.1 второй фирменный цвет назывался 'accent'. Старый ключ
+        // читается как 'secondary', чтобы обновление движка не сбрасывало палитру прихода.
+        // Backwards compatibility: before 1.1 the second brand colour was called 'accent'.
+        // The old key is read as 'secondary', so upgrading the engine keeps a parish palette.
+        if (!isset($raw['secondary']) && isset($raw['accent'])) {
+            $raw['secondary'] = $raw['accent'];
+        }
+        $css = [];
+        foreach (self::COLOR_KEYS as $key) {
+            $value = $raw[$key] ?? '';
+            if (!is_scalar($value)) {
+                continue;
+            }
+            $value = trim((string)$value);
+            // Отсекаем всё, что может выйти за пределы значения CSS-переменной.
+            // Reject anything that could escape the value of a CSS variable.
+            if ($value === '' || preg_match('~^[#a-zA-Z0-9(),.%\s/+*-]+$~', $value) !== 1) {
+                continue;
+            }
+            $css['--' . $key] = $value;
+        }
+
+        $primary = self::parseColor($css['--primary'] ?? '');
+        if ($primary !== null) {
+            // Полупрозрачные оттенки основного цвета: тема использует их для плашек,
+            // наведения и пунктирных границ, и они должны следовать за цветом.
+            // Translucent shades of the primary colour: the theme uses them for chips,
+            // hover states and borders, and they must follow the colour.
+            $css['--primary-soft'] = self::rgba($primary, 0.12);
+            $css['--primary-faint'] = self::rgba($primary, 0.07);
+            $css['--primary-line'] = self::rgba($primary, 0.25);
+            $css['--on-primary'] = self::readableOn($primary);
+        }
+
+        $secondary = self::parseColor($css['--secondary'] ?? '');
+        if ($secondary !== null) {
+            $css['--secondary-soft'] = self::rgba($secondary, 0.16);
+            // Линия-разделитель по умолчанию tinted secondary; если приход задал её сам, не трогаем.
+            // The divider line defaults to a tinted secondary; an explicit value is left alone.
+            if (!isset($css['--line'])) {
+                $css['--line'] = self::rgba($secondary, 0.15);
+            }
+        }
+
+        return $css;
+    }
+
+    /**
+     * The same variables as a ready <style> body, or an empty string when nothing is set.
+     * Те же переменные готовым телом <style> или пустая строка, если ничего не задано.
+     */
+    public static function themeStyle(): string
+    {
+        $colors = self::themeColors();
+        if ($colors === []) {
+            return '';
+        }
+        $pairs = [];
+        foreach ($colors as $name => $value) {
+            $pairs[] = $name . ':' . $value;
+        }
+        return ':root{' . implode(';', $pairs) . '}';
+    }
+
+    /**
+     * #rgb or #rrggbb to [r, g, b]; null for anything else.
+     * #rgb или #rrggbb в [r, g, b]; null для всего остального.
+     *
+     * A named colour or rgba() is accepted as a variable value but gets no derived shades:
+     * the theme then falls back to its own.
+     * Именованный цвет или rgba() принимается как значение переменной, но производных
+     * оттенков не получает: тема берёт свои.
+     *
+     * @return array{0: int, 1: int, 2: int}|null
+     */
+    private static function parseColor(string $value): ?array
+    {
+        if (preg_match('~^#([0-9a-f]{3}|[0-9a-f]{6})$~i', $value, $match) !== 1) {
+            return null;
+        }
+        $hex = $match[1];
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        return [
+            (int)hexdec(substr($hex, 0, 2)),
+            (int)hexdec(substr($hex, 2, 2)),
+            (int)hexdec(substr($hex, 4, 2)),
+        ];
+    }
+
+    /**
+     * @param array{0: int, 1: int, 2: int} $rgb
+     */
+    private static function rgba(array $rgb, float $alpha): string
+    {
+        return 'rgba(' . $rgb[0] . ',' . $rgb[1] . ',' . $rgb[2] . ',' . $alpha . ')';
+    }
+
+    /**
+     * Dark or light text on top of the given colour, whichever stays readable.
+     * Тёмный или светлый текст поверх заданного цвета — что читается.
+     *
+     * @param array{0: int, 1: int, 2: int} $rgb
+     */
+    private static function readableOn(array $rgb): string
+    {
+        // Воспринимаемая яркость: зелёный весит больше красного и синего.
+        // Perceived brightness: green weighs more than red and blue.
+        $luma = 0.299 * $rgb[0] + 0.587 * $rgb[1] + 0.114 * $rgb[2];
+        return $luma > 150 ? '#393838' : '#ffffff';
+    }
+}

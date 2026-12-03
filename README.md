@@ -114,7 +114,7 @@ The settings a parish usually touches:
 - `CALENDAR_NAME`, `LANGUAGE`, `TIMEZONE`, `CALENDAR_URL` or `CALENDAR_FILE`
 - `MONTHS_TO_SHOW`, `SHOW_EMPTY_MONTHS`, `WEEK_START`
 - `THEME_COLORS` — nine colours; shades used by chips and dividers are derived
-  from `primary` and `accent`, and the text on top of `primary` follows the
+  from `primary` and `secondary`, and the text on top of `primary` follows the
   contrast
 - `BRAND_MODE` (`text`, `logo`, `both`) and `BRAND_LOGO`
 - `FONTS_URL` — leave empty to use the system fonts
@@ -172,7 +172,7 @@ composer install
 Полный список с пояснениями — в `config.example.php`. В `config.php` пишутся
 только те значения, которые отличаются от умолчаний. Цвета задаются в
 `THEME_COLORS`: оттенки для плашек и разделителей вычисляются из `primary` и
-`accent`, а цвет текста поверх `primary` подбирается по контрасту.
+`secondary`, а цвет текста поверх `primary` подбирается по контрасту.
 
 ### Модули
 
