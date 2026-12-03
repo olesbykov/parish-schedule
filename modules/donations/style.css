@@ -22,7 +22,9 @@
 .donations h3 {
     font-family: var(--font-title);
     font-size: 26px;
-    color: var(--yellow);
+    /* Цвет берётся у темы: модуль не знает, какие цвета выбрал приход.
+       The colour comes from the theme: the module does not know the parish palette. */
+    color: var(--accent);
     margin: 0 0 6px;
 }
 /* Заголовок своей страницы оформляет тема (.page h1): модуль задаёт только отступ. */
@@ -31,9 +33,9 @@
 /* На своей странице оболочка уже даёт верхний отступ и ширину: карточка не дублирует их. */
 /* On its own page the shell supplies the top padding and the width: the card adds neither. */
 .page .donations { margin-top: 0; }
-.donations .intro { color: #bbb; margin: 0 0 16px; }
+.donations .intro { color: var(--muted); margin: 0 0 16px; }
 .donations ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: #ddd; min-width: 0; }
+.donations li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: var(--text); min-width: 0; }
 .donations .kind { color: var(--muted); font-size: 13px; }
 /* Длинная платёжная ссылка и длинный номер счёта переносятся: иначе они задают
    минимальную ширину карточки и страница уезжает вбок на телефоне.
@@ -41,14 +43,14 @@
    minimum width of the card and the page scrolls sideways on a phone. */
 .donations a { overflow-wrap: anywhere; }
 .donations code {
-    background: #222;
+    background: var(--surface);
     padding: 3px 7px;
     border-radius: 6px;
     font-size: 13px;
     word-break: break-word;
     overflow-wrap: anywhere;
 }
-.donations .note { color: #999; font-size: 13px; }
+.donations .note { color: var(--muted); font-size: 13px; }
 /* Реквизиты: таблица «подпись — значение» на всю ширину строки способа. */
 /* Requisites: a "label - value" table across the whole width of the way row. */
 .donations .requisites {
@@ -62,7 +64,7 @@
 .donations .requisites dt { color: var(--muted); font-size: 13px; }
 .donations .requisites dd {
     margin: 0;
-    color: #ddd;
+    color: var(--text);
     font-size: 13px;
     /* Длинный номер счёта переносится, а не растягивает карточку на телефоне. */
     /* A long account number wraps instead of widening the card on a phone. */
@@ -88,6 +90,10 @@
     max-width: 180px;
     height: auto;
     border-radius: 8px;
+    /* Белый фон под QR обязателен и не берётся из темы: сканеру нужен контраст,
+       а на тёмной теме код не прочитается.
+       The white backdrop under a QR is required and does not come from the theme:
+       a scanner needs contrast, and a code on a dark theme does not read. */
     background: #fff;
     padding: 6px;
 }

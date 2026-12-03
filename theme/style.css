@@ -10,16 +10,38 @@
  * Шрифты загружаются с Google Fonts. Приход, которому нельзя зависеть от Google,
  * может задать здесь системный набор шрифтов.
  */
+/*
+ * Colour values here are fallbacks. A parish changes them without touching this file:
+ * THEME_COLORS in config.php emits the same variables in a <style> block after this sheet.
+ * Значения ниже — запасные. Приход меняет цвета, не трогая этот файл: THEME_COLORS в
+ * config.php выводит те же переменные в блоке <style> после этой таблицы.
+ *
+ * Derived shades (--primary-soft, --accent-line and the others) are computed from the two
+ * brand colours, so a theme needs to set only --primary and --accent by hand.
+ * Производные оттенки вычисляются из двух фирменных цветов, поэтому вручную задаются
+ * только --primary и --accent.
+ */
 :root {
     --bg: #171717;
     --nav: #1e1e1e;
+    --surface: #222;
     --text: #fff;
     --primary: #94e4b1;
-    --yellow: #ffde59;
+    --accent: #ffde59;
+    /* Совместимость: прежнее имя акцентного цвета | Legacy name of the accent colour */
+    --yellow: var(--accent);
     --muted: #9d9d9d;
+    --dim: #777;
     --line: rgba(255, 222, 89, .15);
     --card: rgba(255, 255, 255, .035);
     --danger: #5a1e25;
+    /* Текст поверх primary: вычисляется по контрасту, чтобы читался на любом цвете */
+    --on-primary: #393838;
+    --primary-soft: rgba(148, 228, 177, .12);
+    --primary-faint: rgba(148, 228, 177, .07);
+    --primary-line: rgba(148, 228, 177, .25);
+    --accent-soft: rgba(255, 222, 89, .16);
+    --accent-line: rgba(255, 222, 89, .15);
     --font-body: "Ubuntu Sans", system-ui, sans-serif;
     --font-title: "Roboto Condensed", system-ui, sans-serif;
     --radius: 10px;
@@ -31,16 +53,22 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 a { color: inherit; text-decoration: none; }
 
 /* Header */
-.topbar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; padding: 18px 30px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: linear-gradient(#171717, rgba(23, 23, 23, .1)); backdrop-filter: blur(8px); }
-.brand { font-family: var(--font-title); font-size: 21px; font-weight: 700; color: var(--yellow); }
+/* Шапка растворяется в фоне страницы, каким бы он ни был: берём --bg, а не жёсткий тёмный цвет.
+   The header fades into the page background whatever it is: --bg instead of a fixed dark tone. */
+.topbar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; padding: 18px 30px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: linear-gradient(var(--bg), transparent); backdrop-filter: blur(8px); }
+.brand { font-family: var(--font-title); font-size: 21px; font-weight: 700; color: var(--accent); }
+/* BRAND_MODE=both: логотип и название рядом, выровнены по центру строки.
+   BRAND_MODE=both puts the logo and the name side by side, centred on one line. */
+.brand.brand-logo { display: flex; align-items: center; gap: 12px; }
 /* Логотип любой пропорции: высота ограничена, ширина свободна, изображение не растягивается */
 .brand-logo img { display: block; max-height: 34px; width: auto; object-fit: contain; }
+.brand-text { line-height: 1.1; }
 .topnav { display: flex; gap: 22px; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
 .topnav a:hover { color: var(--primary); }
 
 /* First screen */
 .hero { min-height: 100svh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 100px 25px 70px; position: relative; overflow: hidden; }
-.hero:before { content: ""; position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(148, 228, 177, .11), transparent 65%); top: 20%; left: 50%; transform: translate(-50%, -50%); }
+.hero:before { content: ""; position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, var(--primary-soft), transparent 65%); top: 20%; left: 50%; transform: translate(-50%, -50%); }
 .hero-inner { position: relative; max-width: 850px; }
 .eyebrow { text-transform: uppercase; letter-spacing: 3px; color: var(--primary); font-size: 13px; font-weight: 700; margin-bottom: 20px; }
 .hero h1 { font-family: var(--font-title); font-size: clamp(40px, 7vw, 92px); line-height: .95; margin: 0 0 28px; color: var(--yellow); }
@@ -59,12 +87,12 @@ a { color: inherit; text-decoration: none; }
 .empty { color: #777; padding: 25px 0; }
 
 /* View switcher and filters */
-.switch { display: flex; gap: 5px; background: #222; padding: 4px; border-radius: var(--radius); }
+.switch { display: flex; gap: 5px; background: var(--surface); padding: 4px; border-radius: var(--radius); }
 .switch a { padding: 9px 13px; border-radius: 7px; color: #aaa; font-size: 14px; }
-.switch a.active { background: var(--primary); color: #393838; font-weight: 700; }
+.switch a.active { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 30px; }
-.filter { border: 1px solid rgba(148, 228, 177, .25); padding: 8px 12px; border-radius: 999px; color: #aaa; font-size: 13px; }
-.filter.active { background: var(--primary); color: #393838; border-color: var(--primary); font-weight: 700; }
+.filter { border: 1px solid var(--primary-line); padding: 8px 12px; border-radius: 999px; color: #aaa; font-size: 13px; }
+.filter.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
 
 /* List */
 .day { margin: 0 0 28px; }
@@ -74,7 +102,7 @@ a { color: inherit; text-decoration: none; }
    minmax(0, 1fr) instead of 1fr: the second column must be allowed to shrink,
    otherwise a long title widens the card and a narrow screen scrolls. */
 .event { display: grid; grid-template-columns: 115px minmax(0, 1fr); gap: 20px; padding: 17px 15px; border-left: 3px solid var(--primary); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; margin: 7px 0; transition: .2s; }
-.event:hover { background: rgba(148, 228, 177, .07); transform: translateX(3px); }
+.event:hover { background: var(--primary-faint); transform: translateX(3px); }
 .time { color: var(--primary); font-family: var(--font-title); font-size: 19px; }
 /* Переносим слово, только если оно действительно не влезает: в узкой колонке
    это лучше прокрутки вбок.
@@ -89,7 +117,7 @@ a { color: inherit; text-decoration: none; }
 .calendar-month-title { font-family: var(--font-title); font-size: 30px; color: var(--yellow); margin: 0 0 15px; }
 /* overflow:visible обязателен — иначе подсказка обрезается границей сетки */
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: visible; }
-.cal-head { padding: 12px; background: #222; color: #999; font-size: 12px; text-transform: uppercase; }
+.cal-head { padding: 12px; background: var(--surface); color: #999; font-size: 12px; text-transform: uppercase; }
 .cal-cell { min-height: 135px; padding: 12px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); transition: background-color .2s ease, border-color .2s ease; }
 .cal-cell:nth-child(7n) { border-right: 0; }
 .cal-day { font-family: var(--font-title); color: #aaa; }
@@ -99,14 +127,14 @@ a { color: inherit; text-decoration: none; }
 .cal-empty { background: rgba(0, 0, 0, .08); }
 
 /* Event chip */
-.cal-event { position: relative; font-size: 12px; padding: 6px 7px; margin-top: 7px; border-radius: 6px; background: rgba(148, 228, 177, .12); color: var(--primary); }
+.cal-event { position: relative; font-size: 12px; padding: 6px 7px; margin-top: 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); }
 /* Текст обрезается внутри обёртки, чтобы сама плашка могла показать подсказку */
 .cal-event-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Режим переноса (CALENDAR_TITLE_WRAP): название ложится на несколько строк */
 .calendar.title-wrap .cal-event-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 
 /* Multi-day band: the same event, drawn as one strip across the days it covers */
-.cal-event.cal-multi { background: rgba(244, 213, 141, .16); color: var(--yellow); border-left: 2px solid var(--yellow); border-right: 2px solid var(--yellow); border-radius: 0; padding: 6px 4px; margin-top: 2px; }
+.cal-event.cal-multi { background: var(--accent-soft); color: var(--accent); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); border-radius: 0; padding: 6px 4px; margin-top: 2px; }
 .cal-event.cal-multi-first { border-radius: 6px 0 0 6px; border-right: 0; margin-top: 7px; }
 .cal-event.cal-multi-last { border-radius: 0 6px 6px 0; border-left: 0; }
 .cal-event.cal-multi-middle { border-radius: 0; }
@@ -139,7 +167,7 @@ a { color: inherit; text-decoration: none; }
 .notfound .code { font-family: var(--font-title); font-size: clamp(72px, 16vw, 180px); color: var(--yellow); line-height: 1; margin: 0; }
 .notfound h1 { font-family: var(--font-title); font-size: 28px; margin: 10px 0 14px; }
 .notfound p { color: #999; margin: 0 auto 26px; max-width: 460px; }
-.button { display: inline-block; padding: 12px 20px; border-radius: var(--radius); background: var(--primary); color: #393838; font-weight: 700; }
+.button { display: inline-block; padding: 12px 20px; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-weight: 700; }
 
 /* Footer */
 .footer { padding: 40px 25px; color: #666; font-size: 13px; border-top: 1px solid var(--line); }

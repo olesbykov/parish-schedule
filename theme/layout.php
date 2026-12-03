@@ -28,10 +28,15 @@ $scriptVersion = (int)@filemtime(BASE_PATH . '/theme/tooltip.js');
 
 // Логотип или название словами — настройка темы, а не модуль: меняется только внешний вид.
 // A logo or a text brand — a theme setting, not a module: it changes the appearance only.
+// 'both' показывает и картинку, и название: у прихода бывает узнаваемый знак и полное имя.
+// 'both' shows the picture and the name: a parish may have a recognisable mark and a full name.
 $brandMode = Config::string('BRAND_MODE', 'text');
 $logoPath = Config::string('BRAND_LOGO', '');
 $logoFile = $logoPath !== '' ? (str_starts_with($logoPath, '/') ? $logoPath : BASE_PATH . '/' . $logoPath) : '';
-$hasLogo = $brandMode === 'logo' && $logoFile !== '' && is_file($logoFile);
+$hasLogo = in_array($brandMode, ['logo', 'both'], true) && $logoFile !== '' && is_file($logoFile);
+// Режим 'logo' без файла оставил бы шапку пустой, поэтому название показываем как запасной вариант.
+// 'logo' without a file would leave the header empty, so the name stays as a fallback.
+$showName = $brandMode !== 'logo' || !$hasLogo;
 
 // Веб-шрифты подключаются, только если адрес задан: приход может держать свои
 // файлы или обойтись системными. Пустая строка просто выключает подключение.
@@ -78,6 +83,16 @@ $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
 <link rel="stylesheet" href="<?= h($fontsUrl) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="theme/style.css?v=<?= $styleVersion ?>">
+<?php
+// Цвета из THEME_COLORS идут после темы: те же переменные, но объявлены позже и потому
+// важнее. Пустой конфиг не выводит ничего, и оформление остаётся исходным.
+// Colours from THEME_COLORS come after the theme: same variables, declared later and
+// therefore winning. An empty config prints nothing and the default look stands.
+$themeStyle = Config::themeStyle();
+?>
+<?php if ($themeStyle !== ''): ?>
+<style><?= $themeStyle ?></style>
+<?php endif; ?>
 <?= $modules->zone('head.meta') ?>
 <?= $modules->zone('head.assets') ?>
 </head>
@@ -87,8 +102,10 @@ $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
         <?php if ($hasLogo): ?>
             <?php // object-fit: contain — логотип любого формата не искажается: пропорции сохраняются | object-fit: contain keeps any logo shape undistorted ?>
             <img src="<?= h($logoPath) ?>" alt="<?= h($siteName) ?>">
-        <?php else: ?>
-            <?= h($siteName) ?>
+        <?php endif; ?>
+        <?php if ($showName): ?>
+            <?php // В режиме 'both' название стоит рядом с логотипом; alt у картинки остаётся для незрячих | In 'both' the name sits next to the logo; the image keeps its alt for screen readers ?>
+            <span class="brand-text"><?= h($siteName) ?></span>
         <?php endif; ?>
     </a>
     <?= $modules->zone('header.brand') ?>

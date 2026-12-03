@@ -150,8 +150,12 @@ const FEATURED_MIN_PRIORITY = 40;
  * 5. Appearance
  * ------------------------------------------------------------------ */
 
-// Шапка: 'text' — название словами, 'logo' — картинка из BRAND_LOGO.
-// Header: 'text' prints the name, 'logo' shows the image from BRAND_LOGO.
+// Шапка: 'text' — название словами, 'logo' — только картинка из BRAND_LOGO,
+// 'both' — картинка и название рядом.
+// Если в режиме 'logo' файл не найден, показывается название: пустой шапки не бывает.
+// Header: 'text' prints the name, 'logo' shows the image from BRAND_LOGO only,
+// 'both' puts the image and the name side by side.
+// When 'logo' points at a missing file the name is shown instead: the header is never empty.
 const BRAND_MODE = 'text';
 
 // Путь к логотипу от корня проекта; пропорции сохраняются автоматически.
@@ -177,6 +181,47 @@ const MENU_IN_FOOTER = true;
 // A parish keeping the fonts locally (privacy, speed, an unreachable CDN) sets
 // its own address: put the files into the theme and point this at your CSS.
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@100..800&family=Roboto+Condensed:wght@300..700&display=swap';
+
+/*
+ * Цвета сайта. Меняются здесь, файл темы править не нужно.
+ * The colours of the site. Changed here; the theme file stays untouched.
+ *
+ * Задавайте только те ключи, которые отличаются от оформления по умолчанию: не
+ * указанный цвет берёт значение из theme/style.css, поэтому пустой массив повторяет
+ * исходный вид один в один.
+ * Set only the keys that differ from the default look: an omitted colour takes its value
+ * from theme/style.css, so an empty array reproduces the original appearance exactly.
+ *
+ * Формат — hex (#rrggbb или #rgb). Оттенки для плашек, наведения и разделителей
+ * вычисляются из primary и accent автоматически, а цвет текста поверх primary
+ * подбирается по контрасту. Именованный цвет или rgba() тоже примется, но тогда
+ * производные оттенки останутся исходными — задайте их сами, если нужно.
+ * The format is hex (#rrggbb or #rgb). The shades used by chips, hover states and
+ * dividers are computed from primary and accent, and the text colour on top of primary
+ * follows the contrast. A named colour or rgba() is accepted too, but then the derived
+ * shades keep their defaults — set them yourself when that matters.
+ *
+ * Ключи: bg — фон страницы, nav — шапка, surface — плашки и переключатели,
+ * text — основной текст, primary — акцент действия (время, фильтры, кнопки),
+ * accent — заголовки и название в шапке, muted — второстепенный текст,
+ * line — разделители, card — фон карточек событий.
+ * Keys: bg is the page background, nav the header, surface the chips and switchers,
+ * text the body text, primary the action colour (time, filters, buttons), accent the
+ * headings and the header name, muted the secondary text, line the dividers, card the
+ * background of event cards.
+ */
+const THEME_COLORS = [
+    'bg' => '#171717',
+    'nav' => '#1e1e1e',
+    'surface' => '#222222',
+    'text' => '#ffffff',
+    'primary' => '#94e4b1',
+    'accent' => '#ffde59',
+    'muted' => '#9d9d9d',
+    // Пустая строка — вычислить из accent | An empty string derives it from accent
+    'line' => '',
+    'card' => '',
+];
 
 /* ------------------------------------------------------------------ *
  * 6. Troubleshooting
