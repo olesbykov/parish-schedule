@@ -107,6 +107,15 @@ function writeConfig(string $root, array $values): bool
             . "// Site colours; missing keys take their value from theme/style.css.\n"
             . "const THEME_COLORS = " . exportArray($values['colors'], 0) . ";\n";
     }
+    // Папка значков пишется, только если в ней что-то есть: пустая константа
+    // означала бы «папка задана», и поиск файлов шёл бы впустую.
+    // The icon folder is written only when it holds something: an empty constant
+    // would mean "the folder is set", and the file lookup would run for nothing.
+    if ($values['favicons'] !== []) {
+        $php .= "\n// Значки сайта: имена файлов фиксированы, см. config.example.php.\n"
+            . "// Site icons: the file names are fixed, see config.example.php.\n"
+            . "const FAVICON_DIR = 'data/favicon';\n";
+    }
 
     $target = $root . '/config.php';
     $tmp = $target . '.tmp';
@@ -500,6 +509,127 @@ function saveLogoUpload(string $root, array $file, array &$errors): string
     return 'data/' . $name;
 }
 
+/**
+ * Favicon variants: fixed names, one file per size, stored together.
+ * Варианты значка: фиксированные имена, по файлу на размер, хранятся вместе.
+ *
+ * @return array<string, array{file: string, kind: string, label: string}>
+ */
+function faviconVariants(): array
+{
+    return [
+        'ico' => ['file' => 'favicon.ico', 'kind' => 'ico', 'label' => 'favicon.ico (16/32/48)'],
+        's96' => ['file' => 'favicon-96x96.png', 'kind' => 'png', 'label' => 'favicon-96x96.png (96×96)'],
+        's256' => ['file' => 'favicon-256x256.png', 'kind' => 'png', 'label' => 'favicon-256x256.png (256×256)'],
+        'apple' => ['file' => 'apple-touch-icon.png', 'kind' => 'png', 'label' => 'apple-touch-icon.png (180×180)'],
+    ];
+}
+
+/**
+ * One entry of a grouped file input, in the shape the rest of the code expects.
+ * Одна запись сгруппированного файлового поля в привычном виде.
+ *
+ * PHP transposes $_FILES for names like favicon[ico]: it arrives as
+ * ['name' => ['ico' => …], 'tmp_name' => ['ico' => …]], not as ['ico' => ['name' => …]].
+ * Reading it the naive way finds nothing, which is why the icons were silently skipped.
+ * PHP транспонирует $_FILES для имён вида favicon[ico]: приходит
+ * ['name' => ['ico' => …], 'tmp_name' => ['ico' => …]], а не ['ico' => ['name' => …]].
+ * Наивное чтение не находит ничего — из-за этого значки молча пропускались.
+ *
+ * @param array<string, mixed> $files
+ * @return array<string, mixed>|null
+ */
+function faviconFileEntry(array $files, string $key): ?array
+{
+    if (!isset($files['name'][$key])) {
+        return null;
+    }
+    return [
+        'name' => $files['name'][$key],
+        'type' => $files['type'][$key] ?? '',
+        'tmp_name' => $files['tmp_name'][$key] ?? '',
+        'error' => $files['error'][$key] ?? UPLOAD_ERR_NO_FILE,
+        'size' => $files['size'][$key] ?? 0,
+    ];
+}
+
+/**
+ * Store uploaded favicons in data/favicon/. Same name replaces the previous file.
+ * Сохраняем загруженные значки в data/favicon/. Тот же файл заменяет прежний.
+ *
+ * The .ico format is checked by its signature because getimagesize() does not read
+ * every icon variant; PNG goes through getimagesize() like the logo.
+ * Формат .ico проверяется по сигнатуре: getimagesize() читает не каждый вариант
+ * значка; PNG проверяется через getimagesize(), как и логотип.
+ *
+ * @param array<string, mixed> $files
+ * @param list<string> $errors collected messages
+ * @return list<string> stored file names
+ */
+function saveFaviconUploads(string $root, array $files, array &$errors): array
+{
+    $dir = $root . '/data/favicon';
+    $stored = [];
+    foreach (faviconVariants() as $key => $variant) {
+        $file = faviconFileEntry($files, $key);
+        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        if (($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
+            $errors[] = 'Значок ' . $variant['label'] . ' не загрузился / The icon was not uploaded';
+            continue;
+        }
+        $tmp = (string)$file['tmp_name'];
+        if ((int)($file['size'] ?? 0) > 1024 * 1024) {
+            $errors[] = 'Значок ' . $variant['label'] . ' больше 1 МБ / The icon is larger than 1 MB';
+            continue;
+        }
+        if ($variant['kind'] === 'ico') {
+            // Сигнатура ICO: 00 00 01 00. Курсор (00 00 02 00) тоже начинается с нулей,
+            // поэтому второй байт проверяется явно.
+            // ICO signature: 00 00 01 00. A cursor (00 00 02 00) also starts with zeroes,
+            // so the second byte is checked explicitly.
+            $head = (string)@file_get_contents($tmp, false, null, 0, 4);
+            if (strlen($head) < 4 || substr($head, 0, 4) !== "\x00\x00\x01\x00") {
+                $errors[] = 'Значок ' . $variant['label'] . ': нужен файл .ico / an .ico file is required';
+                continue;
+            }
+        } else {
+            $info = @getimagesize($tmp);
+            if ($info === false || ($info[2] ?? 0) !== IMAGETYPE_PNG) {
+                $errors[] = 'Значок ' . $variant['label'] . ': нужен PNG / a PNG file is required';
+                continue;
+            }
+        }
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        if (!@move_uploaded_file($tmp, $dir . '/' . $variant['file'])) {
+            $errors[] = 'Не удалось сохранить data/favicon/' . $variant['file'] . ' — проверьте права на папку';
+            continue;
+        }
+        $stored[] = $variant['file'];
+    }
+    return $stored;
+}
+
+/**
+ * Variants already present in data/favicon/, by their form field key.
+ * Варианты, уже лежащие в data/favicon/, по ключу поля формы.
+ *
+ * @return array<string, string> field key => file name
+ */
+function existingFavicons(string $root): array
+{
+    $found = [];
+    foreach (faviconVariants() as $key => $variant) {
+        if (is_file($root . '/data/favicon/' . $variant['file'])) {
+            $found[$key] = $variant['file'];
+        }
+    }
+    return $found;
+}
+
 /* ------------------------------------------------------------------ *
  * Request handling
  * ------------------------------------------------------------------ */
@@ -519,6 +649,9 @@ $values = [
     'brandMode' => 'text',
     'brandLogo' => '',
     'colors' => [],
+    // Значки, уже лежащие в data/favicon/: форма показывает их, а не просит заново.
+    // Icons already in data/favicon/: the form shows them instead of asking again.
+    'favicons' => existingFavicons($root),
 ];
 
 // Модули читаются до обработки формы: их схема нужна и для рендера, и для сбора POST.
@@ -574,6 +707,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
     // In the name-only mode no logo is asked for or required: an empty value
     // simply does not reach config.php.
     $values['brandLogo'] = $logo;
+
+    // Значки сайта загружаются вместе с логотипом: имена файлов фиксированы, поэтому
+    // повторная отправка формы после ошибки не теряет уже загруженные варианты —
+    // они лежат в data/favicon/, и движок найдёт их сам.
+    // Site icons are uploaded together with the logo: the file names are fixed, so an
+    // error in another field does not lose the variants already uploaded — they stay in
+    // data/favicon/ and the engine finds them on its own.
+    saveFaviconUploads($root, $_FILES['favicon'] ?? [], $errors);
+    $values['favicons'] = existingFavicons($root);
 
     // Цвета: принимаются только hex — установщик не даёт вписать произвольное
     // CSS-значение, поэтому проверка строже, чем в Config::themeColors().
@@ -926,6 +1068,29 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                             it by path or address.</span>
                     </div>
                 </div>
+
+                <label>Значки сайта · Site icons</label>
+                <div class="colors">
+                    <?php foreach (faviconVariants() as $faviconKey => $faviconVariant): ?>
+                        <?php $storedIcon = (string)($values['favicons'][$faviconKey] ?? ''); ?>
+                        <div class="field">
+                            <label for="favicon_<?= $faviconKey ?>" style="margin-top:0"><?= htmlspecialchars($faviconVariant['label'], ENT_QUOTES, 'UTF-8') ?></label>
+                            <input type="file" id="favicon_<?= $faviconKey ?>" name="favicon[<?= $faviconKey ?>]"
+                                   accept="<?= $faviconVariant['kind'] === 'ico' ? '.ico,image/x-icon' : 'image/png' ?>">
+                            <?php if ($storedIcon !== ''): ?>
+                                <span class="hint">Уже загружен: <code>data/favicon/<?= htmlspecialchars($storedIcon, ENT_QUOTES, 'UTF-8') ?></code><br>Already uploaded</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <p class="note">Необязательно: тег выводится только для тех файлов, которые лежат в папке.
+                   Имена фиксированы, размер в имени — подсказка браузеру; файл другого размера тоже
+                   покажется. Папка <code>data/favicon/</code> остаётся открытой вебу.
+                   Цвет адресной строки мобильного браузера берётся из цвета фона.<br>Optional: a tag is
+                   printed only for the files present in the folder. The names are fixed and the size in a
+                   name is a hint to the browser; a file of another size still shows. The
+                   <code>data/favicon/</code> folder stays open to the web. The mobile address bar takes the
+                   background colour.</p>
 
                 <label>Цвета · Colours</label>
                 <div class="colors">

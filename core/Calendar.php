@@ -20,6 +20,18 @@ use Sabre\VObject;
 final class Calendar
 {
     private string $icsFile;
+    /**
+     * When the source was last checked, whatever the outcome.
+     * Когда источник проверяли в последний раз — независимо от результата.
+     *
+     * Kept apart from calendar.ics on purpose: the file's modification time is what
+     * expires every cached fragment, so touching it on an unchanged feed would rebuild
+     * the whole page every five minutes for nothing.
+     * Хранится отдельно от calendar.ics намеренно: время изменения файла обесценивает
+     * все кешированные фрагменты, поэтому трогать его при неизменном календаре значило
+     * бы пересобирать всю страницу каждые пять минут впустую.
+     */
+    private string $checkFile;
     private ?string $errorKey = null;
     private string $errorDetail = '';
     private bool $stale = false;
@@ -27,6 +39,7 @@ final class Calendar
     public function __construct(private readonly Cache $cache)
     {
         $this->icsFile = Config::path('cache') . '/calendar.ics';
+        $this->checkFile = Config::path('cache') . '/calendar.checked';
     }
 
     /**
@@ -176,29 +189,44 @@ final class Calendar
      * Побеждает категория с наибольшим весом — это же чинит прежнее расхождение, когда вес
      * брался максимальный, а тип определялся первым совпавшим словом по порядку карты.
      *
+     * The search starts below every possible weight, not at the fallback one: a category
+     * lighter than the fallback (confession, 10 against other's 20) could never win while
+     * the loop compared against it, and every confession stayed "other".
+     * Отсчёт идёт ниже любого возможного веса, а не от веса категории-умолчания: категория
+     * легче умолчания (исповедь — 10 против 20 у «другого») не могла победить, пока цикл
+     * сравнивал с ним, и любая исповедь оставалась «другим».
+     *
      * @return array{0: string, 1: int}
      */
     private function classify(string $summary): array
     {
         $text = mb_strtolower($summary);
         $categories = Config::categories();
-        $fallback = Config::fallbackCategory();
-        $weight = (int)($categories[$fallback]['weight'] ?? 20);
-        $type = $fallback;
+        $winner = null;
+        $weight = PHP_INT_MIN;
 
         foreach ($categories as $id => $category) {
+            // Порядок ключей в карте ни на что не влияет: сравниваются веса, а не позиции.
+            // The key order in the map matters not at all: weights are compared, not positions.
             if ($category['keywords'] === [] || $category['weight'] <= $weight) {
                 continue;
             }
             foreach ($category['keywords'] as $keyword) {
                 if (mb_stripos($text, $keyword) !== false) {
-                    $type = (string)$id;
+                    $winner = (string)$id;
                     $weight = $category['weight'];
                     break;
                 }
             }
         }
-        return [$type, $weight];
+
+        if ($winner === null) {
+            // Ни одного совпадения — категория-умолчание со своим весом.
+            // No keyword matched — the fallback category with its own weight.
+            $fallback = Config::fallbackCategory();
+            return [$fallback, (int)($categories[$fallback]['weight'] ?? 20)];
+        }
+        return [$winner, $weight];
     }
 
     /**
@@ -207,7 +235,13 @@ final class Calendar
      */
     private function readIcs(): string
     {
-        if (is_file($this->icsFile) && (time() - (int)filemtime($this->icsFile)) < Config::cacheLifetime()) {
+        // Свежесть считается по метке проверки, а не по времени файла: календарь может
+        // не меняться неделями, и тогда его mtime остаётся старым, но проверять источник
+        // чаще, чем раз в CACHE_LIFETIME, всё равно незачем.
+        // Freshness is counted from the check stamp, not the file time: a feed may stay
+        // unchanged for weeks, so its mtime stays old, and the source still needs no
+        // checking more often than once per CACHE_LIFETIME.
+        if (is_file($this->icsFile) && (time() - $this->checkedAt()) < Config::cacheLifetime()) {
             $cached = (string)file_get_contents($this->icsFile);
             if (trim($cached) !== '') {
                 return $cached;
@@ -241,8 +275,45 @@ final class Calendar
             throw new RuntimeException('Source is not an iCalendar feed (BEGIN:VCALENDAR is missing).');
         }
 
-        @file_put_contents($this->icsFile, $data, LOCK_EX);
+        // Файл пишется, только если содержимое изменилось. Иначе его mtime остаётся
+        // прежним, ключи фрагментов не меняются, и страница не пересобирается зря.
+        // The file is written only when its contents differ. Otherwise its mtime stays
+        // the same, fragment keys do not change, and the page is not rebuilt for nothing.
+        $existing = is_file($this->icsFile) ? (string)file_get_contents($this->icsFile) : null;
+        if ($existing !== $data) {
+            @file_put_contents($this->icsFile, $data, LOCK_EX);
+        }
+        $this->markChecked();
         return $data;
+    }
+
+    /**
+     * When the source was last checked, or 0 when it never was.
+     * Когда источник проверяли в последний раз, или 0, если ещё ни разу.
+     */
+    private function checkedAt(): int
+    {
+        if (is_file($this->checkFile)) {
+            return (int)filemtime($this->checkFile);
+        }
+        // Старый кеш без метки: считаем проверкой время самого файла, чтобы обновление
+        // движка не заставляло качать календарь на первом же запросе.
+        // An old cache without a stamp: the file time counts as the check time, so an
+        // engine update does not force a download on the very first request.
+        return is_file($this->icsFile) ? (int)filemtime($this->icsFile) : 0;
+    }
+
+    /**
+     * Record that the source was checked now.
+     * Отметить, что источник проверен сейчас.
+     */
+    private function markChecked(): void
+    {
+        // touch() дешевле записи содержимого и меняет только время.
+        // touch() is cheaper than writing contents and changes the time alone.
+        if (!@touch($this->checkFile)) {
+            @file_put_contents($this->checkFile, (string)time(), LOCK_EX);
+        }
     }
 
     private function fetch(string $url): string

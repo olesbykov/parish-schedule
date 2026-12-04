@@ -122,6 +122,18 @@ The settings a parish usually touches:
   `cache/` is closed, so an image there never loads. SVG is accepted by path or
   address only: as an upload it could carry a script
 - `FONTS_URL` — leave empty to use the system fonts
+- `FAVICON_DIR` — folder with ready-made icons; a `<link>` tag appears only for
+  files that exist. The names are fixed: `favicon.ico`, `favicon-96x96.png`,
+  `favicon-256x256.png`, `apple-touch-icon.png`. The installer can upload all
+  four, and the mobile address bar takes the page background colour
+
+## Caching
+
+The feed is checked once per `CACHE_LIFETIME`, but the downloaded copy is
+rewritten only when its contents actually change. Its modification time is part
+of every fragment cache key, so an unchanged feed rebuilds nothing: the page is
+not regenerated every five minutes for no reason. The check stamp lives in
+`cache/calendar.checked`, separately from `cache/calendar.ics`.
 
 ## Modules
 
@@ -177,6 +189,21 @@ composer install
 только те значения, которые отличаются от умолчаний. Цвета задаются в
 `THEME_COLORS`: оттенки для плашек и разделителей вычисляются из `primary` и
 `secondary`, а цвет текста поверх `primary` подбирается по контрасту.
+
+Значки сайта кладутся в `FAVICON_DIR` (по умолчанию `data/favicon/`) под
+фиксированными именами: `favicon.ico`, `favicon-96x96.png`,
+`favicon-256x256.png`, `apple-touch-icon.png`. Тег выводится только для
+существующего файла, поэтому папка может быть заполнена частично; установщик
+умеет загрузить все четыре. Цвет адресной строки мобильного браузера берётся
+из цвета фона.
+
+### Кеш
+
+Источник проверяется раз в `CACHE_LIFETIME`, но скачанная копия перезаписывается
+только при реальном изменении содержимого. Время изменения файла входит в ключ
+кеша каждого фрагмента, поэтому неизменный календарь ничего не пересобирает и
+страница не обновляется каждые пять минут впустую. Метка последней проверки
+лежит отдельно, в `cache/calendar.checked`.
 
 ### Модули
 

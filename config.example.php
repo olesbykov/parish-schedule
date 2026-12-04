@@ -189,6 +189,27 @@ const MENU_IN_FOOTER = true;
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@100..800&family=Roboto+Condensed:wght@300..700&display=swap';
 
 /*
+ * Папка со значками сайта (favicon). Необязательна: нет папки — нет тегов.
+ * The folder with the site icons (favicon). Optional: no folder means no tags.
+ *
+ * Имена файлов фиксированы, размер в имени — обещание браузеру, а не требование:
+ * файл другого размера тоже покажется, браузер его масштабирует. Тег выводится
+ * только для тех файлов, которые реально лежат в папке.
+ * The file names are fixed; the size in a name is a promise to the browser rather than
+ * a requirement: a file of another size still shows, the browser scales it. A tag is
+ * printed only for the files that really exist in the folder.
+ *
+ *   favicon.ico             — старые браузеры, вкладка | old browsers, the tab
+ *   favicon-96x96.png       — вкладка, закладки | tab, bookmarks
+ *   favicon-256x256.png     — экран «Домой», ярлыки | home screen, shortcuts
+ *   apple-touch-icon.png    — 180×180, iOS «на экран Домой» | iOS add to home screen
+ *
+ * Папка должна быть открыта вебу: data/ подходит, cache/ и logs/ закрыты.
+ * The folder must stay open to the web: data/ is fine, cache/ and logs/ are closed.
+ */
+const FAVICON_DIR = 'data/favicon';
+
+/*
  * Цвета сайта. Меняются здесь, файл темы править не нужно.
  * The colours of the site. Changed here; the theme file stays untouched.
  *

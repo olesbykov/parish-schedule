@@ -57,6 +57,23 @@ final class Config
     ];
 
     /**
+     * Fixed favicon file names, their declared size and the tag each one needs.
+     * Фиксированные имена файлов значков, их размер и нужный тег.
+     *
+     * The size in the name is a promise to the browser: it picks the variant it wants
+     * without downloading all of them. A file that does not match its name still works,
+     * the browser only scales it.
+     * Размер в имени — обещание браузеру: он выбирает нужный вариант, не скачивая все.
+     * Файл, не совпавший с именем по размеру, всё равно работает — браузер его масштабирует.
+     */
+    private const FAVICON_FILES = [
+        ['file' => 'favicon.ico', 'rel' => 'icon', 'sizes' => 'any', 'type' => 'image/x-icon'],
+        ['file' => 'favicon-96x96.png', 'rel' => 'icon', 'sizes' => '96x96', 'type' => 'image/png'],
+        ['file' => 'favicon-256x256.png', 'rel' => 'icon', 'sizes' => '256x256', 'type' => 'image/png'],
+        ['file' => 'apple-touch-icon.png', 'rel' => 'apple-touch-icon', 'sizes' => '180x180', 'type' => 'image/png'],
+    ];
+
+    /**
      * Read a constant by name, falling back to a default.
      * Читает константу по имени, при отсутствии возвращает значение по умолчанию.
      */
@@ -328,6 +345,64 @@ final class Config
             $pairs[] = $name . ':' . $value;
         }
         return ':root{' . implode(';', $pairs) . '}';
+    }
+
+    /**
+     * Favicon variants: a fixed file name per size, printed only when the file exists.
+     * Варианты значка: фиксированное имя файла на каждый размер, выводится только при
+     * наличии файла.
+     *
+     * A parish drops ready-made images into FAVICON_DIR and gets the right <link> tags
+     * without touching the theme. Names are fixed so the engine never guesses: an
+     * arbitrary set of image files would have no reliable size or purpose.
+     * Приход кладёт готовые картинки в FAVICON_DIR и получает нужные теги <link>, не
+     * трогая тему. Имена фиксированы, чтобы движок ничего не угадывал: по произвольному
+     * набору файлов нельзя надёжно понять ни размер, ни назначение.
+     *
+     * @return array<int, array{href: string, rel: string, sizes: string, type: string}>
+     */
+    public static function favicons(): array
+    {
+        // Полный адрес в FAVICON_DIR не поддерживается: проверить существование файла
+        // по чужому URL нельзя, а тег со битой ссылкой хуже отсутствия тега.
+        // A full address in FAVICON_DIR is not supported: the existence of a file behind
+        // a foreign URL cannot be checked, and a tag with a broken link is worse than none.
+        $dir = trim(self::string('FAVICON_DIR', 'data/favicon'), '/');
+        if ($dir === '' || preg_match('~^https?://~i', $dir) === 1) {
+            return [];
+        }
+
+        $out = [];
+        foreach (self::FAVICON_FILES as $variant) {
+            $file = BASE_PATH . '/' . $dir . '/' . $variant['file'];
+            if (!is_file($file)) {
+                continue;
+            }
+            $out[] = [
+                // Метка времени сбрасывает кеш браузера после замены картинки: имя файла
+                // постоянное, поэтому без неё старая иконка жила бы месяцами.
+                // The timestamp busts the browser cache after a replacement: the file name
+                // never changes, so without it an old icon would live for months.
+                'href' => $dir . '/' . $variant['file'] . '?v=' . (int)filemtime($file),
+                'rel' => $variant['rel'],
+                'sizes' => $variant['sizes'],
+                'type' => $variant['type'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Colour of the browser address bar on mobile: the page background.
+     * Цвет адресной строки мобильного браузера: фон страницы.
+     *
+     * Falls back to the theme default when the parish set no background colour.
+     * Без заданного приходом цвета берётся значение из темы.
+     */
+    public static function themeColor(): string
+    {
+        $colors = self::themeColors();
+        return $colors['--bg'] ?? '#171717';
     }
 
     /**

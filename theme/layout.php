@@ -72,7 +72,22 @@ $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171717">
+<?php
+// Цвет адресной строки мобильного браузера следует за фоном сайта: у прихода с тёмной
+// или светлой темой полоса сверху не должна оставаться чужого цвета.
+// The mobile address bar follows the site background: with a dark or light theme the
+// strip on top must not stay a foreign colour.
+$themeColor = Config::themeColor();
+// Значки выводятся только для существующих файлов: приход кладёт картинки в папку,
+// движок сам собирает теги. Пустая папка не даёт ни одного тега.
+// Icons are printed only for files that exist: a parish drops images into the folder and
+// the engine builds the tags. An empty folder yields no tags at all.
+$favicons = Config::favicons();
+?>
+<meta name="theme-color" content="<?= h($themeColor) ?>">
+<?php foreach ($favicons as $favicon): ?>
+<link rel="<?= h($favicon['rel']) ?>" href="<?= h($favicon['href']) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
+<?php endforeach; ?>
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($description) ?>">
 <?php if ($robots !== ''): ?>
