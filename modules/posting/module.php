@@ -1,0 +1,167 @@
+<?php
+/**
+ * Posting module: the schedule turned into messages that go out on their own.
+ * Модуль постинга: расписание, превращённое в сообщения, которые уходят сами.
+ *
+ * It renders nothing on the page and owns no address: its whole job happens in cron.
+ * A module without a page looks odd only until you remember why it exists — a parish must
+ * not open the site for a reminder to be published.
+ * Он ничего не рисует на странице и не владеет адресом: вся его работа происходит в cron.
+ * Модуль без страницы кажется странным, пока не вспомнишь, зачем он: приход не должен
+ * открывать сайт, чтобы напоминание опубликовалось.
+ */
+declare(strict_types=1);
+
+require_once __DIR__ . '/lib/Posting.php';
+
+return [
+    'id' => 'posting',
+    'contract' => 1,
+    'version' => '1.0.0',
+    'name' => ['ru' => 'Постинг', 'en' => 'Posting'],
+    'settings_file' => 'config.php',
+    // Зависимости не объявляем намеренно: постинг должен работать с любым набором каналов,
+    // а без каналов он сам сообщает об этом и ничего не делает.
+    // No dependencies on purpose: posting must work with any set of channels, and with none
+    // it reports that and does nothing.
+    'needs' => [],
+    'ttl' => 0,
+
+    'settings' => [
+        'reminders' => [
+            'type' => 'list',
+            'label' => ['ru' => 'Напоминания', 'en' => 'Reminders'],
+            'hint' => [
+                'ru' => 'Пустой список — напоминаний нет. Для каждого срока выбирается, куда публиковать.',
+                'en' => 'An empty list means no reminders. Each lead time chooses where to publish.',
+            ],
+            'item' => [
+                'hours' => [
+                    'type' => 'number',
+                    'label' => ['ru' => 'За сколько часов', 'en' => 'Hours before'],
+                    'hint' => ['ru' => 'Например: 24 или 3', 'en' => 'For example: 24 or 3'],
+                ],
+                'target' => [
+                    'type' => 'select',
+                    'label' => ['ru' => 'Куда', 'en' => 'Where'],
+                    'options' => [
+                        'channel' => ['ru' => 'В канал', 'en' => 'To the channel'],
+                        'chat' => ['ru' => 'В чат', 'en' => 'To the chat'],
+                        'both' => ['ru' => 'В канал и в чат', 'en' => 'To the channel and the chat'],
+                    ],
+                ],
+            ],
+        ],
+
+        'digest_enabled' => [
+            'type' => 'bool',
+            'label' => ['ru' => 'Рассылка расписания', 'en' => 'Schedule digest'],
+            'hint' => [
+                'ru' => 'Раз в неделю одним постом: что будет в ближайшие дни.',
+                'en' => 'Once a week in one post: what is coming in the next days.',
+            ],
+        ],
+        'digest_weekday' => [
+            'type' => 'select',
+            'label' => ['ru' => 'День рассылки', 'en' => 'Digest day'],
+            'options' => [
+                '1' => ['ru' => 'Понедельник', 'en' => 'Monday'],
+                '2' => ['ru' => 'Вторник', 'en' => 'Tuesday'],
+                '3' => ['ru' => 'Среда', 'en' => 'Wednesday'],
+                '4' => ['ru' => 'Четверг', 'en' => 'Thursday'],
+                '5' => ['ru' => 'Пятница', 'en' => 'Friday'],
+                '6' => ['ru' => 'Суббота', 'en' => 'Saturday'],
+                '7' => ['ru' => 'Воскресенье', 'en' => 'Sunday'],
+            ],
+        ],
+        'digest_hour' => [
+            'type' => 'number',
+            'label' => ['ru' => 'Час рассылки', 'en' => 'Digest hour'],
+            'hint' => [
+                'ru' => 'По часовому поясу сайта, от 0 до 23.',
+                'en' => 'In the site time zone, from 0 to 23.',
+            ],
+        ],
+        'digest_days' => [
+            'type' => 'number',
+            'label' => ['ru' => 'На сколько дней', 'en' => 'How many days ahead'],
+        ],
+        'digest_title' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Заголовок рассылки', 'en' => 'Digest title'],
+            'hint' => [
+                'ru' => 'Пусто — «Расписание на N дней».',
+                'en' => 'Empty means "Schedule for the next N days".',
+            ],
+        ],
+        'digest_target' => [
+            'type' => 'select',
+            'label' => ['ru' => 'Куда публиковать рассылку', 'en' => 'Where to publish the digest'],
+            'options' => [
+                'channel' => ['ru' => 'В канал', 'en' => 'To the channel'],
+                'chat' => ['ru' => 'В чат', 'en' => 'To the chat'],
+                'both' => ['ru' => 'В канал и в чат', 'en' => 'To the channel and the chat'],
+            ],
+        ],
+
+        'template_reminder' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Шаблон напоминания', 'en' => 'Reminder template'],
+            'hint' => [
+                'ru' => 'Метки: {title}, {date}, {time}, {place}, {description}, {hours}, {site}',
+                'en' => 'Placeholders: {title}, {date}, {time}, {place}, {description}, {hours}, {site}',
+            ],
+        ],
+        'template_digest' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Шаблон рассылки', 'en' => 'Digest template'],
+            'hint' => [
+                'ru' => 'Метки: {title}, {items}, {site}',
+                'en' => 'Placeholders: {title}, {items}, {site}',
+            ],
+        ],
+
+        'min_lead_minutes' => [
+            'type' => 'number',
+            'label' => ['ru' => 'Не публиковать, если меньше минут', 'en' => 'Skip when less than minutes left'],
+            'hint' => [
+                'ru' => 'Защита от «напоминания за сутки» за двадцать минут до начала.',
+                'en' => 'Protects from a "one day ahead" reminder twenty minutes before the start.',
+            ],
+        ],
+        'description_limit' => [
+            'type' => 'number',
+            'label' => ['ru' => 'Длина описания', 'en' => 'Description length'],
+        ],
+        'poster' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Общая афиша', 'en' => 'Shared poster'],
+            'hint' => [
+                'ru' => 'Путь к картинке, например data/poster.jpg. Пусто — публикуем без картинки.',
+                'en' => 'A picture path, for example data/poster.jpg. Empty means publish without a picture.',
+            ],
+        ],
+        'poster_dir' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Папка афиш по событиям', 'en' => 'Folder of per-event posters'],
+            'hint' => [
+                'ru' => 'Файл с именем UID события: своя афиша без настроек и без генератора.',
+                'en' => 'A file named after the event UID: an own poster without settings or a generator.',
+            ],
+        ],
+        'state_file' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Журнал отправленного', 'en' => 'Publication journal'],
+            'hint' => [
+                'ru' => 'Не удаляйте его: без журнала напоминания повторятся после сбоя.',
+                'en' => 'Do not delete it: without the journal reminders repeat after a failure.',
+            ],
+        ],
+    ],
+
+    'tasks' => [
+        'posting:run' => static function (callable $out, array $ctx = []): string {
+            return Posting::run($ctx, $out);
+        },
+    ],
+];

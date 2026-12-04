@@ -137,6 +137,74 @@ final class Modules
     }
 
     /**
+     * Publication channels declared by modules: how to reach a social network.
+     * Каналы публикации, объявленные модулями: как добраться до соцсети.
+     *
+     * A channel module (social-telegram, social-vk, social-rss) knows nothing about
+     * schedules: it receives a finished message and sends it. The sending module (posting)
+     * knows nothing about networks: it asks this list and sends to whatever is installed.
+     * Removing a channel module silently removes the network from publication; removing the
+     * sending module leaves the channels configured but unused.
+     * Модуль-канал (social-telegram, social-vk, social-rss) ничего не знает о расписании:
+     * он получает готовое сообщение и отправляет его. Модуль-отправщик (posting) ничего не
+     * знает о сетях: он спрашивает этот список и отправляет во всё, что установлено.
+     * Удалили модуль-канал — сеть молча выпала из публикации; удалили отправщик — каналы
+     * остались настроенными, но неиспользуемыми.
+     *
+     * A channel that failed to configure itself (no token, no address) reports
+     * ready = false and is skipped instead of failing on every run.
+     * Канал, который не смог себя настроить (нет токена, нет адреса), сообщает
+     * ready = false и пропускается, а не падает на каждом запуске.
+     *
+     * @return array<string, array{id: string, label: string, settings: array<string, mixed>, send: callable}>
+     */
+    public function channels(): array
+    {
+        $channels = [];
+        foreach ($this->manifests as $id => $manifest) {
+            $channel = $manifest['channel'] ?? null;
+            if (!is_array($channel) || !is_callable($channel['send'] ?? null)) {
+                continue;
+            }
+            $label = $channel['label'] ?? $id;
+            $channels[(string)$id] = [
+                'id' => (string)$id,
+                'label' => is_array($label) ? Lang::pick($label) : (string)$label,
+                'settings' => $manifest['settings'] ?? [],
+                'send' => $channel['send'],
+            ];
+        }
+        return $channels;
+    }
+
+    /**
+     * Background jobs declared by modules, keyed by task name.
+     * Фоновые задачи, объявленные модулями, по имени задачи.
+     *
+     * A task is a callable that does its work and returns a short report line. The core
+     * does not know what the task does or how often it should run: the cron entry names
+     * the task, so an operator sees the schedule in crontab, not in code.
+     * Задача — вызываемое, которое делает работу и возвращает короткую строку отчёта.
+     * Ядро не знает, что задача делает и как часто её запускать: расписание задаёт запись
+     * cron, поэтому расписание видно в crontab, а не в коде.
+     *
+     * @return array<string, array{name: string, run: callable}>
+     */
+    public function tasks(): array
+    {
+        $tasks = [];
+        foreach ($this->manifests as $id => $manifest) {
+            foreach ((array)($manifest['tasks'] ?? []) as $name => $run) {
+                if (!is_callable($run)) {
+                    continue;
+                }
+                $tasks[(string)$name] = ['name' => (string)$name, 'run' => $run];
+            }
+        }
+        return $tasks;
+    }
+
+    /**
      * Menu items contributed by modules, for the header or the footer.
      * Пункты меню от модулей для шапки или подвала.
      *
@@ -262,6 +330,9 @@ final class Modules
             // A copy of the events: a module cannot change the schedule the page will show.
             'events' => $this->context['events'] ?? [],
             'settings' => $manifest['settings'] ?? [],
+            // Установленные каналы публикации: отправщик не ищет сети сам.
+            // The installed publication channels: the sender does not look for networks itself.
+            'channels' => $this->channels(),
         ];
     }
 

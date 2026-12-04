@@ -24,7 +24,7 @@ $todayKey = $now->format('Y-m-d');
             }
         ?></div>
         <?php if ($featured !== null): ?>
-            <div class="hero-event"><?= h($featured['summary']) ?></div>
+            <div class="hero-event"><a href="<?= h(Request::root() . '?e=' . Schedule::eventId($featured)) ?>"><?= h($featured['summary']) ?></a></div>
             <div class="hero-date"><?= h(Schedule::dateCaption($featured['start'], $now)) ?></div>
             <div class="hero-time"><?= h(Schedule::timeLabel($featured)) ?></div>
             <?php if ($featured['location'] !== ''): ?>
@@ -85,12 +85,9 @@ $todayKey = $now->format('Y-m-d');
                             <div class="time"><?= h(Schedule::timeLabel($event)) ?></div>
                             <div>
                                 <div class="event-title">
-                                    <?php if ($event['url'] !== ''): ?>
-                                        <?php // rel="noopener" не даёт чужой вкладке управлять этой страницей | rel="noopener" keeps the new tab from controlling this page ?>
-                                        <a href="<?= h($event['url']) ?>" target="_blank" rel="noopener noreferrer"><?= h($event['summary']) ?></a>
-                                    <?php else: ?>
-                                        <?= h($event['summary']) ?>
-                                    <?php endif; ?>
+                                    <?php // Название ведёт на страницу события: там описание и место, которых в списке нет ?>
+                                    <?php // The title leads to the event page: it carries the description and the place the list omits ?>
+                                    <a href="<?= h(Request::root() . '?e=' . Schedule::eventId($event)) ?>"><?= h($event['summary']) ?></a>
                                 </div>
                                 <?php if ($event['location'] !== ''): ?>
                                     <div class="details"><?= h($event['location']) ?></div>
@@ -122,10 +119,13 @@ $todayKey = $now->format('Y-m-d');
                                     <div class="cal-day"><?= (int)$cell['day'] ?></div>
                                     <?php foreach ($cell['events'] as $event): ?>
                                         <?php $role = Schedule::dayRole($event, $cell['dateKey']); ?>
-                                        <div class="cal-event<?= $role !== 'single' ? ' cal-multi cal-multi-' . $role : '' ?>"
-                                             data-tip="<?= h(Schedule::tooltipText($event, $cell['dateKey'])) ?>">
+                                        <?php // Плашка — ссылка: подсказка обрезана клеткой, а подробности ждут на странице события ?>
+                                        <?php // The chip is a link: the tooltip is limited by the cell, the details wait on the event page ?>
+                                        <a class="cal-event<?= $role !== 'single' ? ' cal-multi cal-multi-' . $role : '' ?>"
+                                           href="<?= h(Request::root() . '?e=' . Schedule::eventId($event)) ?>"
+                                           data-tip="<?= h(Schedule::tooltipText($event, $cell['dateKey'])) ?>">
                                             <span class="cal-event-text"><?= h(Schedule::chipText($event, $cell['dateKey'])) ?></span>
-                                        </div>
+                                        </a>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endforeach; ?>

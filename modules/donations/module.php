@@ -114,7 +114,8 @@ return [
             }
             $id = (string)$ctx['module'];
             $file = BASE_PATH . '/modules/' . $id . '/style.css';
-            return '<link rel="stylesheet" href="modules/' . h($id) . '/style.css?v=' . (int)@filemtime($file) . '">';
+            return '<link rel="stylesheet" href="' . h(Request::url('modules/' . $id . '/style.css'))
+                . '?v=' . (int)@filemtime($file) . '">';
         },
         'below_schedule' => static function (array $ctx): string {
             $ways = $ctx['settings']['ways'] ?? [];

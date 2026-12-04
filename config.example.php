@@ -81,6 +81,12 @@ const PAGE_CACHE_TTL = 900;
 // How far into the past events are still shown: an ongoing one must not vanish.
 const RECENT_HOURS = 2;
 
+// Насколько глубоко страница события ищет своё событие: ссылка из публикации в
+// соцсети должна открываться и через несколько дней после него.
+// How deep an event page looks for its event: a link from a social post must
+// open a few days after it too.
+const EVENT_LOOKBACK_DAYS = 14;
+
 // Сколько месяцев рисует сетка календаря.
 // How many months the calendar grid draws.
 const MONTHS_TO_SHOW = 2;

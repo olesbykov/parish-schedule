@@ -28,10 +28,13 @@ $categories = Config::categories();
 $filters = Request::filters(array_keys($categories));
 $view = Request::view();
 $slug = Request::page();
+$eventId = Request::event();
 
-$scope = $slug !== null
-    ? 'page:' . $slug
-    : 'schedule:' . $view . ':' . ($filters === [] ? '-' : implode(',', $filters));
+$scope = $eventId !== null
+    ? 'event:' . $eventId
+    : ($slug !== null
+        ? 'page:' . $slug
+        : 'schedule:' . $view . ':' . ($filters === [] ? '-' : implode(',', $filters)));
 
 $pages = new PageCache(Config::path('cache'));
 $pageTtl = Config::pageCacheTtl();
@@ -57,7 +60,17 @@ $periodEnd = $currentMonthStart
 
 // Выборка начинается раньше периода: событие, идущее прямо сейчас, не должно исчезнуть.
 // The selection starts before the period: an event running right now must not disappear.
-$events = $calendar->events($now->modify('-' . Config::recentHours() . ' hours'), $periodEnd);
+//
+// Для страницы события окно шире: ссылка из публикации должна открываться и
+// вечером того же дня, когда событие уже прошло, и через несколько дней после
+// него. Иначе читатель получал бы 404 по ссылке из анонса.
+// For an event page the window is wider: a link from a post must open in the
+// evening of the same day and a few days later. Otherwise a reader following an
+// announcement would get a 404.
+$lookback = $eventId !== null
+    ? $now->modify('-' . Config::eventLookbackDays() . ' days')
+    : $now->modify('-' . Config::recentHours() . ' hours');
+$events = $calendar->events($lookback, $periodEnd);
 $error = $calendar->error();
 
 $modules = Modules::boot($cache, [
@@ -67,6 +80,39 @@ $modules = Modules::boot($cache, [
     'events' => $events,
     'error' => $error,
 ]);
+
+// Страница события: адрес из публикации в соцсети. Событие ищется по короткому
+// идентификатору среди уже прочитанных — отдельного запроса к источнику нет.
+// An event page: the address used by a social post. The event is found by its
+// short id among the ones already read — no extra request to the source.
+if ($eventId !== null) {
+    $event = Schedule::findById($events, $eventId);
+    if ($event === null) {
+        View::send('layout', [
+            'title' => Lang::t('notfound.title') . ' · ' . Config::siteName(),
+            'description' => Lang::t('notfound.text'),
+            'body' => View::render('notfound'),
+            'robots' => 'noindex',
+        ], 404);
+        exit;
+    }
+    $body = View::render('event', [
+        'event' => $event,
+        'categories' => $categories,
+        'error' => $error,
+    ]);
+    $html = View::render('layout', [
+        'title' => $event['summary'] . ' · ' . Config::siteName(),
+        'description' => Schedule::tooltipText($event, $event['start']->format('Y-m-d')),
+        'body' => $body,
+        'wrap' => true,
+    ]);
+    if ($error === null) {
+        $pages->put($scope, $html);
+    }
+    View::sendHtml($html, 200, $etag);
+    exit;
+}
 
 if ($slug !== null) {
     $page = $modules->page($slug);

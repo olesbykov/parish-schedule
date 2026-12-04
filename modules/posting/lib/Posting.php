@@ -1,0 +1,667 @@
+<?php
+/**
+ * Publication engine: decides what to say and when, then hands a finished message to
+ * every installed channel.
+ * Движок публикации: решает, что и когда сказать, и передаёт готовое сообщение каждому
+ * установленному каналу.
+ *
+ * It knows nothing about networks. A channel is whatever module declared `channel` in its
+ * manifest — Telegram today, VK or RSS tomorrow. Remove a channel module and posting keeps
+ * working with the rest; install posting alone and nothing is sent at all.
+ * Он ничего не знает о сетях. Канал — это любой модуль, объявивший `channel` в манифесте:
+ * сегодня Telegram, завтра ВК или RSS. Удалили модуль-канал — постинг работает с
+ * остальными; оставили только постинг — не отправляется ничего.
+ *
+ * The journal of what was already sent lives in a file, not in a database: a church site
+ * has no database, and a duplicated reminder is worse than a missed one.
+ * Журнал отправленного лежит в файле, а не в базе: у церковного сайта базы нет, а
+ * повторное напоминание хуже пропущенного.
+ */
+declare(strict_types=1);
+
+final class Posting
+{
+    /**
+     * Default texts. A parish overrides them in the module settings.
+     * Тексты по умолчанию. Приход переопределяет их в настройках модуля.
+     *
+     * Placeholders are the only thing a template may use: an unknown one stays as typed,
+     * so a typo is visible in the published post instead of silently emptying a line.
+     * Метки — единственное, что может использовать шаблон: неизвестная остаётся как
+     * написана, поэтому опечатка видна в опубликованном посте, а не молча опустошает строку.
+     */
+    private const TEMPLATE_REMINDER = "{title}\n{date}, {time}\n{place}\n\n{description}";
+    private const TEMPLATE_DIGEST = "{title}\n\n{items}";
+
+    /**
+     * Run one publication pass. Returns a one-line report for the cron log.
+     * Один проход публикации. Возвращает строку отчёта для журнала cron.
+     *
+     * @param array<string, mixed> $ctx
+     */
+    public static function run(array $ctx, callable $out): string
+    {
+        $settings = self::settings();
+        $channels = (array)($ctx['channels'] ?? []);
+        if ($channels === []) {
+            $out('posting: no channels installed, nothing to publish into');
+            return 'no channels';
+        }
+
+        $now = $ctx['now'] instanceof DateTimeImmutable ? $ctx['now'] : new DateTimeImmutable('now', Config::timezone());
+        $events = array_values(array_filter(
+            (array)($ctx['events'] ?? []),
+            static fn(mixed $event): bool => is_array($event) && ($event['start'] ?? null) instanceof DateTimeImmutable
+        ));
+
+        $state = self::load($settings);
+        $counters = ['sent' => 0, 'failed' => 0, 'skipped' => 0];
+
+        $counters = self::reminders($events, $settings, $channels, $now, $state, $out, $counters);
+        $counters = self::digest($events, $settings, $channels, $now, $state, $out, $counters);
+
+        self::save($settings, $state, $now);
+
+        $out(sprintf(
+            'posting: %d sent, %d failed, %d already done',
+            $counters['sent'],
+            $counters['failed'],
+            $counters['skipped']
+        ));
+        return $counters['failed'] === 0 ? 'ok' : 'with failures';
+    }
+
+    /**
+     * Reminders for single events: "in N hours" for each configured lead time.
+     * Напоминания об отдельных событиях: «через N часов» для каждого настроенного срока.
+     *
+     * @param array<int, array<string, mixed>> $events
+     * @param array<string, mixed> $settings
+     * @param array<string, array<string, mixed>> $channels
+     * @param array<string, int> $state
+     * @param array{sent: int, failed: int, skipped: int} $counters
+     * @return array{sent: int, failed: int, skipped: int}
+     */
+    private static function reminders(
+        array $events,
+        array $settings,
+        array $channels,
+        DateTimeImmutable $now,
+        array &$state,
+        callable $out,
+        array $counters
+    ): array {
+        $reminders = (array)($settings['reminders'] ?? []);
+        if ($reminders === []) {
+            return $counters;
+        }
+        // Допуск: если cron не работал сутки, напоминание «за 24 часа» уже опоздало бы.
+        // Слишком близкое к началу не отправляем — иначе «за сутки» придёт за двадцать минут.
+        // A tolerance: if cron was down for a day, the "in 24 hours" reminder is already late.
+        // One too close to the start is not sent — otherwise "in a day" arrives in twenty minutes.
+        $minLead = max(0, (int)($settings['min_lead_minutes'] ?? 30)) * 60;
+
+        foreach ($events as $event) {
+            $start = $event['start'];
+            $lead = $start->getTimestamp() - $now->getTimestamp();
+            // Событие уже началось или закончилось — напоминать не о чем.
+            // The event has started or ended — there is nothing to remind about.
+            if ($lead <= 0) {
+                continue;
+            }
+
+            foreach ($reminders as $reminder) {
+                if (!is_array($reminder)) {
+                    continue;
+                }
+                $hours = max(1, (int)($reminder['hours'] ?? 24));
+                if ($lead > $hours * 3600) {
+                    // Срок ещё не наступил.
+                    // The time has not come yet.
+                    continue;
+                }
+                if ($lead < $minLead) {
+                    continue;
+                }
+
+                $key = 'reminder|' . $event['uid'] . '|' . $hours;
+                $entry = $state[$key] ?? null;
+                if ($entry !== null) {
+                    // Успешная отправка закрывает вопрос навсегда; после трёх неудач сдаёмся,
+                    // чтобы сломанный канал не получал попытку каждые пятнадцать минут.
+                    // A successful publication closes the matter for good; after three failures
+                    // we give up so a broken channel is not retried every fifteen minutes.
+                    if ($entry['ok'] || $entry['tries'] >= 3) {
+                        $counters['skipped']++;
+                        continue;
+                    }
+                }
+
+                $targets = self::targets($reminder);
+                // Кнопка ведёт на страницу события: там время, место и описание,
+                // которых в коротком напоминании нет. Своя ссылка события не
+                // подходит — она может вести куда угодно, а читателю нужны
+                // подробности.
+                // The button leads to the event page: it carries the time, the
+                // place and the description a short reminder omits. The event's
+                // own link does not do — it may lead anywhere, while the reader
+                // needs the details.
+                $message = [
+                    'text' => self::plain(self::reminderVars($event, $hours, $settings), self::template($settings, 'template_reminder', self::TEMPLATE_REMINDER)),
+                    'html' => self::html(self::reminderVars($event, $hours, $settings), self::template($settings, 'template_reminder', self::TEMPLATE_REMINDER)),
+                    'url' => self::eventPage($event),
+                    'url_label' => Lang::t('posting.more'),
+                    'image' => self::poster($event, $settings),
+                ];
+
+                [$ok, $failed] = self::deliver($message, $targets, $channels, $out, 'reminder ' . $hours . 'h: ' . $event['summary']);
+                $counters['sent'] += $ok;
+                $counters['failed'] += $failed;
+                if ($ok > 0) {
+                    $state[$key] = ['at' => $now->getTimestamp(), 'ok' => true, 'tries' => ($entry['tries'] ?? 0) + 1];
+                } elseif ($failed > 0) {
+                    // Неудача не закрывает напоминание: следующий запуск попробует снова,
+                    // пока не исчерпает три попытки. Причина уже в отчёте.
+                    // A failure does not close the reminder: the next run tries again until the
+                    // three attempts are used up. The reason is already in the report.
+                    $state[$key] = ['at' => $now->getTimestamp(), 'ok' => false, 'tries' => ($entry['tries'] ?? 0) + 1];
+                }
+            }
+        }
+        return $counters;
+    }
+
+    /**
+     * The weekly digest: next N days in one post.
+     * Дайджест на неделю: ближайшие N дней одним постом.
+     *
+     * @param array<int, array<string, mixed>> $events
+     * @param array<string, mixed> $settings
+     * @param array<string, array<string, mixed>> $channels
+     * @param array<string, int> $state
+     * @param array{sent: int, failed: int, skipped: int} $counters
+     * @return array{sent: int, failed: int, skipped: int}
+     */
+    private static function digest(
+        array $events,
+        array $settings,
+        array $channels,
+        DateTimeImmutable $now,
+        array &$state,
+        callable $out,
+        array $counters
+    ): array {
+        $digest = self::digestSettings($settings);
+        if (empty($digest['enabled'])) {
+            return $counters;
+        }
+
+        // День недели и час: рассылка выходит раз в неделю, а не при каждом запуске cron.
+        // Day of week and hour: the digest goes out once a week, not on every cron run.
+        $weekday = max(1, min(7, (int)($digest['weekday'] ?? 7)));
+        $hour = max(0, min(23, (int)($digest['hour'] ?? 18)));
+        if ((int)$now->format('N') !== $weekday || (int)$now->format('G') < $hour) {
+            return $counters;
+        }
+
+        $key = 'digest|' . $now->format('Y-m-d');
+        $entry = $state[$key] ?? null;
+        // Рассылка выходит раз в сутки: успешная закрывает день, неудачная повторяется
+        // при следующем запуске в тот же час.
+        // The digest goes out once a day: a successful one closes the day, a failed one is
+        // retried on the next run within the same hour.
+        if ($entry !== null && ($entry['ok'] || $entry['tries'] >= 3)) {
+            $counters['skipped']++;
+            return $counters;
+        }
+
+        $days = max(1, min(31, (int)($digest['days'] ?? 7)));
+        $until = $now->modify('+' . $days . ' days')->setTime(23, 59, 59);
+        $items = [];
+        foreach ($events as $event) {
+            if ($event['start'] >= $now && $event['start'] <= $until) {
+                $items[] = $event;
+            }
+        }
+        if ($items === []) {
+            // Пустой дайджест не публикуем: пост «на этой неделе ничего нет» выглядит
+            // как сломанный сайт, а не как честная информация.
+            // An empty digest is not published: a post saying "nothing this week" looks like a
+            // broken site rather than honest information.
+            $state[$key] = ['at' => $now->getTimestamp(), 'ok' => true, 'tries' => 1];
+            $out('digest: nothing in the next ' . $days . ' days, skipped');
+            $counters['skipped']++;
+            return $counters;
+        }
+
+        $vars = [
+            'title' => trim((string)($digest['title'] ?? '')) ?: Lang::t('posting.digestTitle', ['days' => $days]),
+            'items' => self::digestItems($items),
+            'site' => self::site(),
+        ];
+        $template = self::template($settings, 'template_digest', self::TEMPLATE_DIGEST);
+        $message = [
+            'text' => self::plain($vars, $template),
+            'html' => self::html($vars, $template),
+            'url' => self::site(),
+            'url_label' => Lang::t('posting.schedule'),
+            'image' => self::poster($items[0], $settings),
+        ];
+
+        $targets = self::targets($digest);
+        [$ok, $failed] = self::deliver($message, $targets, $channels, $out, 'digest ' . $days . 'd');
+        $counters['sent'] += $ok;
+        $counters['failed'] += $failed;
+        $state[$key] = [
+            'at' => $now->getTimestamp(),
+            'ok' => $ok > 0,
+            'tries' => ($entry['tries'] ?? 0) + 1,
+        ];
+        return $counters;
+    }
+
+    /**
+     * Send the message into every channel, for every requested target.
+     * Отправляет сообщение в каждый канал для каждой запрошенной цели.
+     *
+     * A channel that reports failure does not stop the others: one broken network must not
+     * block the rest.
+     * Канал, сообщивший об ошибке, не останавливает остальные: одна сломанная сеть не должна
+     * блокировать прочие.
+     *
+     * @param array<string, mixed> $message
+     * @param array<int, mixed> $targets
+     * @param array<string, array<string, mixed>> $channels
+     * @return array{0: int, 1: int} [sent, failed]
+     */
+    private static function deliver(array $message, array $targets, array $channels, callable $out, string $what): array
+    {
+        $sent = 0;
+        $failed = 0;
+        foreach ($channels as $id => $channel) {
+            $send = $channel['send'] ?? null;
+            if (!is_callable($send)) {
+                continue;
+            }
+            foreach ($targets as $target) {
+                if (!is_string($target) || $target === '') {
+                    continue;
+                }
+                $one = $message;
+                $one['target'] = $target;
+                try {
+                    $result = (array)$send($one, (array)($channel['settings'] ?? []));
+                } catch (Throwable $e) {
+                    // Текст исключения может содержать токен или адрес — в журнал только тип.
+                    // An exception message may carry a token or an address — only the type is logged.
+                    $out($what . ' → ' . $id . '/' . $target . ': exception ' . get_class($e));
+                    $failed++;
+                    continue;
+                }
+                if (!empty($result['ok'])) {
+                    $out($what . ' → ' . $id . '/' . $target . ': ok');
+                    $sent++;
+                } else {
+                    $out($what . ' → ' . $id . '/' . $target . ': ' . (string)($result['detail'] ?? 'failed'));
+                    $failed++;
+                }
+            }
+        }
+        return [$sent, $failed];
+    }
+
+    /**
+     * Digest settings, flat or nested.
+     * Настройки дайджеста — плоские или вложенные.
+     *
+     * The installer draws fields from a flat schema, so a settings file written by it has
+     * flat keys. A hand-written file may group them; both are accepted, and the nested form
+     * wins because it states the intent explicitly.
+     * Установщик рисует поля по плоской схеме, поэтому записанный им файл настроек содержит
+     * плоские ключи. Написанный руками файл может их группировать; принимаются оба варианта,
+     * и вложенный важнее, потому что явно выражает намерение.
+     *
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     */
+    private static function digestSettings(array $settings): array
+    {
+        $nested = is_array($settings['digest'] ?? null) ? $settings['digest'] : [];
+        $flat = [
+            'enabled' => $settings['digest_enabled'] ?? false,
+            'weekday' => $settings['digest_weekday'] ?? 7,
+            'hour' => $settings['digest_hour'] ?? 18,
+            'days' => $settings['digest_days'] ?? 7,
+            'title' => $settings['digest_title'] ?? '',
+            'target' => $settings['digest_target'] ?? 'channel',
+        ];
+        return $nested + $flat;
+    }
+
+    /**
+     * Where a publication goes: the channel, the parish chat or both.
+     * Куда идёт публикация: в канал, в приходской чат или и туда, и туда.
+     *
+     * A parish sets one word in the settings; the list of destinations is derived here, so
+     * the settings stay readable and the channels keep receiving a uniform list.
+     * Приход задаёт одно слово в настройках; список получателей выводится здесь, поэтому
+     * настройки остаются читаемыми, а каналы получают единообразный список.
+     *
+     * @param array<string, mixed> $item
+     * @return array<int, string>
+     */
+    private static function targets(array $item): array
+    {
+        $raw = $item['targets'] ?? null;
+        if (is_array($raw)) {
+            $clean = array_values(array_filter($raw, static fn(mixed $t): bool => is_string($t) && $t !== ''));
+            return $clean === [] ? ['channel'] : $clean;
+        }
+        return match ((string)($item['target'] ?? 'channel')) {
+            'chat' => ['chat'],
+            'both' => ['channel', 'chat'],
+            default => ['channel'],
+        };
+    }
+
+    /**
+     * Template from the settings, or the built-in one.
+     * Шаблон из настроек или встроенный.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private static function template(array $settings, string $key, string $default): string
+    {
+        $value = (string)($settings[$key] ?? '');
+        return trim($value) === '' ? $default : $value;
+    }
+
+    /**
+     * Placeholders for one event.
+     * Метки для одного события.
+     *
+     * @param array<string, mixed> $event
+     * @param array<string, mixed> $settings
+     * @return array<string, string>
+     */
+    private static function reminderVars(array $event, int $hours, array $settings): array
+    {
+        $limit = max(0, (int)($settings['description_limit'] ?? 600));
+        $description = (string)($event['description'] ?? '');
+        if ($limit > 0 && mb_strlen($description) > $limit) {
+            $description = mb_substr($description, 0, $limit) . '…';
+        }
+        return [
+            'title' => (string)$event['summary'],
+            'date' => Lang::dateFull($event['start']),
+            'time' => Schedule::timeLabel($event),
+            'place' => (string)($event['location'] ?? ''),
+            'description' => $description,
+            'hours' => (string)$hours,
+            'site' => self::site(),
+        ];
+    }
+
+    /**
+     * Plain text from a template: empty placeholders leave no dangling blank line.
+     * Простой текст из шаблона: пустая метка не оставляет висящей пустой строки.
+     *
+     * @param array<string, string> $vars
+     */
+    private static function plain(array $vars, string $template): string
+    {
+        // Метки в шаблоне записаны со скобками, поэтому и заменяются вместе со скобками:
+        // strtr ищет точное вхождение, и «title» внутри «{title}» дало бы «{Молитвенный завтрак}».
+        // Placeholders are written with braces, so they are replaced with the braces:
+        // strtr looks for an exact occurrence, and "title" inside "{title}" would produce
+        // "{Morning prayer}".
+        $map = [];
+        foreach ($vars as $name => $value) {
+            $map['{' . $name . '}'] = $value;
+        }
+        $text = strtr($template, $map);
+        // Три и больше переводов строки подряд — это след пустых меток, а не замысел.
+        // Three or more line breaks in a row are the trace of empty placeholders, not intent.
+        $text = (string)preg_replace("~\n{3,}~", "\n\n", $text);
+        return trim($text);
+    }
+
+    /**
+     * The same text with the title in bold and the venue in italics.
+     * Тот же текст, но заголовок жирным, а место курсивом.
+     *
+     * Every substituted value is escaped: a feed may contain a `<` that must not become markup.
+     * Каждое подставленное значение экранируется: в потоке может быть `<`, который не должен
+     * стать разметкой.
+     *
+     * @param array<string, string> $vars
+     */
+    private static function html(array $vars, string $template): string
+    {
+        // Собираем из уже экранированных значений: в названии события из чужого календаря
+        // может стоять «<», и он не должен стать разметкой.
+        // Built from the already escaped values: a title from a foreign calendar may contain
+        // "<", and it must not become markup.
+        $escaped = self::escapeValues($vars);
+        $text = self::plain($escaped, $template);
+        $lines = explode("\n", $text);
+        if ($lines !== [] && $lines[0] !== '') {
+            $lines[0] = '<b>' . $lines[0] . '</b>';
+        }
+        $place = $escaped['place'] ?? '';
+        if ($place !== '') {
+            foreach ($lines as $index => $line) {
+                if ($line === $place) {
+                    $lines[$index] = '<i>' . $line . '</i>';
+                }
+            }
+        }
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Same as plain(), but escaping the substituted values for HTML.
+     * То же, что plain(), но с экранированием подставленных значений для HTML.
+     *
+     * @param array<string, string> $vars
+     */
+    public static function escapeValues(array $vars): array
+    {
+        $out = [];
+        foreach ($vars as $key => $value) {
+            $out[$key] = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        }
+        return $out;
+    }
+
+    /**
+     * Digest body: one block per day.
+     * Тело дайджеста: блок на каждый день.
+     *
+     * @param array<int, array<string, mixed>> $items
+     */
+    private static function digestItems(array $items): string
+    {
+        $byDay = [];
+        foreach ($items as $event) {
+            $byDay[$event['start']->format('Y-m-d')][] = $event;
+        }
+        $blocks = [];
+        foreach ($byDay as $day => $dayEvents) {
+            $date = new DateTimeImmutable($day, Config::timezone());
+            $lines = [Lang::dateFull($date)];
+            foreach ($dayEvents as $event) {
+                $line = Schedule::timeLabel($event) . ' ' . $event['summary'];
+                if (($event['location'] ?? '') !== '') {
+                    // Тире-разделитель вместо запятой: в названии запятая встречается чаще.
+                    // A dash rather than a comma: a comma occurs in titles more often.
+                    $line .= ' — ' . $event['location'];
+                }
+                $lines[] = '  ' . $line;
+            }
+            $blocks[] = implode("\n", $lines);
+        }
+        return implode("\n\n", $blocks);
+    }
+
+    /**
+     * Poster for an event: its own picture if present, otherwise the shared one.
+     * Афиша события: своя картинка, если есть, иначе общая.
+     *
+     * The file name is the event UID, so a parish only has to drop `data/posters/<uid>.jpg`
+     * to give one service its own picture, without any settings and without a generator.
+     * Имя файла — UID события, поэтому приходу достаточно положить `data/posters/<uid>.jpg`,
+     * чтобы у одной службы была своя картинка: без настроек и без генератора.
+     *
+     * @param array<string, mixed> $event
+     * @param array<string, mixed> $settings
+     */
+    private static function poster(array $event, array $settings): string
+    {
+        $dir = trim((string)($settings['poster_dir'] ?? 'data/posters'), '/');
+        if ($dir !== '' && !str_contains($dir, '..')) {
+            $uid = (string)($event['uid'] ?? '');
+            // UID приходит из чужого файла: в имени допустимы только безопасные символы.
+            // The UID comes from a foreign file: only safe characters are allowed in a name.
+            $safe = (string)preg_replace('~[^A-Za-z0-9_-]~', '', $uid);
+            if ($safe !== '') {
+                foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+                    $candidate = BASE_PATH . '/' . $dir . '/' . $safe . '.' . $extension;
+                    if (is_file($candidate)) {
+                        return $dir . '/' . $safe . '.' . $extension;
+                    }
+                }
+            }
+        }
+        $shared = trim((string)($settings['poster'] ?? ''));
+        return $shared !== '' && is_file(BASE_PATH . '/' . ltrim($shared, '/')) ? $shared : '';
+    }
+
+    /**
+     * Public site address for links inside a post.
+     * Публичный адрес сайта для ссылок внутри поста.
+     */
+    private static function site(): string
+    {
+        return rtrim(Config::string('SITE_URL'), '/');
+    }
+
+    /**
+     * Address of one event on the site, built the way the engine builds it.
+     * Адрес одного события на сайте, собранный так же, как его строит движок.
+     *
+     * The id is taken from Schedule, not invented here: the button must open the
+     * very event the post announces, including one occurrence of a repeating
+     * event.
+     * Идентификатор берётся из Schedule, а не придумывается здесь: кнопка должна
+     * открывать именно то событие, о котором пост, включая одно вхождение
+     * повторяющегося.
+     */
+    private static function eventPage(array $event): string
+    {
+        $site = self::site();
+        return $site === '' ? '' : $site . '/?e=' . Schedule::eventId($event);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function settings(): array
+    {
+        $file = __DIR__ . '/../config.php';
+        if (!is_file($file)) {
+            return [];
+        }
+        $settings = require $file;
+        return is_array($settings) ? $settings : [];
+    }
+
+    /**
+     * The journal: key => unix time of the publication.
+     * Журнал: ключ => время публикации.
+     *
+     * A broken or unreadable file is treated as empty: a lost journal means a possible repeat,
+     * which is better than a site that stops publishing.
+     * Битый или нечитаемый файл считается пустым: потерянный журнал означает возможный повтор,
+     * и это лучше сайта, который перестал публиковать.
+     *
+     * @param array<string, mixed> $settings
+     * @return array<string, array{at: int, ok: bool, tries: int}>
+     */
+    private static function load(array $settings): array
+    {
+        $file = self::stateFile($settings);
+        if (!is_file($file)) {
+            return [];
+        }
+        $decoded = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $out = [];
+        foreach ($decoded as $key => $value) {
+            if (!is_string($key)) {
+                continue;
+            }
+            if (is_array($value) && isset($value['at'])) {
+                $out[$key] = [
+                    'at' => (int)$value['at'],
+                    'ok' => !empty($value['ok']),
+                    'tries' => max(1, (int)($value['tries'] ?? 1)),
+                ];
+                continue;
+            }
+            // Старый формат: одно число, всегда успешная отправка.
+            // The old format: a single number, always a successful publication.
+            if (is_numeric($value)) {
+                $out[$key] = ['at' => (int)$value, 'ok' => true, 'tries' => 1];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Write the journal, dropping entries older than 90 days.
+     * Записывает журнал, выбрасывая записи старше 90 дней.
+     *
+     * @param array<string, mixed> $settings
+     * @param array<string, array{at: int, ok: bool, tries: int}> $state
+     */
+    private static function save(array $settings, array $state, DateTimeImmutable $now): void
+    {
+        $cut = $now->getTimestamp() - 90 * 86400;
+        foreach ($state as $key => $entry) {
+            if ($entry['at'] < $cut) {
+                unset($state[$key]);
+            }
+        }
+        $file = self::stateFile($settings);
+        if (!is_dir(dirname($file))) {
+            @mkdir(dirname($file), 0775, true);
+        }
+        $json = json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        if ($json === false) {
+            return;
+        }
+        // Через временный файл: оборванная запись не должна оставить половину журнала.
+        // Through a temporary file: an interrupted write must not leave half a journal.
+        $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($tmp, $json, LOCK_EX) !== false) {
+            @rename($tmp, $file);
+        } else {
+            @unlink($tmp);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     */
+    private static function stateFile(array $settings): string
+    {
+        $path = trim((string)($settings['state_file'] ?? 'data/posting-state.json'));
+        if ($path === '' || str_contains($path, '..')) {
+            $path = 'data/posting-state.json';
+        }
+        return BASE_PATH . '/' . ltrim($path, '/');
+    }
+}

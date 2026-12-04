@@ -38,6 +38,11 @@ return [
     'notfound.title' => 'Page not found',
     'notfound.text' => 'There is no such page. The address may be outdated or misspelled.',
     'notfound.home' => 'Back to home',
+    'event.back' => 'Back to the schedule',
+    'event.when' => 'When',
+    'event.where' => 'Where',
+    'event.about' => 'About the event',
+    'event.external' => 'The event page in the external calendar',
 
     'weekdays' => [
         1 => 'Monday',

@@ -47,6 +47,11 @@ return [
     'notfound.title' => 'Страница не найдена',
     'notfound.text' => 'Такой страницы нет. Возможно, адрес устарел или в нём опечатка.',
     'notfound.home' => 'На главную',
+    'event.back' => 'К расписанию',
+    'event.when' => 'Когда',
+    'event.where' => 'Где',
+    'event.about' => 'О событии',
+    'event.external' => 'Страница события во внешнем календаре',
 
     // Dates
     'weekdays' => [

@@ -61,6 +61,20 @@ final class Request
     }
 
     /**
+     * Event address id (?e=…), or null. Twelve lowercase hex characters.
+     * Идентификатор события в адресе (?e=…) или null: двенадцать hex-символов.
+     */
+    public static function event(): ?string
+    {
+        $event = $_GET['e'] ?? null;
+        if (!is_string($event)) {
+            return null;
+        }
+        $event = strtolower(trim($event));
+        return preg_match('~^[0-9a-f]{12}$~', $event) === 1 ? $event : null;
+    }
+
+    /**
      * Current address with changed parameters — the switcher links are built with it.
      * Текущий адрес с изменёнными параметрами: из него собираются ссылки-переключатели.
      *
@@ -94,5 +108,35 @@ final class Request
         $host = preg_replace('~[^A-Za-z0-9.\-:\[\]]~', '', $host) ?: 'localhost';
         $path = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
         return ($https ? 'https' : 'http') . '://' . $host . ($path !== '' ? $path : '/');
+    }
+
+    /**
+     * Base path of the site: the folder index.php lives in, with a trailing slash.
+     * Базовый путь сайта: каталог, в котором лежит index.php, со слешем на конце.
+     *
+     * Addresses in the theme are built from it, so a page opened at a deep
+     * address (/data/missing.xml) still finds the styles and the logo. A
+     * relative "theme/style.css" would be looked up inside /data/ and the page
+     * would come back unstyled.
+     * Адреса в теме строятся от него, поэтому страница, открытая по глубокому
+     * адресу (/data/missing.xml), всё равно находит стили и логотип. Относительный
+     * "theme/style.css" искался бы внутри /data/, и страница осталась бы без
+     * оформления.
+     */
+    public static function root(): string
+    {
+        $script = (string)($_SERVER['SCRIPT_NAME'] ?? '/index.php');
+        $dir = str_replace('\\', '/', dirname($script));
+        $dir = rtrim($dir, '/');
+        return $dir === '' || $dir === '.' ? '/' : $dir . '/';
+    }
+
+    /**
+     * Address of a page or a file relative to the site root.
+     * Адрес страницы или файла относительно корня сайта.
+     */
+    public static function url(string $path): string
+    {
+        return self::root() . ltrim($path, '/');
     }
 }

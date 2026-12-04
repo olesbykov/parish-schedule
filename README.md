@@ -130,6 +130,21 @@ The settings a parish usually touches:
   files that exist. The names are fixed: `favicon.ico`, `favicon-96x96.png`,
   `favicon-256x256.png`, `apple-touch-icon.png`. The installer can upload all
   four, and the mobile address bar takes the page background colour
+- `EVENT_LOOKBACK_DAYS` — how far back an event page looks for its event
+  (14 days by default), so a link from a post opens after the event too
+
+## Event pages
+
+Every event has its own address, `/?e=<id>`, where the id is a short hash of the
+event UID and its start time. The page shows the exact time, the place, the full
+description and a button to the original source. A button in a social post points
+here, because the schedule list carries only the title: without this page the
+reader lands on the home screen and finds no details.
+
+All addresses in the theme are built from the site root (`Request::root()`), not
+relative to the current address. A page opened at a deep address — a mistyped
+`/data/feed.xml`, for instance — therefore still finds `theme/style.css` and the
+logo; a relative `href` would be looked up inside `/data/`.
 
 ## Caching
 
@@ -222,6 +237,23 @@ composer install
 существующего файла, поэтому папка может быть заполнена частично; установщик
 умеет загрузить все четыре. Цвет адресной строки мобильного браузера берётся
 из цвета фона.
+
+### Страница события
+
+У каждого события свой адрес — `/?e=<id>`, где `id` это короткий хеш от UID
+события и времени его начала. На странице точное время, место, полное описание
+и кнопка на первоисточник. Кнопка в публикации соцсети ведёт именно сюда: в
+списке расписания есть только название, и без этой страницы читатель попадал на
+главную, где подробностей нет.
+
+Все адреса в теме строятся от корня сайта (`Request::root()`), а не относительно
+текущего адреса. Поэтому страница, открытая по глубокому адресу — например по
+опечатке в `/data/feed.xml`, — всё равно находит `theme/style.css` и логотип:
+относительный `href` искался бы внутри `/data/`.
+
+Ссылка из публикации должна открываться и после события, поэтому страница ищет
+его в окне `EVENT_LOOKBACK_DAYS` (по умолчанию 14 дней), а не в двух часах,
+которые показывает расписание.
 
 ### Кеш
 

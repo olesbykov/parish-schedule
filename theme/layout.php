@@ -43,6 +43,11 @@ $logoFile = ($logoPath !== '' && !$logoIsUrl) ? BASE_PATH . '/' . ltrim($logoPat
 $hasLogo = in_array($brandMode, ['logo', 'both'], true)
     && $logoPath !== ''
     && ($logoIsUrl || is_file($logoFile));
+// Путь к картинке отдаётся от корня сайта: относительный ломался бы на странице,
+// открытой по глубокому адресу.
+// The picture path is given from the site root: a relative one would break on a
+// page opened at a deep address.
+$logoSrc = $hasLogo ? ($logoIsUrl ? $logoPath : Request::url($logoPath)) : '';
 // Режим 'logo' без файла оставил бы шапку пустой, поэтому название показываем как запасной вариант.
 // 'logo' without a file would leave the header empty, so the name stays as a fallback.
 $showName = $brandMode !== 'logo' || !$hasLogo;
@@ -66,6 +71,13 @@ $navItems = [
 // Menu items from modules follow the fixed ones: a module cannot take the first place.
 $navItems = array_merge($navItems, $modules->menu());
 $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
+// Пункт меню с адресом вида "?p=donations" строится от корня сайта: на глубокой
+// странице относительный адрес увёл бы на чужой путь. Якоря (#month) не трогаем.
+// A menu item with a "?p=donations" address is built from the site root: on a
+// deep page a relative address would lead to a foreign path. Anchors stay.
+$menuHref = static fn(string $href): string => str_starts_with($href, '?')
+    ? Request::root() . $href
+    : $href;
 ?>
 <!doctype html>
 <html lang="<?= h(Lang::current()) ?>">
@@ -86,7 +98,7 @@ $favicons = Config::favicons();
 ?>
 <meta name="theme-color" content="<?= h($themeColor) ?>">
 <?php foreach ($favicons as $favicon): ?>
-<link rel="<?= h($favicon['rel']) ?>" href="<?= h($favicon['href']) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
+<link rel="<?= h($favicon['rel']) ?>" href="<?= h(Request::url($favicon['href'])) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
 <?php endforeach; ?>
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($description) ?>">
@@ -106,7 +118,7 @@ $favicons = Config::favicons();
 <?php // Шрифты идут до стилей темы: тогда первая отрисовка уже с нужными метриками | Fonts precede the theme styles, so the first paint already has the right metrics ?>
 <link rel="stylesheet" href="<?= h($fontsUrl) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="theme/style.css?v=<?= $styleVersion ?>">
+<link rel="stylesheet" href="<?= h(Request::url('theme/style.css')) ?>?v=<?= $styleVersion ?>">
 <?php
 // Цвета из THEME_COLORS идут после темы: те же переменные, но объявлены позже и потому
 // важнее. Пустой конфиг не выводит ничего, и оформление остаётся исходным.
@@ -122,10 +134,10 @@ $themeStyle = Config::themeStyle();
 </head>
 <body>
 <header class="topbar">
-    <a class="brand<?= $hasLogo ? ' brand-logo' : '' ?>" href="index.php">
+    <a class="brand<?= $hasLogo ? ' brand-logo' : '' ?>" href="<?= h(Request::root()) ?>">
         <?php if ($hasLogo): ?>
             <?php // object-fit: contain — логотип любого формата не искажается: пропорции сохраняются | object-fit: contain keeps any logo shape undistorted ?>
-            <img src="<?= h($logoPath) ?>" alt="<?= h($siteName) ?>">
+            <img src="<?= h($logoSrc) ?>" alt="<?= h($siteName) ?>">
         <?php endif; ?>
         <?php if ($showName): ?>
             <?php // В режиме 'both' название стоит рядом с логотипом; alt у картинки остаётся для незрячих | In 'both' the name sits next to the logo; the image keeps its alt for screen readers ?>
@@ -135,7 +147,7 @@ $themeStyle = Config::themeStyle();
     <?= $modules->zone('header.brand') ?>
     <nav class="topnav">
         <?php foreach ($navItems as $item): ?>
-            <a href="<?= h($item['href']) ?>"><?= h($item['label']) ?></a>
+            <a href="<?= h($menuHref($item['href'])) ?>"><?= h($item['label']) ?></a>
         <?php endforeach; ?>
         <?= $modules->zone('nav.header') ?>
     </nav>
@@ -152,14 +164,14 @@ $themeStyle = Config::themeStyle();
     <?php if ($menuInFooter && $navItems !== []): ?>
         <nav class="footnav">
             <?php foreach ($navItems as $item): ?>
-                <a href="<?= h($item['href']) ?>"><?= h($item['label']) ?></a>
+                <a href="<?= h($menuHref($item['href'])) ?>"><?= h($item['label']) ?></a>
             <?php endforeach; ?>
             <?= $modules->zone('nav.footer') ?>
         </nav>
     <?php endif; ?>
     <div class="footnote">© <?= $year ?> · <?= h($siteName) ?></div>
 </footer>
-<script src="theme/tooltip.js?v=<?= $scriptVersion ?>" defer></script>
+<script src="<?= h(Request::url('theme/tooltip.js')) ?>?v=<?= $scriptVersion ?>" defer></script>
 <?= $modules->zone('body.end') ?>
 </body>
 </html>

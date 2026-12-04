@@ -62,6 +62,40 @@ final class Schedule
     }
 
     /**
+     * Short, stable address id of one event occurrence.
+     * Короткий постоянный идентификатор одного вхождения события.
+     *
+     * A repeating event keeps one UID but produces several occurrences, so the
+     * start time is part of the id: otherwise "Подробнее" in a post would open
+     * the first occurrence instead of the announced one. The id is a hash
+     * because a real UID may contain "@", slashes and any length.
+     * Повторяющееся событие оставляет один UID, но даёт несколько вхождений,
+     * поэтому время начала входит в идентификатор: иначе «Подробнее» в
+     * публикации открывало бы первое вхождение вместо объявленного. Это хеш,
+     * потому что настоящий UID может содержать «@», слеши и быть любой длины.
+     */
+    public static function eventId(array $event): string
+    {
+        $uid = (string)($event['uid'] ?? '');
+        $start = $event['start'] instanceof DateTimeInterface ? $event['start']->format('c') : '';
+        return substr(sha1($uid . '|' . $start), 0, 12);
+    }
+
+    /**
+     * The event with the given address id, or null.
+     * Событие с указанным идентификатором или null.
+     */
+    public static function findById(array $events, string $id): ?array
+    {
+        foreach ($events as $event) {
+            if (hash_equals(self::eventId($event), $id)) {
+                return $event;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Events running on a given day, including the ones that started earlier.
      * События, идущие в указанный день, включая начавшиеся раньше.
      *

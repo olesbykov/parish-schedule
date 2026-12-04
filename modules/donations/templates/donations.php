@@ -118,9 +118,14 @@ $headingTag = $compact ? 'h3' : 'h1';
                     // A QR is a ready local file: an external image generator would learn the
                     // payment link, and it must not leave for a third party.
                     $qr = trim((string)($way['qr'] ?? ''));
+                    // Путь к файлу идёт от корня сайта: относительный не нашёлся бы на
+                    // странице модуля, открытой по своему адресу.
+                    // The file path comes from the site root: a relative one would not be
+                    // found on a module page opened at its own address.
+                    $qrSrc = $qr === '' ? '' : (preg_match('~^https?://~i', $qr) === 1 ? $qr : Request::url($qr));
                     ?>
-                    <?php if ($qr !== ''): ?>
-                        <span class="qr"><img src="<?= h($qr) ?>" alt="<?= h($kind) ?>" loading="lazy"></span>
+                    <?php if ($qrSrc !== ''): ?>
+                        <span class="qr"><img src="<?= h($qrSrc) ?>" alt="<?= h($kind) ?>" loading="lazy"></span>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>

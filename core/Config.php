@@ -224,6 +224,22 @@ final class Config
         return max(0, self::int('RECENT_HOURS', 2));
     }
 
+    /**
+     * How far back an event page looks for its event, in days.
+     * На сколько дней назад страница события ищет своё событие.
+     *
+     * A link from a post outlives the event: it is opened in the evening and a
+     * few days later, so a two-hour window would answer 404. A week covers the
+     * life of an announcement without widening the calendar for ordinary pages.
+     * Ссылка из публикации живёт дольше события: её открывают вечером и через
+     * несколько дней, поэтому окно в два часа дало бы 404. Неделя покрывает
+     * срок жизни анонса и не расширяет календарь для обычных страниц.
+     */
+    public static function eventLookbackDays(): int
+    {
+        return max(1, min(90, self::int('EVENT_LOOKBACK_DAYS', 14)));
+    }
+
     public static function cacheLifetime(): int
     {
         return max(0, self::int('CACHE_LIFETIME', 300));
