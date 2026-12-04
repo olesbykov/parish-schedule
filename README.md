@@ -62,6 +62,9 @@ location / {
 location ~ ^/(core|lang|docs|vendor|cache|logs)/ { deny all; }
 location ~ ^/(README\.md|LICENSE|THIRD-PARTY-NOTICES\.md|composer\.(json|lock)|config\.example\.php)$ { deny all; }
 location ~ ^/(config\.php|modules/[^/]+/(module|config|config\.example)\.php)$ { deny all; }
+# Uploaded calendar files stay private; images in data/ are public.
+location ~ ^/data/.*\.ics$ { deny all; }
+location ~ /\.git { deny all; }
 
 location ~ \.php$ {
     include fastcgi_params;

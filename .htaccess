@@ -10,6 +10,12 @@ RedirectMatch 404 ^/(core|lang|docs|vendor)/
 RedirectMatch 404 ^/(README\.md|CHANGELOG\.md|LICENSE|THIRD-PARTY-NOTICES\.md|composer\.json|composer\.lock|config\.example\.php)$
 RedirectMatch 404 ^/(cache|logs)/
 
+# Uploaded calendar files stay private. Images in data/ (logo, icons) are
+# meant to be served, so the whole folder cannot be closed.
+RedirectMatch 404 ^/data/.*\.ics$
+# Git files describe the repository, not the site.
+RedirectMatch 404 ^/\.git
+
 # config.php stays readable for PHP but never served as a file.
 <Files "config.php">
     Require all denied
