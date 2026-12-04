@@ -3,10 +3,13 @@
  * Front controller: reads the feed, prepares the page and hands it to the theme.
  * Фронт-контроллер: читает поток, готовит страницу и передаёт её теме.
  *
- * The order matters: parameters are validated first, then the feed is read, then the
- * module page is resolved — so a request for a page nobody owns costs nothing extra.
- * Порядок важен: сначала проверяются параметры, затем читается поток, затем ищется
- * страница модуля — запрос к несуществующей странице не тратит лишнего.
+ * The order matters: parameters are validated first, then the page cache is
+ * checked, then the feed is read, then the module page is resolved — a request
+ * for a page nobody owns costs nothing extra, and a cached page costs no feed
+ * parsing at all.
+ * Порядок важен: сначала проверяются параметры, затем кеш страницы, затем
+ * читается поток, затем ищется страница модуля — запрос к несуществующей
+ * странице не тратит лишнего, а страница из кеша не разбирает поток вовсе.
  */
 declare(strict_types=1);
 
@@ -14,6 +17,34 @@ require __DIR__ . '/core/bootstrap.php';
 
 $now = new DateTimeImmutable('now', Config::timezone());
 $cache = new Cache(Config::path('cache'));
+
+// Что влияет на вывод, то и составляет адрес страницы в кеше: вид расписания,
+// выбранные категории и адрес модуля. Всё остальное в строке запроса (метки
+// utm, мусор, порядок параметров) на HTML не влияет и в ключ не попадает.
+// What affects the output is what addresses the page in the cache: the schedule
+// view, the selected categories and the module slug. The rest of the query string
+// (utm tags, junk, parameter order) does not change the HTML and is not in the key.
+$categories = Config::categories();
+$filters = Request::filters(array_keys($categories));
+$view = Request::view();
+$slug = Request::page();
+
+$scope = $slug !== null
+    ? 'page:' . $slug
+    : 'schedule:' . $view . ':' . ($filters === [] ? '-' : implode(',', $filters));
+
+$pages = new PageCache(Config::path('cache'));
+$pageTtl = Config::pageCacheTtl();
+$etag = '"' . $pages->key($scope) . '"';
+
+$stored = $pages->get($scope, $pageTtl);
+if ($stored !== null) {
+    // Попадание: ни календаря, ни шаблонов — только чтение файла.
+    // A hit: no calendar, no templates — one file read.
+    View::sendHtml($stored, 200, $etag);
+    exit;
+}
+
 $calendar = new Calendar($cache);
 
 // Период показа: с сегодняшней полуночи до конца последнего показываемого месяца.
@@ -29,10 +60,6 @@ $periodEnd = $currentMonthStart
 $events = $calendar->events($now->modify('-' . Config::recentHours() . ' hours'), $periodEnd);
 $error = $calendar->error();
 
-$categories = Config::categories();
-$filters = Request::filters(array_keys($categories));
-$view = Request::view();
-
 $modules = Modules::boot($cache, [
     'lang' => Lang::current(),
     'siteName' => Config::siteName(),
@@ -41,12 +68,13 @@ $modules = Modules::boot($cache, [
     'error' => $error,
 ]);
 
-$slug = Request::page();
 if ($slug !== null) {
     $page = $modules->page($slug);
     if ($page === null) {
         // Модуль не подключён или не знает такого адреса — честная страница 404.
+        // Мусорные адреса не кешируем: их может насыпать любой сканер.
         // The module is not installed or does not own the address — a real 404 page.
+        // Junk addresses are not cached: any scanner can generate them.
         View::send('layout', [
             'title' => Lang::t('notfound.title') . ' · ' . Config::siteName(),
             'description' => Lang::t('notfound.text'),
@@ -55,7 +83,7 @@ if ($slug !== null) {
         ], 404);
         exit;
     }
-    View::send('layout', [
+    $html = View::render('layout', [
         'title' => $page['title'] . ' · ' . Config::siteName(),
         'description' => $page['title'] . ' · ' . Config::siteName(),
         'body' => $page['body'],
@@ -63,6 +91,14 @@ if ($slug !== null) {
         // The module returns the body only; the shell supplies the page wrapper.
         'wrap' => true,
     ]);
+    // Модуль с живыми данными (форма, счётчик, персональный вывод) объявляет
+    // no_cache в своём ответе и кеш обходит.
+    // A module with live data (a form, a counter, personal output) declares
+    // no_cache in its answer and skips the cache.
+    if (empty($page['no_cache'])) {
+        $pages->put($scope, $html);
+    }
+    View::sendHtml($html, 200, $etag);
     exit;
 }
 
@@ -95,8 +131,18 @@ $body = View::render('schedule', [
     'weekStart' => Config::weekStart(),
 ]);
 
-View::send('layout', [
+$html = View::render('layout', [
     'title' => Config::siteName(),
     'description' => Lang::t('meta.description', ['name' => Config::siteName()]),
     'body' => $body,
 ]);
+
+// Страницу с ошибкой источника не кешируем: иначе сбой залип бы на всё время
+// жизни и посетители видели бы сообщение об ошибке после её устранения.
+// A page with a feed error is not cached: otherwise the failure would stick for
+// the whole lifetime and visitors would see the error after it was fixed.
+if ($error === null) {
+    $pages->put($scope, $html);
+}
+
+View::sendHtml($html, 200, $etag);

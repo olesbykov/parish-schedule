@@ -59,6 +59,24 @@ const CACHE_LIFETIME = 300;
 // How long to wait for the source before showing the previous copy.
 const FETCH_TIMEOUT = 10;
 
+// Сколько секунд готовая страница лежит на диске и отдаётся без сборки.
+// Приходу с двумя десятками событий это не нужно, а приходу с четырьмя сотнями
+// событий в месяц — разница между 150 мс и 2 мс на каждый просмотр.
+// Сброс — автоматический: изменившийся календарь, конфиг или шаблон дают другой
+// ключ кеша, и страница собирается заново сразу, не дожидаясь этих секунд.
+// Этот срок нужен только для того, чего ключ не видит, — текущего времени:
+// главный блок и отметка «сегодня» в сетке зависят от часов.
+// 0 выключает кеш страниц: сайт работает как раньше, просто дороже для сервера.
+// How many seconds a finished page stays on disk and is served without being built.
+// A parish with twenty events does not need it; a parish with four hundred events
+// a month gains the difference between 150 ms and 2 ms on every view.
+// Invalidation is automatic: a changed feed, config or template produces a different
+// cache key and the page is rebuilt at once, without waiting for these seconds.
+// The lifetime covers only what the key cannot see — the current time: the featured
+// block and the "today" mark on the grid depend on the clock.
+// 0 turns the page cache off: the site works as before, only more expensive for the server.
+const PAGE_CACHE_TTL = 900;
+
 // Насколько далеко в прошлое ещё показываем события: идущее сейчас не должно исчезать.
 // How far into the past events are still shown: an ongoing one must not vanish.
 const RECENT_HOURS = 2;

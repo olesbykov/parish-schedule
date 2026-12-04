@@ -244,6 +244,27 @@ final class Config
         return self::bool('CALENDAR_TITLE_WRAP', true);
     }
 
+    /**
+     * How long a finished page may be served from disk, in seconds.
+     * Сколько секунд готовую страницу можно отдавать с диска.
+     *
+     * It is a freshness limit, not the main invalidation: a changed feed or an
+     * edited template produces a different cache key at once. The limit covers
+     * the things that key cannot see — the current time, which moves the featured
+     * event and the "today" mark on the grid.
+     * Это предел свежести, а не основная инвалидация: изменившийся поток или
+     * правка шаблона сразу дают другой ключ кеша. Предел покрывает то, чего ключ
+     * не видит, — текущее время, от которого зависят главный блок и отметка
+     * «сегодня» в сетке.
+     *
+     * Zero turns the page cache off; the site keeps working, only slower.
+     * Ноль выключает кеш страниц; сайт продолжает работать, просто медленнее.
+     */
+    public static function pageCacheTtl(): int
+    {
+        return max(0, self::int('PAGE_CACHE_TTL', 900));
+    }
+
     public static function featuredMinPriority(): int
     {
         return self::int('FEATURED_MIN_PRIORITY', 40);

@@ -94,6 +94,7 @@ error_page 404 /404.php;
 | `core/View.php` | templates from `theme/` and from a module folder |
 | `core/Lang.php` | interface strings, a module brings its own dictionary |
 | `core/Cache.php` | fragment cache on disk |
+| `core/PageCache.php` | whole-page cache: the finished HTML on disk |
 | `theme/` | layout, schedule markup, styles, tooltip script |
 | `modules/` | optional features, each in its own folder |
 | `lang/` | interface strings of the core |
@@ -137,6 +138,28 @@ rewritten only when its contents actually change. Its modification time is part
 of every fragment cache key, so an unchanged feed rebuilds nothing: the page is
 not regenerated every five minutes for no reason. The check stamp lives in
 `cache/calendar.checked`, separately from `cache/calendar.ics`.
+
+The finished page is cached as a whole — the list view, the calendar view and
+every module page — in `cache/pages/`. A hit costs one file read instead of
+parsing the feed, expanding repeats and rendering several hundred events: about
+150 ms becomes about 2 ms on a modest server.
+
+Invalidation needs no cron and no manual clearing, because the key carries every
+input: engine version, view, selected categories, module slug, language, the
+date, and the newest modification time among the config, the feed, the core, the
+theme, the language files and the modules. A changed feed or an edited template
+produces a different key, so the fresh page is built at once — not after the
+lifetime expires.
+
+`PAGE_CACHE_TTL` (900 seconds by default) limits only what the key cannot see:
+the current time, which moves the featured event and the "today" mark on the
+grid. Set it to `0` to turn the page cache off; the site keeps working, only
+slower.
+
+A page is cached with an `ETag` equal to its cache key, so a returning visitor
+gets an empty `304` instead of the whole document. A page rendered while the
+feed could not be read is never cached — otherwise the error message would stick
+for the whole lifetime.
 
 ## Modules
 
@@ -207,6 +230,27 @@ composer install
 кеша каждого фрагмента, поэтому неизменный календарь ничего не пересобирает и
 страница не обновляется каждые пять минут впустую. Метка последней проверки
 лежит отдельно, в `cache/calendar.checked`.
+
+Готовая страница кешируется целиком — список, календарь и каждая страница
+модуля — в `cache/pages/`. Попадание стоит одного чтения файла вместо разбора
+потока, раскрытия повторов и рендера нескольких сотен событий: 150 мс
+превращаются в 2 мс на скромном сервере.
+
+Инвалидация не требует ни cron, ни ручной чистки: ключ содержит все входные
+данные — версию движка, вид, выбранные категории, адрес модуля, язык, дату и
+самое свежее время правки среди конфига, потока, ядра, темы, файлов перевода и
+модулей. Изменившийся календарь или правка шаблона дают другой ключ, и страница
+собирается заново сразу, не дожидаясь истечения срока.
+
+`PAGE_CACHE_TTL` (900 секунд по умолчанию) ограничивает только то, чего ключ не
+видит, — текущее время, от которого зависят главный блок и отметка «сегодня» в
+сетке. Значение `0` выключает кеш страниц: сайт работает как раньше, просто
+дороже для сервера.
+
+Страница отдаётся с `ETag`, равным ключу кеша, поэтому вернувшийся посетитель
+получает пустой `304` вместо всего документа. Страница, собранная при
+недоступном источнике, не кешируется никогда — иначе сообщение об ошибке
+залипло бы на весь срок жизни.
 
 ### Модули
 
