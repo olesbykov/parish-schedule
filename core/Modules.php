@@ -172,10 +172,21 @@ final class Modules
                 continue;
             }
             $label = $channel['label'] ?? $id;
+            // Цели, которые канал умеет обслуживать. Telegram умеет и канал, и чат;
+            // ВК — только стену. Пустой список означает «любую цель», чтобы старые
+            // манифесты вели себя как раньше.
+            // The targets a channel can serve. Telegram serves both a channel and a
+            // chat; VK serves a wall only. An empty list means "any target", so older
+            // manifests behave as before.
+            $targets = $channel['targets'] ?? [];
             $channels[(string)$id] = [
                 'id' => (string)$id,
                 'label' => is_array($label) ? Lang::pick($label) : (string)$label,
                 'settings' => $manifest['settings'] ?? [],
+                'targets' => is_array($targets) ? array_values(array_filter(
+                    $targets,
+                    static fn(mixed $target): bool => is_string($target) && $target !== ''
+                )) : [],
                 'send' => $channel['send'],
             ];
         }

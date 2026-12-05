@@ -137,6 +137,37 @@ $favicons = Config::favicons();
 <meta property="og:title" content="<?= h($title) ?>">
 <meta property="og:description" content="<?= h($description) ?>">
 <meta property="og:locale" content="<?= h(Lang::current() === 'ru' ? 'ru_RU' : 'en_US') ?>">
+<?php
+// Карточка-превью в соцсетях: ВК берёт картинку из og:image, и без тега запись
+// выходит текстовой. Страница может передать свою картинку ($ogImage), иначе
+// подставляется логотип прихода — он есть почти всегда.
+// A preview card in social networks: VK takes the picture from og:image, and without
+// the tag a post comes out text-only. A page may pass its own picture ($ogImage);
+// otherwise the parish logo is used, and a parish almost always has one.
+$ogImage = trim((string)($ogImage ?? ''));
+if ($ogImage === '' && $logoPath !== '' && ($logoIsUrl || is_file($logoFile))) {
+    $ogImage = $logoPath;
+}
+// Относительный путь превращается в полный адрес: соцсеть не умеет достраивать его.
+// A relative path becomes a full address: a social network cannot complete it.
+if ($ogImage !== '' && preg_match('~^https?://~i', $ogImage) !== 1) {
+    // SITE_URL из конфига — единственный надёжный источник: он знает и домен, и
+    // подпапку. Пустое значение — берём схему и хост из запроса без пути страницы.
+    // SITE_URL from the config is the only reliable source: it knows both the domain
+    // and a subfolder. An empty value — the scheme and host of the request are taken
+    // without the page path.
+    $ogBase = rtrim(trim(Config::string('SITE_URL')), '/');
+    if ($ogBase === '') {
+        $ogScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $ogHost = (string)preg_replace('~[^A-Za-z0-9.\-:\[\]]~', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+        $ogBase = $ogScheme . '://' . ($ogHost !== '' ? $ogHost : 'localhost');
+    }
+    $ogImage = $ogBase . Request::url(ltrim($ogImage, '/'));
+}
+?>
+<?php if ($ogImage !== ''): ?>
+<meta property="og:image" content="<?= h($ogImage) ?>">
+<?php endif; ?>
 <?php if ($fontsUrl !== ''): ?>
 <?php if ($fontsCdn): ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">

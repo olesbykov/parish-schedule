@@ -461,6 +461,84 @@ Each entry carries the title, the time, the place, the description and a link to
 the event page on the site — the same one the Telegram button opens. One page
 answers the reader in every network.
 
+### 6.5 Прямая публикация модулем `social-vk` · Direct posting with the `social-vk` module
+
+Лента и прямая публикация не заменяют, а дополняют друг друга. Лента отдаёт
+расписание целиком и обновляется сама; модуль `social-vk` публикует то же
+напоминание и ту же рассылку, что уходят в Telegram, в тот же час и с теми же
+автозаменами.
+
+The feed and direct posting complement each other. The feed offers the whole
+schedule and updates itself; the `social-vk` module publishes the same reminder
+and the same digest that go to Telegram, at the same hour and with the same
+replacement rules.
+
+**Что нужно.** Ключ доступа сообщества: Управление сообществом → Работа с API →
+Ключи доступа → Создать ключ, право «запись на стене». Идентификатор сообщества
+— число с минусом из адреса: `vk.com/club241988923` → `-241988923`.
+
+**What is needed.** A community access key: Community management → API usage →
+Access keys → Create a key, the "wall posting" right. The community id — a number
+with a minus from the address: `vk.com/club241988923` → `-241988923`.
+
+**Что умеет ключ сообщества — замерено, декабрь 2026.**
+
+**What a community key can do — measured, December 2026.**
+
+| Вызов · Call | Итог · Result |
+|---|---|
+| `wall.post` | работает, запись выходит от имени сообщества (`from_group=1`) · works, the post appears as the community |
+| `wall.get` | `27 Group authorization failed` — стену читать нельзя · the wall cannot be read |
+| `wall.delete` | `27` — удалить запись ключом сообщества нельзя · a post cannot be deleted |
+| `photos.getWallUploadServer` | `27` — картинку загрузить нельзя · a picture cannot be uploaded |
+
+Отсюда два следствия. Первое: **картинка к посту не прикладывается**, модуль
+честно пишет об этом в отчёт. Второе: **ссылку на пост лучше не терять** —
+удалить её потом можно только из интерфейса сообщества или ключом человека.
+
+Two consequences follow. First: **a picture is not attached**, and the module
+says so plainly in its report. Second: **keep the post address** — it can only be
+deleted later from the community interface or with a user key.
+
+**Почему это не мешает.** ВК строит карточку-превью по ссылке: в записи
+появляются заголовок, описание и картинка страницы события. Картинку берут из
+`og:image`, поэтому движок выводит этот тег — с плакатом события, а если его нет,
+с логотипом прихода. Загружать ничего не нужно, и превью получается даже лучше
+афиши: оно ведёт на сайт.
+
+**Why it does not hurt.** VK builds a preview card from the link: the post shows
+the title, the description and the picture of the event page. The picture comes
+from `og:image`, so the engine prints that tag — with the event poster, or the
+parish logo when there is none. Nothing has to be uploaded, and the preview works
+better than a poster: it leads to the site.
+
+**Настройки модуля** (панель или `modules/social-vk/config.php`):
+
+- `token` — ключ сообщества, поле `secret`: панель показывает только хвост;
+- `owner_id` — идентификатор с минусом;
+- `from_group` — публиковать от имени сообщества, а не владельца ключа;
+- `link_in_text` — добавлять ссылку на страницу события строкой;
+- `replace` — свои автозамены, независимые от телеграмных.
+
+**Module settings** (the panel or `modules/social-vk/config.php`): `token`,
+`owner_id`, `from_group`, `link_in_text` and `replace` — the same meaning as
+above.
+
+**Кнопок в ВК нет**, поэтому дополнительные кнопки, заданные для Telegram,
+превращаются в строки «подпись: адрес». Так владелец задаёт их один раз, и они
+работают в обеих сетях.
+
+**VK has no buttons**, so the extra buttons set for Telegram become
+"label: address" lines. The owner sets them once and they work in both networks.
+
+**ВК не умеет приходского чата.** Канал объявляет `targets => ['channel']`, и
+постинг молча пропускает цель «чат» вместо того, чтобы писать ложную ошибку в
+журнал. Это же правило пригодится любой сети без второго адреса.
+
+**VK has no parish chat.** The channel declares `targets => ['channel']`, and
+posting skips the "chat" target silently instead of writing a false failure to
+the log. The same rule will serve any network without a second address.
+
 ---
 
 ## 7. Проверка и типичные ошибки · Checking and common errors

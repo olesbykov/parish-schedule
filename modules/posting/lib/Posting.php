@@ -392,7 +392,17 @@ final class Posting
             if (!is_callable($send)) {
                 continue;
             }
+            // Канал может не уметь часть целей: у ВК есть только стена, приходского
+            // чата нет. Такая цель пропускается молча — иначе каждый пост в режиме
+            // «канал и чат» давал бы ложную ошибку в журнале.
+            // A channel may not serve every target: VK has a wall only and no parish
+            // chat. Such a target is skipped silently — otherwise every post in the
+            // "channel and chat" mode would put a false failure into the log.
+            $supported = (array)($channel['targets'] ?? []);
             foreach ($targets as $target) {
+                if ($supported !== [] && !in_array($target, $supported, true)) {
+                    continue;
+                }
                 if (!is_string($target) || $target === '') {
                     continue;
                 }
