@@ -17,7 +17,7 @@ require_once __DIR__ . '/lib/Posting.php';
 return [
     'id' => 'posting',
     'contract' => 1,
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'name' => ['ru' => 'Постинг', 'en' => 'Posting'],
     'settings_file' => 'config.php',
     // Зависимости не объявляем намеренно: постинг должен работать с любым набором каналов,

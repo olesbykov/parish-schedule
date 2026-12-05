@@ -254,13 +254,25 @@ Two texts, both optional: built-in defaults are used without them.
 Подробности и вся афиша: {site}
 ```
 
-Пустая строка в шаблоне сохраняется: абзацы не склеиваются. В оформленных
-сообщениях каждая пустая строка становится границей абзаца, поэтому дни в
-рассылке на неделю идут с просветом, а не подряд.
+Пустая строка в шаблоне сохраняется: абзацы не склеиваются. Метка, оставшаяся
+пустой на своей строке, убирает строку целиком, поэтому пропущенное место или
+описание не добавляют лишнего просвета.
 
-Blank lines in a template survive: paragraphs are not glued together. In rich
-messages every blank line becomes a paragraph boundary, so the days of a weekly
-digest are separated by a gap instead of running together.
+Между днями рассылки на неделю — **две пустые строки**. Проверено на живом API:
+Telegram выбрасывает пустой `<p></p>` и почти не даёт просвета между соседними
+абзацами, а каждый `<br>` превращается ровно в один перевод строки внутри блока.
+Поэтому в оформленном сообщении тело идёт одним абзацем с явными `<br>`, и
+пустые строки из текста доходят до канала без изменений.
+
+Blank lines in a template survive: paragraphs are not glued together. A
+placeholder left empty on its own line removes that line entirely, so a missing
+venue or description adds no extra gap.
+
+Between the days of a weekly digest there are **two blank lines**. Verified
+against the live API: Telegram drops an empty `<p></p>`, neighbouring paragraphs
+arrive with almost no gap, and every `<br>` becomes exactly one line break inside
+the block. So a rich message carries its body as one paragraph with explicit
+`<br>`s, and the blank lines of the text reach the channel unchanged.
 
 ### 4.4 Кнопки под постом · Buttons under the post
 

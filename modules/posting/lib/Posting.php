@@ -34,6 +34,19 @@ final class Posting
     private const TEMPLATE_DIGEST = "{title}\n\n{items}";
 
     /**
+     * Gap between the days of a digest: two blank lines.
+     * Просвет между днями рассылки: две пустые строки.
+     *
+     * One blank line proved too little: in the channel the days ran together into a
+     * single solid block, and the schedule was hard to scan. Telegram keeps every
+     * line break of the message text, so the gap has to be written out here.
+     * Одной пустой строки оказалось мало: в канале дни сливались в сплошной блок, и
+     * расписание трудно было просматривать. Telegram сохраняет каждый перевод
+     * строки текста, поэтому просвет задаётся здесь.
+     */
+    private const DAY_GAP = "\n\n\n";
+
+    /**
      * Run one publication pass. Returns a one-line report for the cron log.
      * Один проход публикации. Возвращает строку отчёта для журнала cron.
      *
@@ -585,12 +598,21 @@ final class Posting
         // "{Morning prayer}".
         $map = [];
         foreach ($vars as $name => $value) {
+            // Пустая метка, стоящая на своей строке, убирает строку целиком: иначе
+            // вместо одной пустой строки их остаётся две, и просвет выглядит случайным.
+            // An empty placeholder alone on its line removes the whole line: otherwise one
+            // blank line turns into two and the gap looks accidental.
+            if ($value === '') {
+                $template = str_replace('{' . $name . "}\n", '', $template);
+            }
             $map['{' . $name . '}'] = $value;
         }
         $text = strtr($template, $map);
-        // Три и больше переводов строки подряд — это след пустых меток, а не замысел.
-        // Three or more line breaks in a row are the trace of empty placeholders, not intent.
-        $text = (string)preg_replace("~\n{3,}~", "\n\n", $text);
+        // Четыре и больше переводов строки подряд — это след пустых меток, а не замысел.
+        // Три оставлены намеренно: столько даёт просвет между днями рассылки.
+        // Four or more line breaks in a row are the trace of empty placeholders, not
+        // intent. Three are kept on purpose: that is the gap between the days of a digest.
+        $text = (string)preg_replace("~\n{4,}~", self::DAY_GAP, $text);
         return trim($text);
     }
 
@@ -669,7 +691,7 @@ final class Posting
             }
             $blocks[] = implode("\n", $lines);
         }
-        return implode("\n\n", $blocks);
+        return implode(self::DAY_GAP, $blocks);
     }
 
     /**

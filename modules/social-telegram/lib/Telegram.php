@@ -393,45 +393,30 @@ final class Telegram
             return $html;
         }
         $lines = preg_split('~\R~u', trim($html)) ?: [];
-
-        // Пустая строка в исходном тексте — граница абзаца. Раньше все пустые строки
-        // выбрасывались, и дни расписания слипались в один абзац с одиночными <br>:
-        // в канале выглядело так, будто дни идут подряд без просвета.
-        // A blank line in the source is a paragraph boundary. Empty lines used to be
-        // dropped, and the days of the schedule merged into one paragraph of single
-        // <br>s: the channel showed the days with no gap between them.
-        $paragraphs = [];
-        $current = [];
-        foreach ($lines as $line) {
-            if (trim($line) === '') {
-                if ($current !== []) {
-                    $paragraphs[] = $current;
-                    $current = [];
-                }
-                continue;
-            }
-            $current[] = $line;
-        }
-        if ($current !== []) {
-            $paragraphs[] = $current;
-        }
-        if ($paragraphs === []) {
+        if ($lines === []) {
             return '<p></p>';
         }
 
-        // Первая строка первого абзаца — заголовок, остальное идёт абзацами:
-        // каждый день расписания получает свой <p> и отделяется от соседа.
-        // The first line of the first paragraph is the heading, the rest goes as
-        // paragraphs: every day of the schedule gets its own <p> and is separated
-        // from its neighbour.
-        $first = array_shift($paragraphs);
-        $heading = (string)array_shift($first);
+        // Проверено на живом API: пустой <p></p> Telegram выбрасывает, соседние абзацы
+        // идут почти без просвета, а каждый <br> превращается ровно в один перевод
+        // строки внутри блока. Поэтому тело уходит одним абзацем с явными <br>:
+        // пустая строка в тексте остаётся пустой строкой в канале.
+        // Verified against the live API: Telegram drops an empty <p></p>, neighbouring
+        // paragraphs arrive with almost no gap, and every <br> becomes exactly one line
+        // break inside the block. So the body goes as one paragraph with explicit <br>s:
+        // a blank line in the text stays a blank line in the channel.
+        $heading = (string)array_shift($lines);
         $out = '<h2>' . $heading . '</h2>';
-        if ($first !== []) {
-            array_unshift($paragraphs, $first);
+        // Просвет после заголовка даёт сам блок заголовка: переводы строки в начале
+        // тела дали бы вторую пустую строку подряд.
+        // The heading block itself provides the gap after the heading: line breaks at the
+        // start of the body would add a second blank line in a row.
+        while ($lines !== [] && trim((string)$lines[0]) === '') {
+            array_shift($lines);
         }
-        foreach ($paragraphs as $paragraph) {
-            $out .= '<p>' . implode('<br>', $paragraph) . '</p>';
+        $body = rtrim(implode('<br>', $lines));
+        if (trim(str_replace('<br>', '', $body)) !== '') {
+            $out .= '<p>' . $body . '</p>';
         }
         return $out;
     }
