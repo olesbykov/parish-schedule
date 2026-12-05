@@ -26,7 +26,7 @@ return [
     'contract' => 1,
     // Версия самого модуля: входит в ключ кеша, поэтому обновление кода сбрасывает фрагмент.
     // The module's own version: part of the cache key, so updated code rebuilds the fragment.
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'name' => ['ru' => 'Пожертвования', 'en' => 'Donations'],
     // Настройки лежат рядом с модулем и не попадают в репозиторий.
     // Settings live next to the module and are not committed.
@@ -78,7 +78,15 @@ return [
                         'key' => [
                             'type' => 'select',
                             'label' => ['ru' => 'Поле', 'en' => 'Field'],
+                            // Пустой вариант обязателен: без него новая строка
+                            // приходит с уже выбранным «Получателем» и не считается
+                            // пустой, поэтому мусорные строки копились при каждом
+                            // сохранении.
+                            // The empty option is required: without it a new row arrives
+                            // with "Recipient" already selected and is never treated as
+                            // empty, so junk rows piled up on every save.
                             'options' => [
+                                '' => ['ru' => '— не выбрано —', 'en' => '— not chosen —'],
                                 'recipient' => ['ru' => 'Получатель', 'en' => 'Recipient'],
                                 'account' => ['ru' => 'Расчётный счёт', 'en' => 'Account'],
                                 'corr_account' => ['ru' => 'Корреспондентский счёт', 'en' => 'Correspondent account'],
@@ -92,10 +100,66 @@ return [
                                 'phone' => ['ru' => 'Телефон', 'en' => 'Phone'],
                             ],
                         ],
+                        // Своё название нужно для того, чего нет в списке: номер
+                        // счёта в банке другой страны, номер карты, код получателя.
+                        // An own label covers what the list does not: an account
+                        // number of a foreign bank, a card number, a payee code.
+                        'title' => [
+                            'type' => 'text',
+                            'label' => ['ru' => 'Своё название (необязательно)', 'en' => 'Own label (optional)'],
+                            'hint' => [
+                                'ru' => 'Если заполнено, выводится вместо названия из списка слева.',
+                                'en' => 'When filled, it replaces the name chosen on the left.',
+                            ],
+                        ],
                         'value' => [
                             'type' => 'text',
                             'label' => ['ru' => 'Значение', 'en' => 'Value'],
                         ],
+                    ],
+                ],
+            ],
+        ],
+
+        // Нужды общины: «на что собираем». Публикуются отдельным блоком на странице
+        // пожертвований, потому что человек жертвует охотнее, когда видит цель.
+        // Parish needs: "what we are raising for". They appear as a separate block on
+        // the donations page, because a person gives more readily when the goal is
+        // visible.
+        'needs' => [
+            'type' => 'list',
+            'label' => ['ru' => 'Нужды общины', 'en' => 'Parish needs'],
+            'hint' => [
+                'ru' => 'Пустой список — блока нет. Это не способы оплаты, а цели: ремонт, отопление, помощь.',
+                'en' => 'An empty list hides the block. These are goals, not payment ways: repairs, heating, aid.',
+            ],
+            'item' => [
+                'title' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Название', 'en' => 'Title'],
+                ],
+                'amount' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Сумма', 'en' => 'Amount'],
+                    'hint' => [
+                        'ru' => 'Свободный текст: «120 000 ₽», «собрано 40 из 100 тыс.». Можно оставить пустым.',
+                        'en' => 'Free text: "120 000 ₽", "40 of 100k raised". May stay empty.',
+                    ],
+                ],
+                'note' => [
+                    'type' => 'textarea',
+                    'label' => ['ru' => 'Пояснение', 'en' => 'Note'],
+                    'hint' => [
+                        'ru' => 'Пара предложений: зачем и на какой срок.',
+                        'en' => 'A couple of sentences: why and by when.',
+                    ],
+                ],
+                'url' => [
+                    'type' => 'text',
+                    'label' => ['ru' => 'Ссылка', 'en' => 'Link'],
+                    'hint' => [
+                        'ru' => 'Необязательно: страница сбора или пост о нём. Только http или https.',
+                        'en' => 'Optional: a fundraising page or a post about it. Only http or https.',
                     ],
                 ],
             ],
@@ -138,8 +202,14 @@ return [
             'title' => ['ru' => 'Пожертвования', 'en' => 'Donations'],
             'render' => static function (array $ctx): string {
                 $ways = $ctx['settings']['ways'] ?? [];
+                $needs = $ctx['settings']['needs'] ?? [];
                 return View::module((string)$ctx['module'], 'donations', [
                     'ways' => is_array($ways) ? $ways : [],
+                    // Нужды показываются только на полной странице: в блоке под
+                    // расписанием они отвлекали бы от времени и места встречи.
+                    // Needs appear on the full page only: inside the block under the
+                    // schedule they would distract from the time and the place.
+                    'needs' => is_array($needs) ? $needs : [],
                     'compact' => false,
                     'title' => Lang::t('donations.title'),
                     'intro' => Lang::t('donations.intro'),

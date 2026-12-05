@@ -14,4 +14,6 @@ return [
     'posting.more' => 'Подробнее',
     'posting.digestTitle' => 'Расписание на {days} дней',
     'posting.schedule' => 'Расписание',
+    'posting.btn.directions' => 'Как добраться',
+    'posting.btn.calendar' => 'Добавить в календарь',
 ];

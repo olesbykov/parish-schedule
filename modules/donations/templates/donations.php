@@ -89,7 +89,11 @@ $headingTag = $compact ? 'h3' : 'h1';
                                 // поля, в крайнем случае — сам ключ.
                                 // Label: the configured one, then the standard one for a known
                                 // field key, and the bare key as the last resort.
-                                $label = $field['label'] ?? null;
+                                // Порядок: своё название, затем подпись из настроек,
+                                // затем стандартный перевод по ключу поля.
+                                // Order: the own label, then a configured label, then
+                                // the standard translation for the field key.
+                                $label = $field['title'] ?? ($field['label'] ?? null);
                                 $label = is_array($label) ? Lang::pick($label) : $label;
                                 $label = $label === null ? '' : trim((string)$label);
                                 if ($label === '') {
@@ -133,5 +137,53 @@ $headingTag = $compact ? 'h3' : 'h1';
         <?php if ($compact && $moreHref !== ''): ?>
             <p class="more"><a href="<?= h($moreHref) ?>"><?= h($moreLabel) ?></a></p>
         <?php endif; ?>
+    <?php endif; ?>
+
+    <?php
+    // Нужды общины: цели, а не способы оплаты. Выводятся после способов, потому что
+    // человек сначала решает «как», потом «на что».
+    // Parish needs: goals, not payment ways. They follow the ways, because a person
+    // first decides "how" and then "what for".
+    $needs = is_array($needs ?? null) ? $needs : [];
+    $needItems = [];
+    foreach ($needs as $need) {
+        if (!is_array($need)) {
+            continue;
+        }
+        $needTitle = trim((string)($need['title'] ?? ''));
+        if ($needTitle === '') {
+            continue;
+        }
+        $needUrl = trim((string)($need['url'] ?? ''));
+        $needItems[] = [
+            'title' => $needTitle,
+            'amount' => trim((string)($need['amount'] ?? '')),
+            'note' => trim((string)($need['note'] ?? '')),
+            'url' => preg_match('~^https?://~i', $needUrl) === 1 ? $needUrl : '',
+        ];
+    }
+    ?>
+    <?php if ($needItems !== []): ?>
+        <div class="needs">
+            <h3 class="needs-title"><?= h(Lang::t('donations.needs')) ?></h3>
+            <ul class="needs-list">
+                <?php foreach ($needItems as $need): ?>
+                    <li class="need">
+                        <div class="need-head">
+                            <span class="need-title"><?= h($need['title']) ?></span>
+                            <?php if ($need['amount'] !== ''): ?>
+                                <span class="need-amount"><?= h($need['amount']) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if ($need['note'] !== ''): ?>
+                            <p class="need-note"><?= h($need['note']) ?></p>
+                        <?php endif; ?>
+                        <?php if ($need['url'] !== ''): ?>
+                            <a class="need-link" href="<?= h($need['url']) ?>" rel="noopener noreferrer nofollow"><?= h(Lang::t('donations.needMore')) ?></a>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
     <?php endif; ?>
 </section>

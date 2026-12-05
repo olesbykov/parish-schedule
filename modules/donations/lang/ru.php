@@ -40,4 +40,6 @@ return [
     'donations.field.iban' => 'IBAN',
     'donations.field.swift' => 'SWIFT / BIC',
     'donations.field.phone' => 'Телефон',
+    'donations.needs' => 'На что собираем',
+    'donations.needMore' => 'Подробнее о сборе',
 ];

@@ -97,3 +97,67 @@
     background: #fff;
     padding: 6px;
 }
+
+/* Нужды общины: отдельный блок под способами оплаты. */
+/* Parish needs: a separate block under the payment ways. */
+.needs {
+    margin-top: 22px;
+}
+
+.needs-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.needs-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.need {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    min-width: 0;
+}
+
+.need-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.need-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.need-amount {
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    overflow-wrap: anywhere;
+}
+
+.need-note {
+    margin: 8px 0 0;
+    color: var(--muted);
+}
+
+.need-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--primary);
+}
+
+@media (max-width: 560px) {
+    .need {
+        padding: 12px;
+    }
+}

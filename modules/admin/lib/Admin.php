@@ -190,9 +190,18 @@ final class Admin
     private static function testSend(array $ctx): void
     {
         require_once BASE_PATH . '/modules/posting/lib/Posting.php';
+        // Тип берётся из формы: раньше здесь всегда стоял «reminder», и выбранная
+        // в предпросмотре рассылка уходила в канал как напоминание об одном событии.
+        // The kind comes from the form: it used to be hard-wired to "reminder", so a
+        // digest chosen in the preview went out as a single-event reminder.
+        $kind = (string)($_POST['kind'] ?? 'reminder');
+        if ($kind !== 'digest') {
+            $kind = 'reminder';
+        }
         $eventId = (string)($_POST['event'] ?? '');
         $hours = max(1, (int)($_POST['hours'] ?? 24));
-        $message = Posting::preview($ctx, 'reminder', ['event' => $eventId, 'hours' => $hours]);
+        $days = max(1, min(31, (int)($_POST['days'] ?? 7)));
+        $message = Posting::preview($ctx, $kind, ['event' => $eventId, 'hours' => $hours, 'days' => $days]);
         if ($message === null) {
             self::flash(false, Lang::t('admin.prev.noevent'));
             return;
@@ -253,18 +262,20 @@ final class Admin
 
         $selected = (string)($_GET['event'] ?? ($events[0]['uid'] ?? ''));
         $hours = max(1, (int)($_GET['hours'] ?? 24));
+        $days = max(1, min(31, (int)($_GET['days'] ?? 7)));
         $kind = (string)($_GET['kind'] ?? 'reminder');
         if ($kind !== 'digest') {
             $kind = 'reminder';
         }
 
         require_once BASE_PATH . '/modules/posting/lib/Posting.php';
-        $message = Posting::preview($ctx, $kind, ['event' => $selected, 'hours' => $hours]);
+        $message = Posting::preview($ctx, $kind, ['event' => $selected, 'hours' => $hours, 'days' => $days]);
 
         return [
             'events' => $events,
             'selected' => $selected,
             'hours' => $hours,
+            'days' => $days,
             'kind' => $kind,
             'message' => $message,
             'rich' => !empty(Settings::read('social-telegram')['rich']),

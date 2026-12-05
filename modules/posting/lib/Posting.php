@@ -122,7 +122,7 @@ final class Posting
                 'html' => self::html($vars, $template),
                 'url' => self::site(),
                 'url_label' => Lang::t('posting.schedule'),
-                'buttons' => [],
+                'buttons' => self::buttons($settings, 'digest'),
                 'image' => self::poster($items[0], $settings),
                 'items' => count($items),
             ];
@@ -489,13 +489,33 @@ final class Posting
      * @param array<string, mixed> $settings
      * @return list<array{text: string, url: string}>
      */
-    private static function buttons(array $settings): array
+    private static function buttons(array $settings, string $kind = 'reminder'): array
     {
-        $raw = (string)($settings['extra_buttons'] ?? '');
-        if (trim($raw) === '') {
+        $buttons = [];
+
+        // Заранее объявленные ссылки идут первыми: «как добраться» под напоминанием,
+        // «календарь» под рассылкой. Владельцу не нужно повторять адрес в общем списке.
+        // Predeclared links come first: directions under a reminder, the calendar
+        // under a digest. The owner does not have to repeat the address by hand.
+        $named = $kind === 'digest'
+            ? ['calendar_url' => 'posting.btn.calendar']
+            : ['directions_url' => 'posting.btn.directions'];
+        foreach ($named as $key => $labelKey) {
+            $url = trim((string)($settings[$key] ?? ''));
+            if (preg_match('~^https?://~i', $url) === 1) {
+                $buttons[] = ['text' => Lang::t($labelKey), 'url' => $url];
+            }
+        }
+
+        // Свои кнопки вида плюс устаревшее общее поле: приход, у которого адреса
+        // уже вписаны в extra_buttons, не должен потерять их после обновления.
+        // The kind-specific list plus the legacy shared field: a parish that already
+        // wrote addresses into extra_buttons must not lose them on update.
+        $raw = (string)($settings[$kind === 'digest' ? 'buttons_digest' : 'buttons_reminder'] ?? '')
+            . "\n" . (string)($settings['extra_buttons'] ?? '');
+        if (trim($raw) === '' && $buttons === []) {
             return [];
         }
-        $buttons = [];
         foreach (preg_split('~\R~u', $raw) ?: [] as $line) {
             $line = trim($line);
             if ($line === '') {

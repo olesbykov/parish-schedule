@@ -109,10 +109,27 @@ final class Telegram
         // wall of text. Turned on in the channel settings. With a picture the ordinary
         // send stays: a photo caption is capped at 1024 characters and takes no blocks,
         // and losing the layout for a picture is worse than the other way round.
-        if (!empty($settings['rich']) && $image === null) {
+        if (!empty($settings['rich'])) {
+            // Картинка в rich-сообщении ставится блоком <photo> внутри текста, а не
+            // подписью под ним: Telegram скачивает её по адресу. Проверено запросом —
+            // <img> rich не принимает, <photo> принимает.
+            // In a rich message a picture is a <photo> block inside the text rather
+            // than a caption under it: Telegram downloads it by address. Checked by
+            // request — rich rejects <img> and accepts <photo>.
+            $photoUrl = self::imageUrl($image);
+            $richBody = self::richHtml(self::limit($text, 30000, $isHtml));
+            if ($photoUrl !== null) {
+                $richBody = self::withPhoto($richBody, $photoUrl);
+            }
             $rich = self::call($token, 'sendRichMessage', [
                 'chat_id' => $to,
-                'rich_message' => ['html' => self::richHtml(self::limit($text, 4000, $isHtml))],
+                // Замерено на двух ботах (владелец с Premium и без): rich держит
+                // 32 768 символов и отвергает 35 000, у обоих одинаково. Берём
+                // 30 000 — запас на разметку, которая тоже считается.
+                // Measured on two bots (owner with Premium and without): rich takes
+                // 32,768 characters and rejects 35,000, the same on both. 30,000
+                // leaves room for the markup, which counts as well.
+                'rich_message' => ['html' => $richBody],
                 'disable_notification' => $silent,
             ], false, $keyboard, true);
             if ($rich['ok']) {
@@ -445,6 +462,47 @@ final class Telegram
      * Принимается только файл внутри проекта: произвольный путь из файла настроек позволил
      * бы небрежной правкой прочитать всё, что доступно веб-пользователю.
      */
+    /**
+     * Public address of a local picture, or null when it cannot be reached from outside.
+     * Публичный адрес локальной картинки или null, если снаружи её не достать.
+     *
+     * A <photo> block needs a URL: Telegram fetches the file itself. Only a file inside
+     * the site folder becomes a URL — anything else is skipped rather than guessed.
+     * Блоку <photo> нужен адрес: файл скачивает сам Telegram. Адресом становится только
+     * файл внутри папки сайта — остальное пропускается, а не угадывается.
+     */
+    private static function imageUrl(?string $full): ?string
+    {
+        if ($full === null) {
+            return null;
+        }
+        $root = realpath(BASE_PATH);
+        if ($root === false || !str_starts_with($full, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+        $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($full, strlen($root) + 1));
+        $url = Request::url($relative);
+        return preg_match('~^https?://~i', $url) === 1 ? $url : null;
+    }
+
+    /**
+     * Put a picture under the heading, above the text.
+     * Ставит картинку под заголовком, над текстом.
+     *
+     * After the heading rather than at the very top: a channel shows the first lines
+     * before "more", and the picture should not push the name of the event out of them.
+     * После заголовка, а не в самом верху: канал показывает первые строки до «ещё», и
+     * картинка не должна вытеснить оттуда название события.
+     */
+    private static function withPhoto(string $html, string $url): string
+    {
+        $photo = '<photo>' . $url . '</photo>';
+        if (preg_match('~^(<h[1-6]\b.*?</h[1-6]>)~is', $html, $match) === 1) {
+            return $match[1] . $photo . substr($html, strlen($match[1]));
+        }
+        return $photo . $html;
+    }
+
     private static function imagePath(string $path): ?string
     {
         $path = trim($path);

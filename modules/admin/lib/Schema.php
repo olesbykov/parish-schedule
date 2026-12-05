@@ -117,6 +117,15 @@ final class Schema
         $label = self::label($field['label'] ?? $name);
         $hint = self::label($field['hint'] ?? '');
         $id = 'f_' . preg_replace('~[^a-z0-9_]~i', '_', $inputName);
+        // Значение может прийти массивом: карта языков от установщика, остаток
+        // прошлой схемы, вложенный список. Печатать «Array» в поле нельзя —
+        // берём текст, который человек и ожидает увидеть.
+        // The value may arrive as an array: a language map from the installer, a
+        // leftover of an older schema, a nested list. Printing "Array" into an input
+        // is never right: take the text a person expects to see.
+        if (is_array($value) && $type !== 'list') {
+            $value = self::scalar($value);
+        }
         $html = '<div class="field field-' . htmlspecialchars($type, ENT_QUOTES) . '">';
 
         if ($type === 'list') {
@@ -193,7 +202,11 @@ final class Schema
      */
     private static function renderList(array $item, array $itemLabels, array $rows, string $inputName): string
     {
-        $html = '<div class="rows">';
+        // data-rows — точка, за которую цепляется скрипт панели: он добавляет и
+        // удаляет строки и переиндексирует имена, чтобы индексы не повторялись.
+        // data-rows is the hook for the panel script: it adds and removes rows and
+        // renumbers the names so indexes never repeat.
+        $html = '<div class="rows" data-rows>';
         $index = 0;
         foreach ($rows as $row) {
             if (!is_array($row)) {
@@ -203,6 +216,13 @@ final class Schema
             $index++;
         }
         $html .= self::renderRow($item, [], $inputName . '[' . $index . ']', $index, true);
+        // Кнопка видна всегда: «добавить» — это либо заполнить пустую строку, либо
+        // получить новую. Без скрипта она скрыта, и остаётся прежний путь.
+        // The button is always in the markup: adding means either filling the empty
+        // row or getting a fresh one. Without the script it is hidden and the old
+        // path stays.
+        $html .= '<button type="button" class="row-add" data-row-add hidden>+ '
+            . htmlspecialchars(Lang::t('admin.row.add'), ENT_QUOTES) . '</button>';
         return $html . '</div>';
     }
 
@@ -215,12 +235,27 @@ final class Schema
      */
     private static function renderRow(array $item, array $row, string $inputName, int $index, bool $empty = false): string
     {
-        $html = '<div class="row' . ($empty ? ' row-empty' : '') . '">';
+        // data-row-path — полный путь строки, например settings[ways][0][fields][1].
+        // Скрипт переиндексации меняет именно его последний сегмент: угадывать,
+        // какой из индексов в имени «свой», по строке нельзя.
+        // data-row-path is the full row path, for example settings[ways][0][fields][1].
+        // The renumbering script replaces exactly its last segment: guessing which of
+        // the indexes in a name belongs to the row is impossible from the string alone.
+        $html = '<div class="row' . ($empty ? ' row-empty' : '') . '" data-row data-row-path="'
+            . htmlspecialchars($inputName, ENT_QUOTES) . '">';
         foreach ($item as $key => $field) {
             if (!is_string($key) || !is_array($field)) {
                 continue;
             }
             $html .= self::renderField($key, $field, $row[$key] ?? null, $inputName . '[' . $key . ']');
+        }
+        if (!$empty) {
+            // Удаление очищает поля и убирает строку: пустая строка при сохранении
+            // и так отбрасывается, поэтому запись исчезает без отдельного действия.
+            // Deleting clears the fields and hides the row: an empty row is dropped
+            // on save anyway, so the entry disappears without a separate action.
+            $html .= '<button type="button" class="row-del" data-row-del hidden title="'
+                . htmlspecialchars(Lang::t('admin.row.del'), ENT_QUOTES) . '">×</button>';
         }
         return $html . '</div>';
     }
@@ -294,5 +329,43 @@ final class Schema
             $text = '';
         }
         return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Plain text out of a value that may be a scalar or a language map.
+     * Текст из значения, которое может быть скаляром или картой языков.
+     *
+     * Used where an input holds a string: a language map turns into the current
+     * language, a nested array into its first scalar. Anything else becomes an
+     * empty string rather than the word "Array".
+     * Применяется там, где поле хранит строку: карта языков превращается в текущий
+     * язык, вложенный массив — в первое скалярное значение. Всё прочее становится
+     * пустой строкой, а не словом «Array».
+     *
+     * @param array<mixed> $value
+     */
+    private static function scalar(array $value): string
+    {
+        // Карта языков узнаётся по строковым ключам и скалярным значениям.
+        // A language map is recognised by string keys and scalar values.
+        $isMap = $value !== [] && array_keys($value) !== range(0, count($value) - 1);
+        if ($isMap) {
+            $picked = Lang::pick($value);
+            if ($picked !== '') {
+                return $picked;
+            }
+        }
+        foreach ($value as $item) {
+            if (is_scalar($item)) {
+                return (string)$item;
+            }
+            if (is_array($item)) {
+                $inner = self::scalar($item);
+                if ($inner !== '') {
+                    return $inner;
+                }
+            }
+        }
+        return '';
     }
 }

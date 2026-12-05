@@ -20,7 +20,7 @@ require_once __DIR__ . '/lib/Admin.php';
 return [
     'id' => 'admin',
     'contract' => 1,
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'name' => ['ru' => 'Панель управления', 'en' => 'Control panel'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -48,10 +48,23 @@ return [
             }
             $css = BASE_PATH . '/modules/admin/style.css';
             $version = is_file($css) ? (string)filemtime($css) : '1';
-            return '<link rel="stylesheet" href="' . htmlspecialchars(
+            $html = '<link rel="stylesheet" href="' . htmlspecialchars(
                 Request::url('modules/admin/style.css') . '?v=' . $version,
                 ENT_QUOTES
             ) . '">';
+            // Скрипт строк добавляет и удаляет записи списков. Без него панель
+            // работает как раньше: пустая строка внизу списка.
+            // The rows script adds and removes list entries. Without it the panel
+            // still works as before: an empty row at the bottom of the list.
+            $js = BASE_PATH . '/modules/admin/rows.js';
+            if (is_file($js)) {
+                $jsVersion = (string)filemtime($js);
+                $html .= '<script defer src="' . htmlspecialchars(
+                    Request::url('modules/admin/rows.js') . '?v=' . $jsVersion,
+                    ENT_QUOTES
+                ) . '"></script>';
+            }
+            return $html;
         },
     ],
 

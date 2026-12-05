@@ -261,15 +261,33 @@ Blank lines in a template survive: paragraphs are not glued together.
 ### 4.4 Кнопки под постом · Buttons under the post
 
 Кнопка «Подробнее» на страницу события добавляется всегда. Остальные задаёт
-владелец — по одной на строку, формат `Подпись | адрес`:
+владелец. Настройки разделены по типу поста: под напоминанием и под рассылкой
+нужны разные ссылки.
 
 The "More" button to the event page is always added. The rest come from the
-owner, one per line, as `Label | address`:
+owner. The settings are split by post kind: a reminder and a digest need
+different links.
+
+| Настройка | Где появляется | Для чего |
+|---|---|---|
+| `Схема прохода` | напоминание | одна ссылка «Как добраться», без повторения в списке |
+| `Кнопки напоминания` | напоминание | по одной на строку, `Подпись \| адрес` |
+| `Ссылка на календарь` | рассылка | кнопка «Добавить в календарь» |
+| `Кнопки рассылки` | рассылка | по одной на строку, например «Пожертвовать» |
+
+Пример для напоминания:
 
 ```text
-Как добраться | https://yandex.ru/maps/?text=Москва, Наличная, 1с1А
-Пожертвовать | https://stannamsk.ru/?p=donations
-Записаться на выезд | https://forms.yandex.ru/u/xxxx
+Схема прохода:       https://vk.ru/@annenkirche_moscow-kak-nas-naiti
+Кнопки напоминания:  Записаться на выезд | https://forms.yandex.ru/u/xxxx
+```
+
+Пример для рассылки:
+
+```text
+Ссылка на календарь: https://calendar.google.com/calendar/u/0/r
+Кнопки рассылки:     Пожертвовать | https://stannamsk.ru/?p=donations
+                     Наш сайт | https://stannamsk.ru/
 ```
 
 Что нужно знать:
@@ -278,7 +296,9 @@ owner, one per line, as `Label | address`:
   просто подпись без разделителя молча отбрасывается;
 - Telegram разрешает восемь кнопок, поэтому список обрезается на восьми;
 - подпись длиннее 64 символов обрезается — это ограничение Telegram;
-- дополнительные кнопки идут по две в ряд под основной.
+- дополнительные кнопки идут по две в ряд под основной;
+- поле `Общие кнопки` оставлено для старых настроек: его содержимое добавляется
+  и к напоминаниям, и к рассылке.
 
 What to know:
 
@@ -286,7 +306,9 @@ What to know:
   label without the separator is dropped silently;
 - Telegram allows eight buttons, so the list is cut at eight;
 - a label longer than 64 characters is cut — a Telegram limit;
-- extra buttons sit two per row under the main one.
+- extra buttons sit two per row under the main one;
+- the `Shared buttons` field stays for old settings: its content is added to both
+  reminders and digests.
 
 ---
 

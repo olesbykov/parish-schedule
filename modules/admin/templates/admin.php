@@ -169,21 +169,32 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                         <option value="digest"<?= $kind === 'digest' ? ' selected' : '' ?>><?= Lang::t('admin.prev.digest') ?></option>
                     </select>
                 </div>
-                <div class="field">
-                    <label class="field-label" for="event"><?= Lang::t('admin.prev.event') ?></label>
-                    <select id="event" name="event">
-                        <?php foreach ((array)$events as $item): ?>
-                            <option value="<?= htmlspecialchars((string)$item['uid'], ENT_QUOTES) ?>"
-                                <?= (string)$item['uid'] === (string)$selected ? ' selected' : '' ?>>
-                                <?= htmlspecialchars(Lang::dateShort($item['start']) . ' · ' . (string)$item['summary'], ENT_QUOTES) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="field field-small">
-                    <label class="field-label" for="hours"><?= Lang::t('admin.prev.hours') ?></label>
-                    <input type="number" id="hours" name="hours" value="<?= (int)$hours ?>" min="1" max="336">
-                </div>
+                <?php // Поля показываются по выбранному типу: у рассылки нет одного
+                      // события и «через сколько часов», у напоминания нет горизонта.
+                      // Fields follow the chosen kind: a digest has no single event and
+                      // no lead time, a reminder has no horizon. ?>
+                <?php if ($kind === 'reminder'): ?>
+                    <div class="field">
+                        <label class="field-label" for="event"><?= Lang::t('admin.prev.event') ?></label>
+                        <select id="event" name="event">
+                            <?php foreach ((array)$events as $item): ?>
+                                <option value="<?= htmlspecialchars((string)$item['uid'], ENT_QUOTES) ?>"
+                                    <?= (string)$item['uid'] === (string)$selected ? ' selected' : '' ?>>
+                                    <?= htmlspecialchars(Lang::dateShort($item['start']) . ' · ' . (string)$item['summary'], ENT_QUOTES) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="field field-small">
+                        <label class="field-label" for="hours"><?= Lang::t('admin.prev.hours') ?></label>
+                        <input type="number" id="hours" name="hours" value="<?= (int)$hours ?>" min="1" max="336">
+                    </div>
+                <?php else: ?>
+                    <div class="field field-small">
+                        <label class="field-label" for="days"><?= Lang::t('admin.prev.days') ?></label>
+                        <input type="number" id="days" name="days" value="<?= (int)$days ?>" min="1" max="31">
+                    </div>
+                <?php endif; ?>
                 <button type="submit" class="admin-btn"><?= Lang::t('admin.prev.build') ?></button>
             </form>
 
@@ -219,8 +230,14 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                       onsubmit="return confirm('<?= Lang::t('admin.prev.send_confirm') ?>');">
                     <input type="hidden" name="action" value="test-send">
                     <input type="hidden" name="csrf" value="<?= $token ?>">
+                    <?php // Без kind канал всегда получал напоминание об одном событии,
+                          // даже когда в предпросмотре была выбрана рассылка.
+                          // Without kind the channel always received a single-event
+                          // reminder, even when a digest was chosen in the preview. ?>
+                    <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
                     <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
                     <input type="hidden" name="hours" value="<?= (int)$hours ?>">
+                    <input type="hidden" name="days" value="<?= (int)$days ?>">
                     <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.prev.send') ?></button>
                 </form>
             <?php endif; ?>

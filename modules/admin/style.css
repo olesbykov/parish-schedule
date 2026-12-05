@@ -321,11 +321,56 @@
     padding: 12px;
     border: 1px solid var(--line);
     border-radius: 12px;
+    position: relative;
 }
 
 .row-empty {
     border-style: dashed;
     opacity: .85;
+}
+
+/* Кнопки строк: удаление стоит в углу карточки, добавление — под списком. */
+/* Row buttons: remove sits in the card corner, add sits under the list. */
+.row-del {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 1;
+    font-size: 17px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.row-del:hover {
+    color: var(--text);
+    border-color: var(--primary);
+}
+
+.row-add {
+    align-self: flex-start;
+    padding: 9px 14px;
+    font: inherit;
+    color: var(--primary);
+    background: transparent;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.row-add:hover {
+    background: var(--secondary-soft);
+}
+
+/* Поле «своё название» рядом со списком: две колонки на широком экране. */
+/* The "own label" field next to the list: two columns on a wide screen. */
+.row .field-custom {
+    grid-column: 1 / -1;
 }
 
 .switch {

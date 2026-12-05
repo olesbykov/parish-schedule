@@ -9,4 +9,6 @@ return [
     'posting.more' => 'Details',
     'posting.digestTitle' => 'Schedule for the next {days} days',
     'posting.schedule' => 'Schedule',
+    'posting.btn.directions' => 'Directions',
+    'posting.btn.calendar' => 'Add to calendar',
 ];

@@ -17,7 +17,7 @@ require_once __DIR__ . '/lib/Posting.php';
 return [
     'id' => 'posting',
     'contract' => 1,
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'name' => ['ru' => 'Постинг', 'en' => 'Posting'],
     'settings_file' => 'config.php',
     // Зависимости не объявляем намеренно: постинг должен работать с любым набором каналов,
@@ -157,12 +157,52 @@ return [
                 'en' => 'Do not delete it: without the journal reminders repeat after a failure.',
             ],
         ],
+        // Кнопки разделены по типу поста: под напоминанием и под рассылкой нужны
+        // разные ссылки. Единый список заставлял владельца выбирать что-то одно.
+        // Buttons are split by post kind: a reminder and a digest need different
+        // links, and one shared list forced the owner to pick only one of them.
+        'directions_url' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Схема прохода', 'en' => 'Directions'],
+            'hint' => [
+                'ru' => 'Адрес страницы «как нас найти». Если задан, под каждым напоминанием появляется кнопка «Как добраться».',
+                'en' => 'The address of the "how to find us" page. When set, every reminder gets a "Directions" button.',
+            ],
+        ],
+        'calendar_url' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Ссылка на календарь', 'en' => 'Calendar link'],
+            'hint' => [
+                'ru' => 'Публичная ссылка Google Календаря прихода. Появляется кнопкой под рассылкой расписания.',
+                'en' => 'The parish public Google Calendar link. Appears as a button under the schedule digest.',
+            ],
+        ],
+        'buttons_reminder' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Кнопки напоминания', 'en' => 'Reminder buttons'],
+            'hint' => [
+                'ru' => 'По одной на строку: Подпись | https://адрес. Например, регистрация на выезд. Кнопка «Подробнее» добавляется сама.',
+                'en' => 'One per line: Label | https://address, for example a trip sign-up form. The "More" button is added automatically.',
+            ],
+        ],
+        'buttons_digest' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Кнопки рассылки', 'en' => 'Digest buttons'],
+            'hint' => [
+                'ru' => 'По одной на строку: Подпись | https://адрес. Например, «Пожертвовать» или «Наш сайт».',
+                'en' => 'One per line: Label | https://address, for example "Donate" or "Our site".',
+            ],
+        ],
+        // Старое поле оставлено: приходы, у которых кнопки уже вписаны сюда,
+        // продолжат работать после обновления движка.
+        // The old field stays: parishes that already filled it keep working after
+        // an engine update.
         'extra_buttons' => [
             'type' => 'textarea',
-            'label' => ['ru' => 'Кнопки под постом', 'en' => 'Buttons under the post'],
+            'label' => ['ru' => 'Общие кнопки (устарело)', 'en' => 'Shared buttons (legacy)'],
             'hint' => [
-                'ru' => 'По одной на строку: Подпись | https://адрес. Кнопка «Подробнее» на страницу события добавляется сама. Пусто — только она.',
-                'en' => 'One per line: Label | https://address. The "More" button to the event page is added automatically. Empty means only that one.',
+                'ru' => 'По одной на строку: Подпись | https://адрес. Добавляются и к напоминаниям, и к рассылке. Используйте поля выше.',
+                'en' => 'One per line: Label | https://address. Added to both reminders and digests. Prefer the fields above.',
             ],
         ],
     ],

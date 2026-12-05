@@ -24,4 +24,6 @@ return [
     'donations.field.iban' => 'IBAN',
     'donations.field.swift' => 'SWIFT / BIC',
     'donations.field.phone' => 'Phone',
+    'donations.needs' => 'What we are raising for',
+    'donations.needMore' => 'More about this fundraiser',
 ];
