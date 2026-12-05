@@ -88,13 +88,7 @@ $modules = Modules::boot($cache, [
 if ($eventId !== null) {
     $event = Schedule::findById($events, $eventId);
     if ($event === null) {
-        View::send('layout', [
-            'title' => Lang::t('notfound.title') . ' · ' . Config::siteName(),
-            'description' => Lang::t('notfound.text'),
-            'body' => View::render('notfound'),
-            'robots' => 'noindex',
-        ], 404);
-        exit;
+        View::notFound();
     }
     $body = View::render('event', [
         'event' => $event,
@@ -121,13 +115,7 @@ if ($slug !== null) {
         // Мусорные адреса не кешируем: их может насыпать любой сканер.
         // The module is not installed or does not own the address — a real 404 page.
         // Junk addresses are not cached: any scanner can generate them.
-        View::send('layout', [
-            'title' => Lang::t('notfound.title') . ' · ' . Config::siteName(),
-            'description' => Lang::t('notfound.text'),
-            'body' => View::render('notfound'),
-            'robots' => 'noindex',
-        ], 404);
-        exit;
+        View::notFound();
     }
     $html = View::render('layout', [
         'title' => $page['title'] . ' · ' . Config::siteName(),

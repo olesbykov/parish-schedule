@@ -45,6 +45,7 @@ final class Telegram
         }
 
         $parseMode = (string)($settings['parse_mode'] ?? 'HTML');
+        $isHtml = $parseMode === 'HTML';
         $silent = !empty($settings['disable_notification']);
 
         // Постинг отдаёт два варианта текста: с разметкой и без. Канал берёт тот, который
@@ -65,19 +66,79 @@ final class Telegram
         // The link goes as a button rather than a line: a button stays visible in a collapsed
         // message and does not stretch the text.
         $url = self::safeUrl((string)($message['url'] ?? ''));
-        $keyboard = $url === '' ? null : [
-            'inline_keyboard' => [[
-                ['text' => (string)($message['url_label'] ?? 'Подробнее'), 'url' => $url],
-            ]],
-        ];
+        // Основная кнопка на страницу события стоит первой, дополнительные идут
+        // за ней по две в ряд: одна кнопка на всю ширину выглядит как призыв к
+        // действию, ряд из двух читается спокойнее.
+        // The main button to the event page comes first; extra ones follow it
+        // two per row: a single full-width button reads as a call to action,
+        // while a pair looks calmer.
+        $row = [];
+        if ($url !== '') {
+            $row[] = ['text' => (string)($message['url_label'] ?? 'Подробнее'), 'url' => $url];
+        }
+        $keyboard = null;
+        if ($row !== []) {
+            $keyboard = ['inline_keyboard' => [$row]];
+            $pending = [];
+            foreach ((array)($message['buttons'] ?? []) as $extra) {
+                if (!is_array($extra)) {
+                    continue;
+                }
+                $extraUrl = self::safeUrl((string)($extra['url'] ?? ''));
+                if ($extraUrl === '') {
+                    continue;
+                }
+                $pending[] = ['text' => (string)($extra['text'] ?? $extraUrl), 'url' => $extraUrl];
+                if (count($pending) === 2) {
+                    $keyboard['inline_keyboard'][] = $pending;
+                    $pending = [];
+                }
+            }
+            if ($pending !== []) {
+                $keyboard['inline_keyboard'][] = $pending;
+            }
+        }
 
         $image = self::imagePath((string)($message['image'] ?? ''));
+
+        // Rich-сообщение (Bot API 10.1+): заголовок, абзацы и списки вместо одной
+        // простыни текста. Включается настройкой канала. С картинкой остаёмся на
+        // обычной отправке: подпись к фото ограничена 1024 символами и блоков не
+        // принимает, а терять оформление ради картинки хуже, чем наоборот.
+        // A rich message (Bot API 10.1+): a heading, paragraphs and lists instead of one
+        // wall of text. Turned on in the channel settings. With a picture the ordinary
+        // send stays: a photo caption is capped at 1024 characters and takes no blocks,
+        // and losing the layout for a picture is worse than the other way round.
+        if (!empty($settings['rich']) && $image === null) {
+            $rich = self::call($token, 'sendRichMessage', [
+                'chat_id' => $to,
+                'rich_message' => ['html' => self::richHtml(self::limit($text, 4000, $isHtml))],
+                'disable_notification' => $silent,
+            ], false, $keyboard, true);
+            if ($rich['ok']) {
+                return $rich;
+            }
+            // Rich не приняли (старый сервер, неожиданная разметка) — отправляем
+            // обычным сообщением: пост важнее оформления, а причина остаётся в отчёте.
+            // Rich was rejected (an older server, unexpected markup) — the message goes as
+            // usual: the post matters more than the layout, and the reason stays in the report.
+            $fallback = self::call($token, 'sendMessage', [
+                'chat_id' => $to,
+                'text' => self::limit($text, 4096, $isHtml),
+                'parse_mode' => $parseMode,
+                'disable_notification' => $silent,
+                'disable_web_page_preview' => true,
+            ], false, $keyboard);
+            $fallback['detail'] = 'rich failed (' . $rich['detail'] . '), sent as plain';
+            return $fallback;
+        }
+
         if ($image !== null) {
             // Подпись к фото ограничена 1024 символами против 4096 у сообщения.
             // A photo caption is limited to 1024 characters against 4096 for a message.
             $photo = self::call($token, 'sendPhoto', [
                 'chat_id' => $to,
-                'caption' => self::limit($text, 1024),
+                'caption' => self::limit($text, 1024, $isHtml),
                 'parse_mode' => $parseMode,
                 'disable_notification' => $silent,
                 'photo' => new CURLFile($image),
@@ -91,7 +152,7 @@ final class Telegram
             // sent as a message and the reason is returned in the report.
             $fallback = self::call($token, 'sendMessage', [
                 'chat_id' => $to,
-                'text' => self::limit($text, 4096),
+                'text' => self::limit($text, 4096, $isHtml),
                 'parse_mode' => $parseMode,
                 'disable_notification' => $silent,
                 'disable_web_page_preview' => true,
@@ -102,7 +163,7 @@ final class Telegram
 
         return self::call($token, 'sendMessage', [
             'chat_id' => $to,
-            'text' => self::limit($text, 4096),
+            'text' => self::limit($text, 4096, $isHtml),
             'parse_mode' => $parseMode,
             'disable_notification' => $silent,
             // Превью ссылки выключено: рядом с текстом оно занимает пол-экрана,
@@ -161,12 +222,17 @@ final class Telegram
      * @param array{inline_keyboard: array<int, array<int, array<string, string>>>}|null $keyboard
      * @return array{ok: bool, detail: string}
      */
-    private static function call(string $token, string $method, array $fields, bool $multipart, ?array $keyboard): array
+    private static function call(string $token, string $method, array $fields, bool $multipart, ?array $keyboard, bool $json = false): array
     {
         if ($keyboard !== null) {
             // reply_markup передаётся строкой JSON даже в multipart-запросе.
             // reply_markup is passed as a JSON string even in a multipart request.
-            $fields['reply_markup'] = json_encode($keyboard, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            //
+            // В JSON-запросе (rich-сообщение) он остаётся объектом: там всё тело —
+            // один JSON, и строка внутри него стала бы текстом.
+            // In a JSON request (a rich message) it stays an object: the whole body is one
+            // JSON there, and a string inside it would become text.
+            $fields['reply_markup'] = $json ? $keyboard : json_encode($keyboard, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
 
         // Таймаут короткий: cron не должен висеть, если Telegram не отвечает.
@@ -176,15 +242,24 @@ final class Telegram
 
         $response = '';
         $error = '';
+        // Тело запроса: JSON для rich-сообщений, форма или multipart для остальных вызовов.
+        // The request body: JSON for rich messages, a form or multipart for the other calls.
+        $payload = $json
+            ? (string)json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+            : ($multipart ? $fields : http_build_query($fields));
         if (function_exists('curl_init')) {
             $curl = curl_init($endpoint);
-            curl_setopt_array($curl, [
+            $options = [
                 CURLOPT_POST => true,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT => $timeout,
                 CURLOPT_CONNECTTIMEOUT => $timeout,
-                CURLOPT_POSTFIELDS => $multipart ? $fields : http_build_query($fields),
-            ]);
+                CURLOPT_POSTFIELDS => $payload,
+            ];
+            if ($json) {
+                $options[CURLOPT_HTTPHEADER] = ['Content-Type: application/json'];
+            }
+            curl_setopt_array($curl, $options);
             $body = curl_exec($curl);
             if ($body === false) {
                 // Текст ошибки cURL адрес не содержит, поэтому токен не утечёт.
@@ -200,10 +275,12 @@ final class Telegram
             $context = stream_context_create([
                 'http' => [
                     'method' => 'POST',
-                    'header' => $multipart
-                        ? 'Content-Type: multipart/form-data'
-                        : 'Content-Type: application/x-www-form-urlencoded',
-                    'content' => $multipart ? '' : http_build_query($fields),
+                    'header' => $json
+                        ? 'Content-Type: application/json'
+                        : ($multipart
+                            ? 'Content-Type: multipart/form-data'
+                            : 'Content-Type: application/x-www-form-urlencoded'),
+                    'content' => $multipart ? '' : (string)$payload,
                     'timeout' => $timeout,
                     'ignore_errors' => true,
                 ],
@@ -252,15 +329,111 @@ final class Telegram
     /**
      * Cut a text to the limit of the field, marking the cut.
      * Обрезает текст по лимиту поля, отмечая обрезку.
+     *
+     * Why the HTML mode matters: Telegram parses entities before it checks the
+     * length, so a cut in the middle of "</b>" or inside "&amp;" makes it
+     * reject the whole message with "can't parse entities". A long digest would
+     * therefore never be published. The cut is moved to a safe boundary and the
+     * tags left open are closed.
+     * Почему важен режим HTML: Telegram разбирает разметку раньше, чем проверяет
+     * длину, поэтому разрез посреди «</b>» или внутри «&amp;» заставляет его
+     * отклонить всё сообщение с ошибкой «can't parse entities». Длинная рассылка
+     * тогда не ушла бы никогда. Разрез сдвигается на безопасную границу, а
+     * незакрытые теги закрываются.
      */
-    private static function limit(string $text, int $max): string
+    private static function limit(string $text, int $max, bool $html = false): string
     {
         if (mb_strlen($text) <= $max) {
             return $text;
         }
         // Запас на многоточие: лимит Telegram считает в символах уже обрезанной строки.
         // Room for the ellipsis: Telegram counts characters of the already cut string.
-        return mb_substr($text, 0, $max - 1) . '…';
+        $cut = mb_substr($text, 0, $max - 1);
+        if ($html) {
+            $cut = self::safeCut($cut);
+        }
+        return $cut . '…';
+    }
+
+    /**
+     * Turn a posted text into the HTML a rich message understands.
+     * Превращает текст поста в HTML, который понимает rich-сообщение.
+     *
+     * Two cases, and the order matters. If the owner already wrote block markup in the
+     * template (h2, p, ul, table), it is passed through untouched — they got exactly what
+     * they meant. Otherwise the text is shaped for them: the first line becomes a heading,
+     * the rest a paragraph, because that is how an announcement reads.
+     * Два случая, и порядок важен. Если владелец уже написал блочную разметку в шаблоне
+     * (h2, p, ul, table) — она проходит как есть: он получил ровно то, что задумал.
+     * Иначе текст оформляется за него: первая строка становится заголовком, остальное —
+     * абзацем, потому что так и читается анонс.
+     */
+    private static function richHtml(string $html): string
+    {
+        if (preg_match('~<(?:h[1-6]|p|ul|ol|table|hr|div|blockquote)\b~i', $html) === 1) {
+            return $html;
+        }
+        $lines = preg_split('~\R~u', trim($html)) ?: [];
+        $lines = array_values(array_filter($lines, static fn(string $line): bool => trim($line) !== ''));
+        if ($lines === []) {
+            return '<p></p>';
+        }
+        $heading = (string)array_shift($lines);
+        $rest = implode('<br>', $lines);
+        return '<h2>' . $heading . '</h2>' . ($rest !== '' ? '<p>' . $rest . '</p>' : '');
+    }
+
+    /**
+     * Move the end of a cut HTML text to a boundary Telegram accepts.
+     * Сдвигает конец обрезанного HTML-текста на границу, которую примет Telegram.
+     *
+     * Three steps, in this order: drop a half-written entity, drop a half-written
+     * tag, then close whatever tags are still open. Escaped "<" arrives as
+     * "&lt;", so a "<" left in the text is always the start of a real tag.
+     * Три шага по порядку: убрать недописанную сущность, убрать недописанный тег,
+     * затем закрыть оставшиеся открытыми теги. Экранированный «<» приходит как
+     * «&lt;», поэтому оставшийся «<» — всегда начало настоящего тега.
+     */
+    private static function safeCut(string $text): string
+    {
+        $amp = mb_strrpos($text, '&');
+        if ($amp !== false) {
+            $semicolon = mb_strrpos($text, ';');
+            if ($semicolon === false || $semicolon < $amp) {
+                $text = mb_substr($text, 0, $amp);
+            }
+        }
+
+        $lt = mb_strrpos($text, '<');
+        if ($lt !== false) {
+            $gt = mb_strrpos($text, '>');
+            if ($gt === false || $gt < $lt) {
+                $text = mb_substr($text, 0, $lt);
+            }
+        }
+
+        // Стек открытых тегов: закрываем в обратном порядке открытия.
+        // A stack of open tags: they are closed in the reverse order.
+        preg_match_all('~<(/)?([a-zA-Z][a-zA-Z0-9-]*)~', $text, $matches, PREG_SET_ORDER);
+        $stack = [];
+        foreach ($matches as $tag) {
+            $name = strtolower($tag[2]);
+            if (($tag[1] ?? '') === '/') {
+                for ($i = count($stack) - 1; $i >= 0; $i--) {
+                    if ($stack[$i] === $name) {
+                        array_splice($stack, $i, 1);
+                        break;
+                    }
+                }
+                continue;
+            }
+            $stack[] = $name;
+        }
+        foreach (array_reverse($stack) as $name) {
+            $text .= '</' . $name . '>';
+        }
+
+        return $text;
     }
 
     /**

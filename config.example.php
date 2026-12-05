@@ -196,6 +196,67 @@ const BRAND_LOGO = '';
 // Show the menu in the footer as well.
 const MENU_IN_FOOTER = true;
 
+// Меню в шапке на странице 404. По умолчанию выключено: на ошибке меню
+// отвлекает от единственного нужного действия — вернуться к расписанию.
+// The header menu on the 404 page. Off by default: on an error page the menu
+// distracts from the only action that matters — going back to the schedule.
+const NOTFOUND_SHOW_MENU = false;
+
+// Подвал со строкой копирайта на странице 404.
+// The footer with the copyright line on the 404 page.
+const NOTFOUND_SHOW_COPYRIGHT = false;
+
+// ---------------------------------------------------------------------------
+// Контакты · Contacts
+// ---------------------------------------------------------------------------
+// Всё необязательное: незаданное просто не выводится. Контакты попадают в
+// подвал, а адрес, карта и телефон — ещё и на страницу события: именно их ищет
+// читатель, открыв анонс.
+// Everything is optional: what is not set is simply not printed. Contacts go to
+// the footer; the address, the map and the phone also appear on the event page —
+// that is what a reader looks for after opening an announcement.
+
+// Адрес словами, как его вводят в карту.
+// The address as one would type it into a map.
+const CONTACT_ADDRESS = '';
+
+// Телефон в привычном виде: +7 (999) 123-45-67. Буквы и скобки в ссылку tel:
+// не попадут — ссылка собирается из одних цифр.
+// The phone as people write it: +7 (999) 123-45-67. Letters and brackets never
+// reach the tel: link — it is built from digits only.
+const CONTACT_PHONE = '';
+
+const CONTACT_EMAIL = '';
+
+// Готовый адрес карты для вставки во фрейм. Только https: адрес http или
+// javascript отклоняется. Пустая строка — карты не будет.
+// A ready map address to embed as a frame. https only: an http or javascript
+// address is rejected. An empty string means no map.
+//
+// Примеры · Examples:
+//   https://yandex.ru/map-widget/v1/?text=Москва%2C%20улица%20Наличная%2C%201
+//   https://www.google.com/maps?q=Москва,+улица+Наличная,+1&output=embed
+const MAP_EMBED_URL = '';
+
+// Ссылка «открыть на карте» для адреса в подвале и на странице события. Пусто —
+// строится сама из CONTACT_ADDRESS: обычный поиск по адресу, без ключа и без
+// чужого скрипта.
+// The "open on the map" link for the address in the footer and on the event
+// page. Empty — it is built from CONTACT_ADDRESS: a plain search by address, no
+// key and no third-party script.
+const MAP_LINK_URL = '';
+
+// Соцсети прихода: подпись и адрес. Порядок — как в списке. Подпись можно не
+// указывать, тогда выводится адрес. Всё, что не http(s), отбрасывается.
+// Social links of the parish: a label and an address. The order is kept. The
+// label may be omitted, then the address is shown. Anything but http(s) is
+// dropped.
+const SOCIAL_LINKS = [
+    // ['label' => 'Telegram', 'url' => 'https://t.me/annenkirche_moscow'],
+    // ['label' => 'ВКонтакте', 'url' => 'https://vk.com/annenkirche_moscow'],
+    // ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@annenkirche'],
+];
+
 // Адрес таблицы стилей с веб-шрифтами. Пустая строка — работать на системных.
 // URL of the web fonts stylesheet. An empty string keeps the system fonts.
 //

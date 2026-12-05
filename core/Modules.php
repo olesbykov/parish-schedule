@@ -131,6 +131,11 @@ final class Modules
                 'title' => is_array($title) ? Lang::pick($title) : (string)$title,
                 'body' => $body,
                 'module' => (string)$id,
+                // Страница с живыми данными (форма, вход, персональный вывод) объявляет
+                // no_cache: иначе первый же посетитель закешировал бы чужую сессию.
+                // A page with live data (a form, a login, personal output) declares
+                // no_cache: otherwise the first visitor would cache somebody's session.
+                'no_cache' => !empty($page['no_cache']),
             ];
         }
         return null;
@@ -240,6 +245,20 @@ final class Modules
     }
 
     /**
+     * Every loaded manifest, keyed by module id — the admin panel builds forms from these.
+     * Все загруженные манифесты по идентификатору модуля — из них админка строит формы.
+     *
+     * Read-only on purpose: a copy of the array, so a panel cannot change the loader state.
+     * Только чтение: копия массива, поэтому панель не может изменить состояние загрузчика.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function manifests(): array
+    {
+        return $this->manifests;
+    }
+
+    /**
      * Read every module.php inside modules/, validate it and drop what cannot run.
      * Читает каждый module.php внутри modules/, проверяет и отбрасывает то, что не может работать.
      *
@@ -276,6 +295,14 @@ final class Modules
             // Словарь модуля подключается до первого рендера: его строки нужны и зонам, и страницам.
             // The module dictionary is loaded before the first render: zones and pages need it.
             Lang::loadModule($dir);
+            // Схема из манифеста и значения из config.php — разные вещи, и раньше они
+            // схлопывались в один ключ: после загрузки «settings» оказывались значениями,
+            // а описание полей исчезало. Панель и установщик строят форму по схеме.
+            // The schema from the manifest and the values from config.php are different
+            // things, and they used to collapse into one key: after loading, "settings" were
+            // the values and the field description was gone. The panel and the installer
+            // build a form from the schema.
+            $manifest['schema'] = (array)($manifest['settings'] ?? []);
             $manifest['settings'] = $this->settings($dir, $manifest);
             $found[$id] = $manifest;
         }

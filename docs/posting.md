@@ -1,0 +1,522 @@
+# Постинг в соцсети · Posting to social networks
+
+Как приход публикует напоминания о событиях в Telegram и как отдать расписание
+во ВКонтакте через RSS. Всё настраивается в конфигах: админки нет, базы данных
+нет, ломать нечего.
+
+How a parish posts event reminders to Telegram and hands the schedule to VK
+through RSS. Everything is set in config files: no admin panel, no database,
+nothing to break.
+
+---
+
+## 1. Из чего это состоит · How it is put together
+
+Постинг разделён на две части, и это не формальность: текст и сеть меняются
+независимо.
+
+Posting is split in two, and that is not a formality: the text and the network
+change independently.
+
+| Модуль | Что делает | Папка |
+|---|---|---|
+| `posting` | решает, **что** и **когда** публиковать: напоминания, дайджест, шаблоны | `modules/posting/` |
+| `social-telegram` | **доставляет** готовый текст в канал и чат | `modules/social-telegram/` |
+| `social-rss` | пишет расписание **файлом** ленты для импорта | `modules/social-rss/` |
+
+Из этого следуют два полезных свойства:
+
+- нет настроенного канала — постинг просто ничего не отправляет и пишет об этом;
+- текст правится в настройках постинга, а не в коде сети; сеть можно добавить
+  позже, тексты уже будут готовы.
+
+Two useful consequences:
+
+- with no configured channel posting sends nothing and says so;
+- the text lives in the posting settings, not in the network code; a network can
+  be added later and the texts are ready.
+
+### Как запускается · How it runs
+
+Публикация не происходит во время просмотра сайта. Пост, который должен уйти в
+09:00, не может зависеть от того, что кто-то откроет страницу в 09:00, а
+посетитель не должен ждать сеть соцсети.
+
+Publishing never happens during a page view. A post due at 09:00 cannot depend
+on somebody opening the page at 09:00, and a visitor must not wait for a social
+network.
+
+Работу делает `cron.php` — отдельная точка входа. Способы вызова и настройка
+расписания — в разделе 5.
+
+The work is done by `cron.php`, a separate entry point. How to call it and how
+to schedule it — section 5.
+
+---
+
+## 2. Telegram: бот, канал, чат · Bot, channel, chat
+
+### Шаг 1. Создать бота и получить токен · Create a bot and get its token
+
+1. Открыть `@BotFather` в Telegram.
+2. `/newbot`, задать имя и адрес бота (должен заканчиваться на `bot`).
+3. BotFather выдаст токен вида `1234567890:AA...` — это пароль от бота.
+
+Токен даёт полный доступ к боту. Не публикуйте его, не храните в git (файлы
+`config.php` уже в `.gitignore`) и не пересылайте в переписке.
+
+The token gives full control of the bot. Do not publish it, do not keep it in
+git (`config.php` files are already ignored) and do not paste it into chats.
+
+### Шаг 2. Добавить бота в канал · Add the bot to the channel
+
+1. Канал → «Управление» → «Администраторы» → «Добавить администратора».
+2. Найти бота по адресу.
+3. Права: достаточно «Публикация сообщений». Остальное не нужно.
+
+Без прав администратора бот получит ошибку `403 Forbidden: bot is not a member
+of the channel chat` — это самая частая причина «не публикуется».
+
+Without admin rights the bot gets `403 Forbidden: bot is not a member of the
+channel chat` — the most common reason for "nothing is published".
+
+### Шаг 3. Узнать идентификатор канала · Find the channel id
+
+Два варианта, оба рабочие:
+
+**Публичный канал** — достаточно адреса: `@parish_channel`. Ничего узнавать не
+нужно.
+
+**Закрытый канал или чат** — нужен числовой id вида `-1001234567890`. Самый
+простой способ:
+
+1. Отправить в канал (или в чат) любое сообщение.
+2. Открыть в браузере
+   `https://api.telegram.org/bot<ТОКЕН>/getUpdates`
+3. Найти `"chat":{"id":-1001234567890,...}`.
+
+Идентификатор начинается с минуса. Для канала это обычно `-100…`, для группы
+тоже минус. Плюс в начале потерять нельзя: без него Telegram ответит
+`chat not found`.
+
+The id starts with a minus. A channel usually gets `-100…`; a group is negative
+too. Dropping the minus gives `chat not found`.
+
+### Шаг 4. Зачем нужны два получателя · Why two destinations
+
+В настройках Telegram есть **канал** и **приходской чат**. Это разные адреса
+для разных аудиторий, и это осознанное решение:
+
+- канал читают извне — там анонсы и напоминания;
+- чат — место, где община уже общается; туда идут короткие напоминания.
+
+The Telegram settings hold a **channel** and a **parish chat**. They are
+different addresses for different audiences on purpose:
+
+- the channel is read from outside — announcements and reminders go there;
+- the chat is where the community already talks — short reminders fit it.
+
+Каждому можно задать свои автозамены: в календаре написано «Ответственная —
+Мария Лютина», в канале нужно «По вопросам участия: @maria», в чате — вообще без
+этой строки.
+
+Each can have its own replacements: the calendar says "Coordinator — Maria", the
+channel needs "Contact @maria", the chat needs the line removed.
+
+---
+
+## 3. Настройки Telegram · Telegram settings
+
+Файл: `modules/social-telegram/config.php` (образец — `config.example.php` в
+той же папке, если он есть; иначе поля видны в установщике).
+
+| Поле | Что означает |
+|---|---|
+| `token` | токен от BotFather |
+| `channel` | `@адрес` или `-100…` |
+| `chat` | необязательно, второй получатель |
+| `parse_mode` | `HTML`, `Markdown` или пусто (простой текст) |
+| `disable_notification` | публиковать без звука |
+| `replace` | список автозамен «что → на что», применяется к тексту |
+
+**Автозамены** — простой поиск и замена, без регулярных выражений. Порядок в
+списке сохраняется: если одна замена создаёт текст для другой, ставьте их в
+нужном порядке.
+
+**Replacements** are plain search and replace, no regular expressions. The order
+is kept: if one replacement produces text for another, list them in order.
+
+Пример:
+
+```php
+'replace' => [
+    ['from' => 'Ответственная — Мария Лютина', 'to' => 'По вопросам участия: @maria_lt'],
+    ['from' => 'Дом у северо-восточных ворот', 'to' => 'Дом у северо-восточных ворот (Наличная, 1с1А)'],
+],
+```
+
+Если `parse_mode` = `HTML`, экранирование делается автоматически: угловые
+скобки из календаря не сломают разметку и не превратятся в теги.
+
+With `parse_mode` = `HTML` escaping is automatic: angle brackets from the feed
+cannot break the markup or turn into tags.
+
+---
+
+## 4. Настройки постинга · Posting settings
+
+Файл: `modules/posting/config.php`.
+
+### 4.1 Напоминания · Reminders
+
+Список «за сколько часов» и «куда». Пустой список — напоминаний нет.
+
+A list of "how many hours before" and "where". An empty list means no reminders.
+
+```php
+'reminders' => [
+    ['hours' => 24, 'target' => 'channel'],   // за сутки в канал
+    ['hours' => 3,  'target' => 'both'],      // за три часа в канал и в чат
+],
+```
+
+Правила, которые стоит знать:
+
+- **Каждое напоминание отправляется один раз.** Журнал отправленного лежит в
+  `data/posting-state.json` (`state_file`). Удалили журнал — напоминания за
+  сегодняшние события уйдут повторно.
+- **Три неудачные попытки — и напоминание закрывается.** Иначе сломанный канал
+  получал бы попытку каждые несколько минут. Причина неудачи видна в отчёте
+  `cron.php`.
+- **Просроченное не публикуется.** Если до начала меньше `min_lead_minutes`,
+  напоминание пропускается: «за сутки» за двадцать минут до начала — это
+  вчерашняя новость.
+
+Rules worth knowing:
+
+- **Each reminder is sent once.** The journal lives in `data/posting-state.json`
+  (`state_file`). Delete it and reminders for today go out again.
+- **Three failed attempts close a reminder.** Otherwise a broken channel would
+  be retried every few minutes. The reason appears in the `cron.php` report.
+- **Overdue is skipped.** With less than `min_lead_minutes` left the reminder is
+  dropped: "one day ahead" twenty minutes before the start is yesterday's news.
+
+### 4.2 Рассылка расписания · Schedule digest
+
+Один пост в неделю: что будет в ближайшие дни.
+
+One post a week: what is coming in the next days.
+
+| Поле | Значение |
+|---|---|
+| `digest_enabled` | включить рассылку |
+| `digest_weekday` | день недели, `1` — понедельник |
+| `digest_hour` | час по часовому поясу сайта, `0`–`23` |
+| `digest_days` | на сколько дней вперёд |
+| `digest_title` | заголовок, пусто — «Расписание на N дней» |
+| `digest_target` | `channel`, `chat` или `both` |
+
+Рассылка уходит один раз в выбранный день и час. Если cron запускается раз в
+пятнадцать минут, пост выйдет в первом же запуске после указанного часа.
+
+The digest goes out once on the chosen day and hour. With a fifteen-minute cron
+it is published in the first run after that hour.
+
+### 4.3 Шаблоны · Templates
+
+Два текста, оба необязательные: без них работают встроенные.
+
+Two texts, both optional: built-in defaults are used without them.
+
+**`template_reminder`** — напоминание. Метки:
+
+| Метка | Что подставляет |
+|---|---|
+| `{title}` | название события |
+| `{date}` | дата полностью |
+| `{time}` | время, с датой окончания у многодневных |
+| `{place}` | место из календаря |
+| `{description}` | описание, обрезанное по `description_limit` |
+| `{hours}` | за сколько часов напоминание |
+| `{site}` | адрес сайта |
+
+**`template_digest`** — рассылка. Метки: `{title}`, `{items}`, `{site}`.
+
+Пример напоминания в духе прихода:
+
+```text
+{title}
+{date}, {time}
+{place}
+
+{description}
+
+Подробности и вся афиша: {site}
+```
+
+Пустая строка в шаблоне сохраняется: абзацы не склеиваются.
+
+Blank lines in a template survive: paragraphs are not glued together.
+
+### 4.4 Кнопки под постом · Buttons under the post
+
+Кнопка «Подробнее» на страницу события добавляется всегда. Остальные задаёт
+владелец — по одной на строку, формат `Подпись | адрес`:
+
+The "More" button to the event page is always added. The rest come from the
+owner, one per line, as `Label | address`:
+
+```text
+Как добраться | https://yandex.ru/maps/?text=Москва, Наличная, 1с1А
+Пожертвовать | https://stannamsk.ru/?p=donations
+Записаться на выезд | https://forms.yandex.ru/u/xxxx
+```
+
+Что нужно знать:
+
+- принимаются только адреса `http://` и `https://`; строка `javascript:` или
+  просто подпись без разделителя молча отбрасывается;
+- Telegram разрешает восемь кнопок, поэтому список обрезается на восьми;
+- подпись длиннее 64 символов обрезается — это ограничение Telegram;
+- дополнительные кнопки идут по две в ряд под основной.
+
+What to know:
+
+- only `http://` and `https://` addresses are taken; a `javascript:` line or a
+  label without the separator is dropped silently;
+- Telegram allows eight buttons, so the list is cut at eight;
+- a label longer than 64 characters is cut — a Telegram limit;
+- extra buttons sit two per row under the main one.
+
+---
+
+## 5. Запуск по расписанию · Scheduling
+
+### 5.1 Ключ · The key
+
+В `config.php` сайта добавьте случайную строку:
+
+```php
+const CRON_KEY = 'длинная-случайная-строка';
+```
+
+Без `CRON_KEY` вызов по HTTP отвечает **404**: открытый адрес, который по
+запросу публикует в соцсеть, — приглашение к спаму.
+
+Without `CRON_KEY` the HTTP call answers **404**: an open address that posts to
+a social network on demand is an invitation to spam.
+
+### 5.2 Два способа вызова · Two ways to call
+
+**Через cron на сервере** (предпочтительно: сеть не участвует, ключ не нужен):
+
+```cron
+*/15 * * * * /usr/bin/php /полный/путь/cron.php posting:run >> /полный/путь/logs/posting.log 2>&1
+```
+
+**Через HTTP** (если cron недоступен, например на shared-хостинге без CLI):
+
+```text
+https://example.org/cron.php?task=posting:run&key=CRON_KEY
+```
+
+Частота — раз в 10–15 минут. Чаще не нужно: напоминания привязаны к часам, а не
+к минутам.
+
+Every 10–15 minutes is enough: reminders are tied to hours, not minutes.
+
+### 5.3 Что показывает отчёт · What the report says
+
+Обе формы вызова печатают строки отчёта:
+
+```text
+reminder 24h: Молитвенный завтрак → social-telegram/channel: ok
+reminder 3h: Беги ради Бога → social-telegram/chat: ok
+digest → social-telegram/channel: ok
+```
+
+`failed` в выводе означает, что попытка не удалась; причина рядом. Код возврата:
+`0` — всё прошло, `1` — что-то упало, чтобы это заметила система мониторинга.
+
+`failed` means the attempt did not work; the reason is next to it. Exit code:
+`0` — everything ran, `1` — something failed, so monitoring notices.
+
+---
+
+## 6. ВКонтакте через RSS · VK through RSS
+
+### 6.1 Почему лента, а не прямое API · Why a feed instead of the API
+
+RSS-канал не требует ни токена, ни приложения, ни прав администратора: он пишет
+файл, который ВКонтакте забирает сам.
+
+The RSS channel needs no token, no application and no admin rights: it writes a
+file and VK fetches it.
+
+Это ещё и устойчивее. Прямая публикация картинки в ВК упирается в ограничение
+API: загрузка фото токеном сообщества у части сообществ отвечает ошибкой `27`
+(`Group authorization failed`), тогда как текст уходит нормально. Лента такой
+развилки не имеет — она просто описывает события.
+
+It is also more durable. Posting a picture to VK directly hits an API limit: for
+some communities the photo upload with a community token answers error `27`
+(`Group authorization failed`), while the text goes through. A feed has no such
+fork — it simply describes the events.
+
+### 6.2 Настройка ленты · Configuring the feed
+
+Файл: `modules/social-rss/config.php`.
+
+| Поле | Значение |
+|---|---|
+| `path` | путь файла внутри сайта, например `data/feed.xml` |
+| `site_url` | адрес сайта — нужен для абсолютных ссылок |
+| `title` | название ленты, пусто — название сайта |
+| `description` | описание ленты |
+| `limit` | сколько событий, от 1 до 200 |
+
+Папку `data/` движок не закрывает от чтения: именно оттуда ВК забирает файл.
+Календарь внутри `data/` защищён отдельно — правило закрывает `*.ics`, но не
+`*.xml`.
+
+The engine keeps `data/` readable: that is where VK fetches the file. The feed
+inside `data/` is protected separately — the rule blocks `*.ics`, not `*.xml`.
+
+Лента обновляется тем же `cron.php`: канал `social-rss` получает задачу вместе
+с остальными.
+
+The feed is refreshed by the same `cron.php`: the `social-rss` channel gets the
+task along with the others.
+
+### 6.3 Подключение в ВК · Connecting it in VK
+
+1. Сообщество → «Управление» → «Импорт записей» (раздел может называться
+   «Импорт записей с других сайтов»).
+2. Вставить адрес ленты: `https://example.org/data/feed.xml`.
+3. Сохранить и нажать «Импортировать».
+
+ВК забирает записи по расписанию, сам ставит дату публикации и не дублирует
+уже импортированное.
+
+VK pulls the entries on a schedule, sets the publish date itself and does not
+repeat what it already imported.
+
+**Важно про повторы.** ВК узнаёт запись по `guid`. У нас `guid` — короткий
+идентификатор конкретной встречи, поэтому повторяющиеся события («каждое
+воскресенье») дают разные записи, а не одну. Если `guid` поменять, ВК сочтёт
+все записи новыми и продублирует их — тогда лишние удаляются вручную, дальше
+дублей не будет.
+
+**On repeats.** VK recognises an entry by `guid`. Here `guid` is the short id of
+one particular meeting, so recurring events ("every Sunday") produce separate
+entries rather than one. Change `guid` and VK treats every entry as new and
+duplicates them — delete the extras by hand once, and no further duplicates
+appear.
+
+### 6.4 Что попадает в ленту · What goes into the feed
+
+Каждый элемент: название, время, место, описание и ссылка на страницу события
+на сайте — ту же, куда ведёт кнопка в Telegram. Одна и та же страница отвечает
+читателю в любой сети.
+
+Each entry carries the title, the time, the place, the description and a link to
+the event page on the site — the same one the Telegram button opens. One page
+answers the reader in every network.
+
+---
+
+## 7. Проверка и типичные ошибки · Checking and common errors
+
+### 7.1 Первый запуск · First run
+
+```bash
+php cron.php posting:run
+```
+
+Ожидаемый вывод — строки с `ok`. Если каналов нет, в отчёте будет сказано прямо.
+
+The expected output is a line with `ok`. With no channels configured the report
+says so explicitly.
+
+### 7.2 Что означают ошибки · What the errors mean
+
+| Сообщение | Причина | Что делать |
+|---|---|---|
+| `403 bot is not a member of the channel chat` | бот не админ канала | добавить администратором с правом публикации |
+| `400 chat not found` | неверный id или потерян минус | взять id из `getUpdates`, минус обязателен |
+| `400 message is too long` | текст больше лимита | уменьшить `description_limit` |
+| `401 Unauthorized` | токен неверный или отозван | новый токен у BotFather |
+| `exception RuntimeException` | ошибка сети или cURL | проверить, что на хостинге есть cURL |
+| `failed` без текста | канал вернул отказ | смотреть отчёт целиком: причина в той же строке |
+
+Текст исключения в журнал не пишется: он может содержать токен или адрес. В
+журнал попадает только тип ошибки.
+
+An exception message is never written to the log: it may carry a token or an
+address. Only the error type is recorded.
+
+### 7.3 Проверка без отправки · Checking without sending
+
+Удалить `data/posting-state.json` — напоминания по сегодняшним событиям уйдут
+заново. Это самый быстрый способ увидеть результат на тестовом канале.
+
+Delete `data/posting-state.json` and reminders for today's events go out again.
+The quickest way to see the result on a test channel.
+
+Осторожно: на живом канале это создаст дубли. На тестовом — безопасно.
+
+Careful: on a live channel this creates duplicates. On a test one it is safe.
+
+---
+
+## 8. Как выключить · Turning it off
+
+| Что нужно | Как |
+|---|---|
+| Остановить напоминания | `'reminders' => []` |
+| Остановить рассылку | `'digest_enabled' => false` |
+| Отключить Telegram | убрать `modules/social-telegram/config.php` |
+| Отключить ленту | убрать `modules/social-rss/config.php` |
+| Отключить весь постинг | убрать `modules/posting/config.php` |
+
+Модуль без файла настроек считается ненастроенным и молчит. Ничего не падает:
+страница сайта от постинга не зависит.
+
+A module without its settings file counts as not configured and stays silent.
+Nothing breaks: the site page does not depend on posting.
+
+---
+
+## 9. Что появится с админкой · What an admin panel will add
+
+Сейчас владелец задаёт кнопки и тексты в конфиге — этого достаточно для
+прихода, который публикует одно и то же расписание.
+
+Today the owner sets buttons and texts in the config — enough for a parish that
+publishes one and the same schedule.
+
+Модуль админки добавит то, чего конфиг дать не может:
+
+- **кабинет записей**: система составляет план постов на месяц, владелец
+  дописывает текст, меняет или убирает кнопки для каждого поста отдельно;
+- **разные тексты для разных событий**: анонс выезда и анонс богослужения пишутся
+  по-разному, а шаблон один;
+- **предпросмотр**: как пост выглядит в канале до отправки;
+- **журнал с интерфейсом**: что ушло, что нет и почему;
+- **необязательный слой ИИ**: черновик текста по событию. Обязательно с
+  вариантом без ИИ: без ключа работает шаблон, и это не вырожденный режим, а
+  обычный.
+
+The admin module will add what a config cannot:
+
+- **a post desk**: the system drafts a month of posts, the owner adds text and
+  changes or removes buttons per post;
+- **different texts for different events**: a trip and a service are announced
+  differently, while the template is one;
+- **a preview**: how the post looks in the channel before sending;
+- **a journal with an interface**: what went out, what did not and why;
+- **an optional AI layer**: a draft text for an event. Always with a no-AI
+  option: without a key the template works, and that is a normal mode rather
+  than a degraded one.
+
+

@@ -43,6 +43,11 @@ return [
     'event.where' => 'Where',
     'event.about' => 'About the event',
     'event.external' => 'The event page in the external calendar',
+    'event.howToGet' => 'How to get there',
+    'event.openMap' => 'Open on the map',
+    'event.phone' => 'Phone',
+    'footer.contacts' => 'Contact us',
+    'footer.social' => 'We are on social media',
 
     'weekdays' => [
         1 => 'Monday',

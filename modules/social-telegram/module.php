@@ -39,7 +39,9 @@ return [
 
     'settings' => [
         'token' => [
-            'type' => 'text',
+            // secret: панель никогда не показывает сохранённый токен, только хвост.
+            // secret: the panel never shows a stored token, only its tail.
+            'type' => 'secret',
             'label' => ['ru' => 'Токен бота', 'en' => 'Bot token'],
             'hint' => [
                 'ru' => 'Получить у @BotFather. Бот должен быть администратором канала с правом публикации.',
@@ -69,6 +71,14 @@ return [
                 'HTML' => ['ru' => 'HTML', 'en' => 'HTML'],
                 'Markdown' => ['ru' => 'Markdown', 'en' => 'Markdown'],
                 '' => ['ru' => 'Без разметки', 'en' => 'Plain text'],
+            ],
+        ],
+        'rich' => [
+            'type' => 'bool',
+            'label' => ['ru' => 'Оформленные сообщения', 'en' => 'Rich messages'],
+            'hint' => [
+                'ru' => 'Заголовок, абзацы и списки вместо простого текста (Bot API 10.1 и новее). Не действует, когда к посту приложена картинка: подпись к фото блоков не принимает.',
+                'en' => 'A heading, paragraphs and lists instead of plain text (Bot API 10.1 and newer). Has no effect when a picture is attached: a photo caption takes no blocks.',
             ],
         ],
         'disable_notification' => [

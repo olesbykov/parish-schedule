@@ -52,6 +52,11 @@ return [
     'event.where' => 'Где',
     'event.about' => 'О событии',
     'event.external' => 'Страница события во внешнем календаре',
+    'event.howToGet' => 'Как добраться',
+    'event.openMap' => 'Открыть на карте',
+    'event.phone' => 'Телефон',
+    'footer.contacts' => 'Связаться с нами',
+    'footer.social' => 'Мы в соцсетях',
 
     // Dates
     'weekdays' => [

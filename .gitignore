@@ -20,3 +20,6 @@
 .DS_Store
 *.log
 *.swp
+
+# Backups the control panel makes before rewriting a settings file
+*.bak

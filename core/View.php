@@ -89,6 +89,35 @@ final class View
     }
 
     /**
+     * Send the 404 page and stop. One place for every "not found" branch.
+     * Отправляет страницу 404 и завершает работу. Одно место на все ветки
+     * «не найдено».
+     *
+     * The header menu and the copyright line are usually noise on an error page,
+     * so both are hidden unless the parish asks for them in config.
+     * Меню в шапке и строка копирайта на странице ошибки обычно лишние, поэтому
+     * оба скрыты, если приход не включил их в конфиге.
+     *
+     * The page is sent with noindex and is never written to the page cache: a
+     * scanner can generate thousands of junk addresses.
+     * Страница отдаётся с noindex и никогда не попадает в кеш страниц: сканер
+     * способен породить тысячи мусорных адресов.
+     */
+    public static function notFound(): never
+    {
+        $html = self::render('layout', [
+            'title' => Lang::t('notfound.title') . ' · ' . Config::siteName(),
+            'description' => Lang::t('notfound.text'),
+            'body' => self::render('notfound'),
+            'robots' => 'noindex',
+            'show_nav' => Config::notFoundShowMenu(),
+            'show_footer' => Config::notFoundShowCopyright(),
+        ]);
+        self::sendHtml($html, 404);
+        exit;
+    }
+
+    /**
      * Send HTML that is already built, with an entity tag for cheap repeat visits.
      * Отправляет уже собранный HTML с меткой для дешёвых повторных заходов.
      *

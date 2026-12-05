@@ -71,6 +71,33 @@ $navItems = [
 // Menu items from modules follow the fixed ones: a module cannot take the first place.
 $navItems = array_merge($navItems, $modules->menu());
 $menuInFooter = Config::bool('MENU_IN_FOOTER', true);
+// Страница 404 может попросить оболочку без меню и без подвала: на ошибке они
+// отвлекают от единственного действия — вернуться на главную. Остальные
+// страницы ничего не передают, поэтому для них значения остаются прежними.
+// The 404 page may ask for a shell without the menu and the footer: on an error
+// page they distract from the single action — going back home. Other pages pass
+// nothing, so the defaults keep their usual behaviour.
+$showNav = $show_nav ?? true;
+$showFooter = $show_footer ?? true;
+
+// Контакты нужны и подвалу, и странице события. Собираем их в одном месте:
+// пустые значения просто не выводятся, поэтому приход без телефона или карты
+// получает подвал без пустых строк.
+// Contacts are needed by the footer and by the event page. They are collected
+// once: empty values are simply not printed, so a parish without a phone or a map
+// gets a footer with no blank rows.
+$contactAddress = Config::contactAddress();
+$contactPhone = Config::contactPhone();
+$contactEmail = Config::contactEmail();
+$contactMap = Config::mapLink();
+$socialLinks = Config::socialLinks();
+// Буквы и скобки в tel: недопустимы, остаются только цифры; плюс возвращается
+// отдельно, чтобы код страны читался как +7, а не 7.
+// Letters and brackets are not allowed in tel:, only digits remain; the plus is
+// put back separately so a country code reads as +7 rather than 7.
+$contactPhoneHref = $contactPhone === ''
+    ? ''
+    : 'tel:+' . preg_replace('~[^0-9]~', '', $contactPhone);
 // Пункт меню с адресом вида "?p=donations" строится от корня сайта: на глубокой
 // странице относительный адрес увёл бы на чужой путь. Якоря (#month) не трогаем.
 // A menu item with a "?p=donations" address is built from the site root: on a
@@ -145,12 +172,14 @@ $themeStyle = Config::themeStyle();
         <?php endif; ?>
     </a>
     <?= $modules->zone('header.brand') ?>
+    <?php if ($showNav): ?>
     <nav class="topnav">
         <?php foreach ($navItems as $item): ?>
             <a href="<?= h($menuHref($item['href'])) ?>"><?= h($item['label']) ?></a>
         <?php endforeach; ?>
         <?= $modules->zone('nav.header') ?>
     </nav>
+    <?php endif; ?>
 </header>
 <?php if ($wrap): ?>
 <main class="wrap page">
@@ -159,6 +188,7 @@ $themeStyle = Config::themeStyle();
 <?php else: ?>
 <?= $body ?>
 <?php endif; ?>
+<?php if ($showFooter): ?>
 <footer class="footer wrap">
     <?= $modules->zone('footer.top') ?>
     <?php if ($menuInFooter && $navItems !== []): ?>
@@ -169,8 +199,43 @@ $themeStyle = Config::themeStyle();
             <?= $modules->zone('nav.footer') ?>
         </nav>
     <?php endif; ?>
+    <?php if ($contactAddress !== '' || $contactPhone !== '' || $contactEmail !== '' || $socialLinks !== []): ?>
+    <div class="footcontacts">
+        <?php if ($contactAddress !== '' || $contactPhone !== '' || $contactEmail !== ''): ?>
+        <div class="footcontacts-block">
+            <span class="footcontacts-title"><?= h(Lang::t('footer.contacts')) ?></span>
+            <?php if ($contactAddress !== ''): ?>
+                <?php // Адрес — ссылка на карту, если карта настроена: читателю проще нажать, чем копировать ?>
+                <?php // The address links to the map when a map is set: a reader would rather tap than copy ?>
+                <?php if ($contactMap !== ''): ?>
+                    <a href="<?= h($contactMap) ?>" target="_blank" rel="noopener noreferrer"><?= h($contactAddress) ?></a>
+                <?php else: ?>
+                    <span><?= h($contactAddress) ?></span>
+                <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($contactPhone !== ''): ?>
+                <a href="<?= h($contactPhoneHref) ?>"><?= h($contactPhone) ?></a>
+            <?php endif; ?>
+            <?php if ($contactEmail !== ''): ?>
+                <a href="mailto:<?= h($contactEmail) ?>"><?= h($contactEmail) ?></a>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+        <?php if ($socialLinks !== []): ?>
+        <div class="footcontacts-block">
+            <span class="footcontacts-title"><?= h(Lang::t('footer.social')) ?></span>
+            <div class="footsocial">
+                <?php foreach ($socialLinks as $link): ?>
+                    <a href="<?= h($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= h($link['label']) ?></a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
     <div class="footnote">© <?= $year ?> · <?= h($siteName) ?></div>
 </footer>
+<?php endif; ?>
 <script src="<?= h(Request::url('theme/tooltip.js')) ?>?v=<?= $scriptVersion ?>" defer></script>
 <?= $modules->zone('body.end') ?>
 </body>

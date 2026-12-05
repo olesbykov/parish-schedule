@@ -183,7 +183,41 @@ contract. It demonstrates two roles at once — a block below the schedule and i
 own page at `?p=donations` — and switches itself off when no donation ways are
 configured.
 
-Social posting (Telegram, VK) is planned on the same contract.
+Posting is three modules on the same contract, and the split is deliberate: the
+text and the network change independently.
+
+| Module | Role |
+|---|---|
+| `posting` | decides **what** and **when** to publish: reminders, a weekly digest, templates, buttons |
+| `social-telegram` | delivers a ready message to a channel and a parish chat |
+| `social-rss` | writes the schedule as a feed for services that import one (VK among them) |
+
+Reminders go out through `cron.php`, never during a page view; the HTTP form of
+that address is closed with `CRON_KEY`. Setup, templates, buttons, error codes
+and the VK path are described in [`docs/posting.md`](docs/posting.md).
+
+### Control panel
+
+The optional `admin` module configures every module from a browser at `?p=admin`,
+without editing files by hand. It reads the settings schema each manifest already
+declares, so a new module gets a working form without a line of panel code, and the
+panel cannot drift from what the installer asks. It also previews a message built by
+the real posting code, sends one test post and runs the publication job on demand.
+
+Sign-in, field types, message styling, rich Telegram messages and the VK application
+walkthrough are in [`docs/admin.md`](docs/admin.md).
+
+## Contacts and the 404 page
+
+Both are config, not code. `CONTACT_ADDRESS`, `CONTACT_PHONE`, `CONTACT_EMAIL`,
+`MAP_EMBED_URL`, `MAP_LINK_URL` and `SOCIAL_LINKS` fill the footer and the
+"How to get there" block on an event page; unset values are simply not printed.
+The map accepts an `https` embed address only, and an address without one still
+gets a plain "open on the map" search link.
+
+The 404 page is deliberately bare: the name, a centred `404` and a button back
+home. `NOTFOUND_SHOW_MENU` and `NOTFOUND_SHOW_COPYRIGHT` bring the menu and the
+footer back when a parish wants them.
 
 ## Security
 
@@ -289,6 +323,43 @@ composer install
 Модуль — это папка: манифест, шаблоны, стили, переводы и пример настроек.
 Удаление папки удаляет функцию целиком. Контракт, зоны подключения и правила
 кеширования описаны в `docs/modules.md`.
+
+Постинг собран из трёх модулей, и разделение намеренное: текст и сеть меняются
+независимо.
+
+| Модуль | Задача |
+|---|---|
+| `posting` | решает, **что** и **когда** публиковать: напоминания, недельная рассылка, шаблоны, кнопки |
+| `social-telegram` | доставляет готовое сообщение в канал и в приходской чат |
+| `social-rss` | пишет расписание лентой для сервисов, которые её импортируют (в том числе ВКонтакте) |
+
+Напоминания уходят через `cron.php`, а не во время просмотра страницы; адрес по
+HTTP закрыт ключом `CRON_KEY`. Настройка, шаблоны, кнопки, коды ошибок и путь
+через ВК описаны в [`docs/posting.md`](docs/posting.md).
+
+### Панель управления
+
+Необязательный модуль `admin` настраивает все модули из браузера по адресу
+`?p=admin`, без правки файлов руками. Форма строится по схеме, которую модуль уже
+объявляет установщику, поэтому новый модуль получает рабочую форму без единой
+строки кода панели, а панель не может разойтись с установщиком. Там же —
+предпросмотр сообщения, собранного настоящим кодом постинга, отправка пробного
+поста и запуск публикации по кнопке.
+
+Вход, типы полей, оформление сообщений, rich-сообщения Telegram и пошаговая
+настройка приложения ВКонтакте — в [`docs/admin.md`](docs/admin.md).
+
+### Контакты и страница 404
+
+И то, и другое — конфиг, а не код. `CONTACT_ADDRESS`, `CONTACT_PHONE`,
+`CONTACT_EMAIL`, `MAP_EMBED_URL`, `MAP_LINK_URL` и `SOCIAL_LINKS` заполняют
+подвал и блок «Как добраться» на странице события; незаданное просто не
+выводится. Карта принимает только адрес вставки по `https`, а без него адрес
+всё равно получает обычную ссылку «открыть на карте».
+
+Страница 404 намеренно минимальна: название, «404» по центру и кнопка на
+главную. `NOTFOUND_SHOW_MENU` и `NOTFOUND_SHOW_COPYRIGHT` возвращают меню и
+подвал, если приходу они нужны.
 
 ### Лицензия
 

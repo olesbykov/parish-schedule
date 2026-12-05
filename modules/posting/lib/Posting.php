@@ -72,6 +72,95 @@ final class Posting
     }
 
     /**
+     * Build the message a reminder or a digest would send, without sending it.
+     * Собирает сообщение, которое отправило бы напоминание или рассылка, ничего не отправляя.
+     *
+     * The panel shows exactly this: the same template, the same placeholders, the same
+     * buttons and the same page the button leads to. A preview that assembled the text its
+     * own way would be a second implementation and would drift from the real one.
+     * Панель показывает именно это: тот же шаблон, те же метки, те же кнопки и ту же
+     * страницу, куда кнопка ведёт. Предпросмотр, собиравший текст по-своему, был бы
+     * второй реализацией и разошёлся бы с настоящей.
+     *
+     * @param array<string, mixed> $ctx module context: events and the current time
+     * @param array<string, mixed> $options event (uid) for a reminder, hours, days for a digest
+     * @return array<string, mixed>|null null when there is nothing to show
+     */
+    public static function preview(array $ctx, string $kind, array $options = []): ?array
+    {
+        $settings = self::settings();
+        $events = array_values(array_filter(
+            (array)($ctx['events'] ?? []),
+            static fn(mixed $event): bool => is_array($event) && ($event['start'] ?? null) instanceof DateTimeImmutable
+        ));
+
+        if ($kind === 'digest') {
+            $digest = self::digestSettings($settings);
+            $days = max(1, min(31, (int)($options['days'] ?? ($digest['days'] ?? 7))));
+            $now = $ctx['now'] instanceof DateTimeImmutable
+                ? $ctx['now']
+                : new DateTimeImmutable('now', Config::timezone());
+            $until = $now->modify('+' . $days . ' days')->setTime(23, 59, 59);
+
+            $items = [];
+            foreach ($events as $event) {
+                if ($event['start'] >= $now && $event['start'] <= $until) {
+                    $items[] = $event;
+                }
+            }
+            if ($items === []) {
+                return null;
+            }
+            $vars = [
+                'title' => trim((string)($digest['title'] ?? '')) ?: Lang::t('posting.digestTitle', ['days' => $days]),
+                'items' => self::digestItems($items),
+                'site' => self::site(),
+            ];
+            $template = self::template($settings, 'template_digest', self::TEMPLATE_DIGEST);
+            return [
+                'text' => self::plain($vars, $template),
+                'html' => self::html($vars, $template),
+                'url' => self::site(),
+                'url_label' => Lang::t('posting.schedule'),
+                'buttons' => [],
+                'image' => self::poster($items[0], $settings),
+                'items' => count($items),
+            ];
+        }
+
+        $uid = (string)($options['event'] ?? '');
+        $event = null;
+        foreach ($events as $candidate) {
+            if ((string)($candidate['uid'] ?? '') === $uid) {
+                $event = $candidate;
+                break;
+            }
+        }
+        // Пустой идентификатор — берём ближайшее событие: панель открывают, чтобы
+        // посмотреть, как выглядит шаблон, а не чтобы выбрать из двухсот строк.
+        // An empty id means the nearest event: the panel is opened to see how a template
+        // looks, not to pick from two hundred rows.
+        if ($event === null) {
+            $event = $events[0] ?? null;
+        }
+        if ($event === null) {
+            return null;
+        }
+
+        $hours = max(1, (int)($options['hours'] ?? 24));
+        $vars = self::reminderVars($event, $hours, $settings);
+        $template = self::template($settings, 'template_reminder', self::TEMPLATE_REMINDER);
+        return [
+            'text' => self::plain($vars, $template),
+            'html' => self::html($vars, $template),
+            'url' => self::eventPage($event),
+            'url_label' => Lang::t('posting.more'),
+            'buttons' => self::buttons($settings),
+            'image' => self::poster($event, $settings),
+        ];
+    }
+
+    /**
      * Reminders for single events: "in N hours" for each configured lead time.
      * Напоминания об отдельных событиях: «через N часов» для каждого настроенного срока.
      *
@@ -151,6 +240,13 @@ final class Posting
                     'html' => self::html(self::reminderVars($event, $hours, $settings), self::template($settings, 'template_reminder', self::TEMPLATE_REMINDER)),
                     'url' => self::eventPage($event),
                     'url_label' => Lang::t('posting.more'),
+                    // Дополнительные кнопки задаёт владелец: «Как добраться»,
+                    // «Пожертвовать», «Записаться». Основная кнопка на страницу
+                    // события остаётся первой всегда.
+                    // Extra buttons come from the owner: directions, donations, a
+                    // sign-up form. The main button to the event page always
+                    // stays first.
+                    'buttons' => self::buttons($settings),
                     'image' => self::poster($event, $settings),
                 ];
 
@@ -374,6 +470,58 @@ final class Posting
     {
         $value = (string)($settings[$key] ?? '');
         return trim($value) === '' ? $default : $value;
+    }
+
+    /**
+     * Extra buttons for a post, one per line as "Label | https://address".
+     * Дополнительные кнопки к посту: по одной на строку «Подпись | адрес».
+     *
+     * The owner decides what they say: directions, a donation page, a sign-up
+     * form. Only http(s) addresses are taken — a button is an href, and a
+     * javascript: entry there would run in the channel's reader.
+     * Что на них написано, решает владелец: дорога, пожертвования, запись.
+     * Принимаются только адреса http(s): кнопка — это href, и запись
+     * javascript: выполнилась бы у читателя канала.
+     *
+     * Telegram allows eight buttons, so the list is cut at eight.
+     * Telegram разрешает восемь кнопок, поэтому список обрезается на восьми.
+     *
+     * @param array<string, mixed> $settings
+     * @return list<array{text: string, url: string}>
+     */
+    private static function buttons(array $settings): array
+    {
+        $raw = (string)($settings['extra_buttons'] ?? '');
+        if (trim($raw) === '') {
+            return [];
+        }
+        $buttons = [];
+        foreach (preg_split('~\R~u', $raw) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', $line, 2));
+            $label = $parts[0];
+            $url = $parts[1] ?? '';
+            // Строка без разделителя считается ошибкой ввода, а не ссылкой:
+            // подставлять туда подпись вместо адреса нельзя.
+            // A line without the separator is a typo, not a link: the label must
+            // not be mistaken for an address.
+            if ($url === '' || preg_match('~^https?://~i', $url) !== 1) {
+                continue;
+            }
+            // У Telegram подпись кнопки ограничена 64 символами, у ВК кнопок нет
+            // вовсе — лишнее просто срезается.
+            // Telegram caps a button label at 64 characters and VK has no buttons
+            // at all — anything longer is simply cut.
+            $label = mb_substr($label !== '' ? $label : $url, 0, 64);
+            $buttons[] = ['text' => $label, 'url' => $url];
+            if (count($buttons) >= 8) {
+                break;
+            }
+        }
+        return $buttons;
     }
 
     /**

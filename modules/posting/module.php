@@ -157,6 +157,14 @@ return [
                 'en' => 'Do not delete it: without the journal reminders repeat after a failure.',
             ],
         ],
+        'extra_buttons' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Кнопки под постом', 'en' => 'Buttons under the post'],
+            'hint' => [
+                'ru' => 'По одной на строку: Подпись | https://адрес. Кнопка «Подробнее» на страницу события добавляется сама. Пусто — только она.',
+                'en' => 'One per line: Label | https://address. The "More" button to the event page is added automatically. Empty means only that one.',
+            ],
+        ],
     ],
 
     'tasks' => [

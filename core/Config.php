@@ -120,6 +120,97 @@ final class Config
     }
 
     /**
+     * Postal address of the parish, as a reader would type it into a map.
+     * Почтовый адрес прихода — так, как его вводят в карту.
+     */
+    public static function contactAddress(): string
+    {
+        return self::string('CONTACT_ADDRESS');
+    }
+
+    /**
+     * Phone as written for a human; the tel: link strips the rest.
+     * Телефон так, как его пишут человеку; для ссылки tel: остальное срезается.
+     */
+    public static function contactPhone(): string
+    {
+        return self::string('CONTACT_PHONE');
+    }
+
+    public static function contactEmail(): string
+    {
+        return self::string('CONTACT_EMAIL');
+    }
+
+    /**
+     * Ready-to-embed map address. Empty means no map.
+     * Готовый адрес карты для вставки во фрейм. Пустая строка — карты нет.
+     *
+     * Only https is accepted: an iframe with a plain http or javascript address
+     * is either blocked by the browser or a hole in the page.
+     * Принимается только https: фрейм с http или javascript-адресом либо
+     * блокируется браузером, либо становится дырой в странице.
+     */
+    public static function mapEmbed(): string
+    {
+        $url = self::string('MAP_EMBED_URL');
+        return preg_match('~^https://~i', $url) === 1 ? $url : '';
+    }
+
+    /**
+     * "Open on the map" link: the configured one, or a search by the address.
+     * Ссылка «открыть на карте»: заданная в конфиге или поиск по адресу.
+     *
+     * The fallback builds an ordinary link, not an embed: it needs no key, no
+     * third-party script and works with any provider.
+     * Запасной вариант — обычная ссылка, а не вставка: без ключа, без чужого
+     * скрипта и с любым поставщиком карт.
+     */
+    public static function mapLink(): string
+    {
+        $url = self::string('MAP_LINK_URL');
+        if (preg_match('~^https?://~i', $url) === 1) {
+            return $url;
+        }
+        $address = self::contactAddress();
+        return $address === ''
+            ? ''
+            : 'https://yandex.ru/maps/?text=' . rawurlencode($address);
+    }
+
+    /**
+     * Social links of the parish, in the order the config lists them.
+     * Ссылки на соцсети прихода в том порядке, в каком они в конфиге.
+     *
+     * Anything that is not an http(s) address is dropped: the list ends up in
+     * href attributes, and a javascript: entry there would run on click.
+     * Всё, что не адрес http(s), отбрасывается: список попадает в href, и
+     * запись javascript: выполнилась бы по нажатию.
+     *
+     * @return list<array{url: string, label: string}>
+     */
+    public static function socialLinks(): array
+    {
+        $links = [];
+        foreach (self::arr('SOCIAL_LINKS') as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $url = trim((string)($item['url'] ?? ''));
+            if (preg_match('~^https?://~i', $url) !== 1) {
+                continue;
+            }
+            $label = trim((string)($item['label'] ?? ''));
+            // Подпись необязательна: без неё показываем сам адрес, чтобы ссылка
+            // не осталась безымянной для незрячего читателя.
+            // The label is optional: without it the address is shown, so the link
+            // never ends up nameless for a screen reader.
+            $links[] = ['url' => $url, 'label' => $label !== '' ? $label : $url];
+        }
+        return $links;
+    }
+
+    /**
      * Site time zone: every date from the feed is converted to it.
      * Часовой пояс сайта: к нему приводятся все даты из календаря.
      */
@@ -258,6 +349,29 @@ final class Config
     public static function titleWrap(): bool
     {
         return self::bool('CALENDAR_TITLE_WRAP', true);
+    }
+
+    /**
+     * Show the header menu on the 404 page.
+     * Показывать меню в шапке на странице 404.
+     *
+     * Off by default: on an error page the menu competes with the only action
+     * that matters — getting back to the schedule.
+     * Выключено по умолчанию: на странице ошибки меню спорит с единственным
+     * нужным действием — вернуться к расписанию.
+     */
+    public static function notFoundShowMenu(): bool
+    {
+        return self::bool('NOTFOUND_SHOW_MENU', false);
+    }
+
+    /**
+     * Show the footer with the copyright line on the 404 page.
+     * Показывать подвал со строкой копирайта на странице 404.
+     */
+    public static function notFoundShowCopyright(): bool
+    {
+        return self::bool('NOTFOUND_SHOW_COPYRIGHT', false);
     }
 
     /**

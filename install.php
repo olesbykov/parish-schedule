@@ -92,6 +92,22 @@ function writeConfig(string $root, array $values): bool
         . "const WEEK_START = " . (int)$values['weekStart'] . ";\n"
         . "const APP_DEBUG = false;\n";
 
+    // Настройки страницы 404 пишутся, только если их включили: значения по
+    // умолчанию совпадают с выключенным состоянием, и лишние строки в конфиге
+    // только мешают.
+    // The 404 settings are written only when switched on: the defaults amount to
+    // "off", and extra lines in the config only get in the way.
+    if ($values['notfoundMenu'] || $values['notfoundCopyright']) {
+        $php .= "\n// Меню и копирайт на странице 404.\n"
+            . "// Menu and copyright on the 404 page.\n";
+        if ($values['notfoundMenu']) {
+            $php .= "const NOTFOUND_SHOW_MENU = true;\n";
+        }
+        if ($values['notfoundCopyright']) {
+            $php .= "const NOTFOUND_SHOW_COPYRIGHT = true;\n";
+        }
+    }
+
     // Оформление пишется, только если приход его менял: иначе значения остаются
     // умолчаниями из темы, и обновление движка не тащит за собой чужую палитру.
     // Appearance is written only when the parish changed it: otherwise the values stay
@@ -646,6 +662,8 @@ $values = [
     'months' => 2,
     'emptyMonth' => false,
     'weekStart' => 1,
+    'notfoundMenu' => false,
+    'notfoundCopyright' => false,
     'brandMode' => 'text',
     'brandLogo' => '',
     'colors' => [],
@@ -683,6 +701,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
     $values['months'] = max(1, min(12, (int)($_POST['months'] ?? 2)));
     $values['emptyMonth'] = isset($_POST['emptyMonth']);
     $values['weekStart'] = max(1, min(7, (int)($_POST['weekStart'] ?? 1)));
+    $values['notfoundMenu'] = isset($_POST['notfoundMenu']);
+    $values['notfoundCopyright'] = isset($_POST['notfoundCopyright']);
 
     // Оформление: список режимов фиксирован, логотип — файл, путь или адрес.
     // Appearance: the mode list is fixed; the logo is a file, a path or an address.
@@ -1028,6 +1048,17 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                     <input type="checkbox" id="emptyMonth" name="emptyMonth" <?= $values['emptyMonth'] ? 'checked' : '' ?>>
                     <label for="emptyMonth" style="margin:0">Показывать месяцы без событий · Show months without events</label>
                 </div>
+
+                <div class="check">
+                    <input type="checkbox" id="notfoundMenu" name="notfoundMenu" <?= $values['notfoundMenu'] ? 'checked' : '' ?>>
+                    <label for="notfoundMenu" style="margin:0">Показывать меню на странице 404 · Show the menu on the 404 page</label>
+                </div>
+
+                <div class="check">
+                    <input type="checkbox" id="notfoundCopyright" name="notfoundCopyright" <?= $values['notfoundCopyright'] ? 'checked' : '' ?>>
+                    <label for="notfoundCopyright" style="margin:0">Показывать подвал и копирайт на странице 404 · Show the footer and copyright on the 404 page</label>
+                </div>
+                <span class="hint" style="display:block;margin:-6px 0 18px">По умолчанию страница ошибки остаётся минимальной: название, «404» по центру и кнопка на главную.<br>By default the error page stays minimal: the name, a centred 404 and a button back home.</span>
 
                 <h2>3. Оформление · Appearance</h2>
                 <p class="sub" style="margin-bottom:16px">Можно пропустить: без изменений сайт выйдет в исходных

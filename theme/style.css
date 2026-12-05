@@ -186,22 +186,49 @@ a { color: inherit; text-decoration: none; }
 .event-facts dd { margin: 0; color: var(--text); font-size: 16px; overflow-wrap: break-word; }
 .event-note { margin-left: 8px; color: var(--muted); font-size: 14px; }
 .event-subtitle { font-family: var(--font-title); font-size: 22px; color: var(--secondary); margin: 0 0 12px; }
+/* «Как добраться»: адрес, телефон и карта. Карта держит пропорции 16:9 и не
+   выше 380px, чтобы на широком экране не занимать весь первый экран.
+   "How to get there": address, phone and a map. The map keeps a 16:9 ratio and
+   stays under 380px, so on a wide screen it does not take the whole first view. */
+.event-howto { margin: 0 0 26px; }
+.event-howto p { margin: 0 0 8px; color: var(--text); overflow-wrap: anywhere; }
+.event-howto a { color: var(--primary); }
+.event-map { margin-top: 12px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+.event-map iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 380px; border: 0; }
 .event-text { color: var(--text); line-height: 1.65; overflow-wrap: break-word; }
 .event-actions { margin: 26px 0 0; }
 @media (max-width: 560px) {
     .event-facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .event-facts dd { margin-bottom: 12px; }
 }
-.notfound { padding: 140px 0 60px; text-align: center; }
+/* Страница ошибки занимает экран и центрирует содержимое: то же мягкое
+   свечение, что у главного блока, только крупнее и по центру.
+   The error page fills the screen and centres its content: the same soft glow as
+   the hero block, only larger and centred. */
+.notfound { min-height: 100svh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 110px 0 60px; position: relative; overflow: hidden; }
+.notfound-glow { position: absolute; width: min(760px, 120vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--primary-soft), transparent 65%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.notfound-inner { position: relative; max-width: 560px; }
 .notfound .code { font-family: var(--font-title); font-size: clamp(72px, 16vw, 180px); color: var(--secondary); line-height: 1; margin: 0; }
 .notfound h1 { font-family: var(--font-title); font-size: 28px; margin: 10px 0 14px; }
-.notfound p { color: #999; margin: 0 auto 26px; max-width: 460px; }
+.notfound-text { color: #999; margin: 0 auto 26px; max-width: 460px; }
 .button { display: inline-block; padding: 12px 20px; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-weight: 700; }
 
 /* Footer */
 .footer { padding: 40px 25px; color: #666; font-size: 13px; border-top: 1px solid var(--line); }
 .footnav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
 .footnav a:hover { color: var(--primary); }
+/* Контакты и соцсети: две колонки на широком экране, столбик на узком. Пустые
+   блоки не выводятся, поэтому отступы заданы самим блокам, а не подвалу.
+   Contacts and social links: two columns on a wide screen, one on a narrow one.
+   Empty blocks are not printed, so the spacing belongs to the blocks. */
+.footcontacts { display: flex; gap: 30px 56px; flex-wrap: wrap; margin-bottom: 20px; }
+.footcontacts-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.footcontacts-title { text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 2px; }
+.footcontacts-block a, .footcontacts-block span { color: #8a8a8a; overflow-wrap: anywhere; }
+.footcontacts-block a:hover { color: var(--primary); }
+.footsocial { display: flex; gap: 8px; flex-wrap: wrap; }
+.footsocial a { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: #8a8a8a; }
+.footsocial a:hover { border-color: var(--primary); color: var(--primary); }
 
 @media (max-width: 820px) {
     .calendar { min-width: 720px; }

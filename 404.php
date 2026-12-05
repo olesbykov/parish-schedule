@@ -27,4 +27,6 @@ View::send('layout', [
     'description' => Lang::t('notfound.text'),
     'body' => View::render('notfound'),
     'robots' => 'noindex',
+    'show_nav' => Config::notFoundShowMenu(),
+    'show_footer' => Config::notFoundShowCopyright(),
 ], 404);
