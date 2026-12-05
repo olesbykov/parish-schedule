@@ -254,9 +254,13 @@ Two texts, both optional: built-in defaults are used without them.
 Подробности и вся афиша: {site}
 ```
 
-Пустая строка в шаблоне сохраняется: абзацы не склеиваются.
+Пустая строка в шаблоне сохраняется: абзацы не склеиваются. В оформленных
+сообщениях каждая пустая строка становится границей абзаца, поэтому дни в
+рассылке на неделю идут с просветом, а не подряд.
 
-Blank lines in a template survive: paragraphs are not glued together.
+Blank lines in a template survive: paragraphs are not glued together. In rich
+messages every blank line becomes a paragraph boundary, so the days of a weekly
+digest are separated by a gap instead of running together.
 
 ### 4.4 Кнопки под постом · Buttons under the post
 

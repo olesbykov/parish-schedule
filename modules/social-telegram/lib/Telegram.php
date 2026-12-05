@@ -393,13 +393,47 @@ final class Telegram
             return $html;
         }
         $lines = preg_split('~\R~u', trim($html)) ?: [];
-        $lines = array_values(array_filter($lines, static fn(string $line): bool => trim($line) !== ''));
-        if ($lines === []) {
+
+        // Пустая строка в исходном тексте — граница абзаца. Раньше все пустые строки
+        // выбрасывались, и дни расписания слипались в один абзац с одиночными <br>:
+        // в канале выглядело так, будто дни идут подряд без просвета.
+        // A blank line in the source is a paragraph boundary. Empty lines used to be
+        // dropped, and the days of the schedule merged into one paragraph of single
+        // <br>s: the channel showed the days with no gap between them.
+        $paragraphs = [];
+        $current = [];
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                if ($current !== []) {
+                    $paragraphs[] = $current;
+                    $current = [];
+                }
+                continue;
+            }
+            $current[] = $line;
+        }
+        if ($current !== []) {
+            $paragraphs[] = $current;
+        }
+        if ($paragraphs === []) {
             return '<p></p>';
         }
-        $heading = (string)array_shift($lines);
-        $rest = implode('<br>', $lines);
-        return '<h2>' . $heading . '</h2>' . ($rest !== '' ? '<p>' . $rest . '</p>' : '');
+
+        // Первая строка первого абзаца — заголовок, остальное идёт абзацами:
+        // каждый день расписания получает свой <p> и отделяется от соседа.
+        // The first line of the first paragraph is the heading, the rest goes as
+        // paragraphs: every day of the schedule gets its own <p> and is separated
+        // from its neighbour.
+        $first = array_shift($paragraphs);
+        $heading = (string)array_shift($first);
+        $out = '<h2>' . $heading . '</h2>';
+        if ($first !== []) {
+            array_unshift($paragraphs, $first);
+        }
+        foreach ($paragraphs as $paragraph) {
+            $out .= '<p>' . implode('<br>', $paragraph) . '</p>';
+        }
+        return $out;
     }
 
     /**
