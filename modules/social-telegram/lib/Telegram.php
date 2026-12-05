@@ -123,12 +123,14 @@ final class Telegram
             }
             $rich = self::call($token, 'sendRichMessage', [
                 'chat_id' => $to,
-                // Замерено на двух ботах (владелец с Premium и без): rich держит
-                // 32 768 символов и отвергает 35 000, у обоих одинаково. Берём
-                // 30 000 — запас на разметку, которая тоже считается.
-                // Measured on two bots (owner with Premium and without): rich takes
-                // 32,768 characters and rejects 35,000, the same on both. 30,000
-                // leaves room for the markup, which counts as well.
+                // Замерено на двух ботах (владелец аккаунта с Premium и без):
+                // 32 000 символов проходят, 40 000 отклоняются, у обоих
+                // одинаково — подписка владельца предела не меняет. Берём
+                // 30 000 с запасом на разметку, которая тоже считается.
+                // Measured on two bots (account owner with Premium and without):
+                // 32,000 characters pass and 40,000 are rejected, the same on
+                // both — the owner's subscription changes no limit. 30,000 leaves
+                // room for the markup, which counts as well.
                 'rich_message' => ['html' => $richBody],
                 'disable_notification' => $silent,
             ], false, $keyboard, true);
