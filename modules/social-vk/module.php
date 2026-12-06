@@ -28,7 +28,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -71,6 +71,14 @@ return [
                 'en' => 'VK has no buttons, so the link goes as a line and becomes a card with the title and picture of the event page.',
             ],
         ],
+        'chat' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Беседа сообщества', 'en' => 'Community chat'],
+            'hint' => [
+                'ru' => 'Peer ID беседы при сообществе: 2000000001 или просто 1. Пусто — постинг в беседу выключен. Картинку приложить нельзя, только текст со ссылками.',
+                'en' => 'Peer ID of the community chat: 2000000001 or just 1. Empty disables posting to the chat. No picture can be attached, text and links only.',
+            ],
+        ],
         'replace' => [
             'type' => 'list',
             'label' => ['ru' => 'Автозамены', 'en' => 'Replacements'],
@@ -101,11 +109,11 @@ return [
 
     'channel' => [
         'label' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
-        // ВК — только стена: цели «приходской чат» у него нет, и постинг не должен
-        // считать пустую попытку ошибкой.
-        // VK is a wall only: it has no "parish chat" target, and posting must not count
-        // an empty attempt as a failure.
-        'targets' => ['channel'],
+        // ВК умеет две цели: стена для внешней аудитории и беседа сообщества
+        // для самой общины. Замерено: ключ сообщества пишет в обе.
+        // VK has two targets: the wall for the outside audience and the community
+        // chat for the parish itself. Measured: a community key writes to both.
+        'targets' => ['channel', 'chat'],
         'send' => static fn(array $message, array $settings): array => Vk::send($message, $settings),
     ],
 

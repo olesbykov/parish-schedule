@@ -51,9 +51,14 @@ final class Vk
      */
     public static function send(array $message, array $settings): array
     {
-        // ВК — это одна стена: у сообщества нет второго адреса вроде приходского чата.
-        // VK is a single wall: a community has no second address like a parish chat.
+        // Цель выбирает постинг: стена для внешней аудитории, беседа сообщества
+        // для самой общины — так же, как канал и чат в Telegram.
+        // Posting chooses the target: the wall for the outside audience, the
+        // community chat for the parish itself — the same split as Telegram.
         $target = (string)($message['target'] ?? 'channel');
+        if ($target === 'chat') {
+            return self::sendToChat($message, $settings);
+        }
         if ($target !== 'channel') {
             return ['ok' => true, 'detail' => 'nothing to do for target ' . $target];
         }
@@ -151,6 +156,99 @@ final class Vk
      * @param array<string, mixed> $settings
      * @return array{ok: bool, detail: string}
      */
+    /**
+     * A message into the community chat (беседа сообщества).
+     * Сообщение в беседу сообщества.
+     *
+     * Measured: a community key reads and writes this chat with messages.send,
+     * and messages.delete refuses only service messages. A picture cannot be
+     * attached — uploading still needs a user key (error 27).
+     * Замерено: ключ сообщества читает и пишет эту беседу через messages.send,
+     * а messages.delete отказывает только на служебных сообщениях. Картинку
+     * приложить нельзя — загрузка по-прежнему требует ключа пользователя (ошибка 27).
+     *
+     * @param array<string, mixed> $message
+     * @param array<string, mixed> $settings
+     * @return array{ok: bool, detail: string}
+     */
+    private static function sendToChat(array $message, array $settings): array
+    {
+        $token = trim((string)($settings['token'] ?? ''));
+        if ($token === '') {
+            return ['ok' => false, 'detail' => 'token is not configured'];
+        }
+
+        // peer_id беседы: 2000000000 + local_id. Панель хранит его как есть,
+        // поэтому принимается и «2000000001», и «1» — второе достраивается.
+        // The chat peer_id: 2000000000 + local_id. The panel stores it as is,
+        // so both "2000000001" and "1" are accepted — the second is completed.
+        $raw = preg_replace('~\D~', '', (string)($settings['chat'] ?? ''));
+        if ($raw === '' || $raw === null) {
+            return ['ok' => false, 'detail' => 'chat is not configured'];
+        }
+        // Сравнение числовое: «2000000001» не начинается с «2000000000», и
+        // проверка по префиксу дописала бы вторую приставку.
+        // The comparison is numeric: "2000000001" does not start with
+        // "2000000000", and a prefix check would add a second prefix.
+        $value = (int)$raw;
+        $peer = (string)($value >= 2000000000 ? $value : 2000000000 + $value);
+
+        $text = trim((string)($message['text'] ?? ''));
+        if ($text === '') {
+            $text = self::plainFromHtml((string)($message['html'] ?? ''));
+        }
+        $text = self::replaceAll($text, (array)($settings['replace'] ?? []));
+        if ($text === '') {
+            return ['ok' => false, 'detail' => 'empty message'];
+        }
+
+        // Ссылки и кнопки — строкой: в беседе карточка превью тоже работает.
+        // Links and buttons go as lines: the preview card works in a chat too.
+        $url = self::safeUrl((string)($message['url'] ?? ''));
+        if ($url !== '' && !str_contains($text, $url)) {
+            $text = rtrim($text) . "\n\n" . $url;
+        }
+        foreach ((array)($message['buttons'] ?? []) as $button) {
+            if (!is_array($button)) {
+                continue;
+            }
+            $extra = self::safeUrl((string)($button['url'] ?? ''));
+            if ($extra === '' || str_contains($text, $extra)) {
+                continue;
+            }
+            $label = trim((string)($button['text'] ?? ''));
+            $text .= "\n" . ($label !== '' ? $label . ': ' : '') . $extra;
+        }
+
+        $owner = self::owner((string)($settings['owner_id'] ?? ''));
+        $fields = [
+            'peer_id' => $peer,
+            'message' => self::limit($text, self::TEXT_LIMIT),
+            // random_id защищает от дубля, если запрос повторится. Граница —
+            // 32-битное целое: большее значение ВК отвергает.
+            // random_id guards against a duplicate when the request is repeated.
+            // The bound is a 32-bit integer: VK rejects anything larger.
+            'random_id' => random_int(1, 2147483647),
+            'access_token' => $token,
+            'v' => self::VERSION,
+        ];
+        // group_id обязателен: без него сообщение ушло бы от имени владельца ключа.
+        // group_id is required: without it the message would come from the key owner.
+        if ($owner !== '') {
+            $fields['group_id'] = ltrim($owner, '-');
+        }
+
+        $result = self::call('messages.send', $fields, $token);
+        if (empty($result['ok'])) {
+            return $result;
+        }
+        $detail = 'messages.send sent to chat ' . $peer;
+        if (trim((string)($message['image'] ?? '')) !== '') {
+            $detail .= '; picture skipped: a community key cannot upload photos';
+        }
+        return ['ok' => true, 'detail' => $detail];
+    }
+
     public static function check(array $settings): array
     {
         $token = trim((string)($settings['token'] ?? ''));

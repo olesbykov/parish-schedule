@@ -598,13 +598,51 @@ above.
 **VK has no buttons**, so the extra buttons set for Telegram become
 "label: address" lines. The owner sets them once and they work in both networks.
 
-**ВК не умеет приходского чата.** Канал объявляет `targets => ['channel']`, и
-постинг молча пропускает цель «чат» вместо того, чтобы писать ложную ошибку в
-журнал. Это же правило пригодится любой сети без второго адреса.
+**ВК умеет две цели: стена и беседа сообщества.** Канал объявляет
+`targets => ['channel', 'chat']`. Стена — для внешней аудитории, беседа
+сообщества — для самой общины, как канал и чат в Telegram.
 
-**VK has no parish chat.** The channel declares `targets => ['channel']`, and
-posting skips the "chat" target silently instead of writing a false failure to
-the log. The same rule will serve any network without a second address.
+**VK has two targets: the wall and the community chat.** The channel declares
+`targets => ['channel', 'chat']`. The wall is for the outside audience, the
+community chat for the parish itself — the same split as Telegram.
+
+Что замерено ключом сообщества (не по документации):
+
+| Вызов | Результат |
+|---|---|
+| `wall.post` с `from_group=1` | работает |
+| `wall.get`, `wall.delete` | ошибка 27 — не удалить запись этим ключом |
+| `photos.getWallUploadServer` | ошибка 27 — картинку не загрузить |
+| `messages.getConversations` | работает: беседа сообщества видна |
+| `messages.send` в `peer_id` беседы | работает, текст и ссылки |
+| `messages.getHistory` | работает |
+| `channels.get`, `channels.getById` | ошибка 27 — канал только с ключом пользователя |
+
+Measured with a community key (not from the docs):
+
+| Call | Result |
+|---|---|
+| `wall.post` with `from_group=1` | works |
+| `wall.get`, `wall.delete` | error 27 — the key cannot delete a post |
+| `photos.getWallUploadServer` | error 27 — no picture upload |
+| `messages.getConversations` | works: the community chat is listed |
+| `messages.send` to the chat `peer_id` | works, text and links |
+| `messages.getHistory` | works |
+| `channels.get`, `channels.getById` | error 27 — channels need a user key |
+
+Peer ID беседы — `2000000000 + local_id`, например `2000000001`. Панель
+принимает и полное значение, и короткое (`1`): второе достраивается. Пустое
+значение выключает постинг в беседу.
+
+The chat peer id is `2000000000 + local_id`, for example `2000000001`. The panel
+accepts both the full value and the short one (`1`); the short one is completed.
+An empty value switches posting to the chat off.
+
+Картинку в беседу приложить нельзя: загрузка фото по-прежнему требует ключа
+пользователя. Модуль пишет об этом в отчёт, а не молчит.
+
+No picture can be attached to a chat message: photo upload still needs a user
+key. The module says so in the report instead of staying silent.
 
 ---
 
