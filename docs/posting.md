@@ -292,16 +292,28 @@ A rich message can carry a picture inside the text: only a **self-closed**
 dropped and `<photo>URL</photo>` becomes a plain link. The engine puts the picture
 under the heading so it does not push the event name out of the first lines.
 
-Но скачивание по адресу на практике ненадёжно: на исправном файле, который
-браузер открывает, Telegram иногда отвечает `RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`,
-причём на одном и том же файле исход меняется от попытки к попытке. Замерено на
-файлах от 380 КБ до 3 МБ — связи с размером нет, наш сервер отдаёт их за
-0,02–0,05 с.
+Но скачивание по адресу на практике не работает вовсе: на исправном файле,
+который браузер и `curl` открывают, Telegram отвечает
+`RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`. Замерено на файлах от 114 КБ до 3 МБ, PNG и
+JPEG, с латинскими именами и с кириллицей — отказ во всех случаях, связи с
+размером и форматом нет.
 
-Fetching by address is unreliable in practice: on a good file a browser opens,
-Telegram sometimes answers `RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`, and the same file
-changes outcome between attempts. Measured on files from 380 KB to 3 MB — no
-correlation with size, and our server serves them in 0.02–0.05 s.
+Причина видна по журналу доступа: запросов от Telegram в `access.log` нет совсем —
+он не обращается к сайту. Единственный адрес, который проходит, — картинка,
+загруженная когда-то раньше: её Telegram отдаёт из своего кэша, а тот же файл под
+новым адресом (`?v=1`) снова получает отказ. Проверялось при доступном IPv4 и
+IPv6, сервер отвечает 200 и на `User-Agent` Telegram, и на обычный.
+
+Fetching by address does not work at all in practice: on a good file a browser and
+`curl` open, Telegram answers `RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`. Measured on
+files from 114 KB to 3 MB, PNG and JPEG, Latin and Cyrillic names — a refusal in
+every case, with no relation to size or format.
+
+The access log shows why: there are no requests from Telegram at all — it never
+contacts the site. The only address that passes is a picture fetched earlier:
+Telegram serves it from its own cache, while the same file under a new address
+(`?v=1`) is refused again. Checked with IPv4 and IPv6 reachable, the server
+answering 200 to both the Telegram user agent and a normal one.
 
 Поэтому при любой ошибке оформленного сообщения с картинкой движок отправляет
 её файлом вместе с запросом (`sendPhoto`, multipart): картинка доходит всегда,
@@ -314,10 +326,20 @@ and the caption is capped at 1024 characters. The report keeps "rich failed …,
 sent as photo", and no post is lost.
 
 Локальный файл с кириллицей или пробелами в имени копируется под ASCII-именем
-(по содержимому) — на адрес с не-ASCII символами Telegram тоже отвечает отказом.
+(по содержимому) — это снимает одну из возможных причин отказа, но не главную:
+отказ приходит и на чисто латинский адрес.
+
+Попытка оформленного сообщения с картинкой всё равно делается: одна лишняя
+ошибка в отчёте дешевле, чем потерянное оформление, если доставка по адресу
+когда-нибудь заработает. Сейчас результат всегда один — «sent as photo».
 
 A local file whose name has Cyrillic or spaces is copied under an ASCII name
-(derived from the content) — an address with non-ASCII characters is refused too.
+(derived from the content) — that removes one possible cause of the refusal, but
+not the main one: a purely Latin address is refused as well.
+
+The rich attempt with a picture is still made: one extra error in the report is
+cheaper than losing the layout should fetching by address ever work. Today the
+outcome is always the same — "sent as photo".
 
 ### 4.5 Кнопки под постом · Buttons under the post
 
