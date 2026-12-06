@@ -542,11 +542,19 @@ replacement rules.
 
 **Что нужно.** Ключ доступа сообщества: Управление сообществом → Работа с API →
 Ключи доступа → Создать ключ, право «запись на стене». Идентификатор сообщества
-— число с минусом из адреса: `vk.com/club241988923` → `-241988923`.
+можно **не указывать вовсе**: для ключа сообщества ВК отдаёт своё сообщество на
+`groups.getById` без параметров, и движок сам подставляет его. Если поле всё же
+заполнено, принимается и число с минусом, и число без него, и ссылка:
+`vk.com/club241988923`, `vk.com/annenkirche_moscow` — короткое имя движок
+разрешает через тот же `groups.getById`.
 
 **What is needed.** A community access key: Community management → API usage →
-Access keys → Create a key, the "wall posting" right. The community id — a number
-with a minus from the address: `vk.com/club241988923` → `-241988923`.
+Access keys → Create a key, the "wall posting" right. The community id may be
+**left out entirely**: for a community key VK reports its own community when
+`groups.getById` is called without parameters, and the engine fills it in. When
+the field is filled, a number with or without the minus and a link are all
+accepted — `vk.com/club241988923`, `vk.com/annenkirche_moscow` — and a short name
+is resolved through the same `groups.getById`.
 
 **Что умеет ключ сообщества — замерено, декабрь 2026.**
 
@@ -582,7 +590,8 @@ better than a poster: it leads to the site.
 **Настройки модуля** (панель или `modules/social-vk/config.php`):
 
 - `token` — ключ сообщества, поле `secret`: панель показывает только хвост;
-- `owner_id` — идентификатор с минусом;
+- `owner_id` — сообщество: число, ссылка или короткое имя; пустое поле означает
+  сообщество самого ключа;
 - `from_group` — публиковать от имени сообщества, а не владельца ключа;
 - `link_in_text` — добавлять ссылку на страницу события строкой;
 - `replace` — свои автозамены, независимые от телеграмных.

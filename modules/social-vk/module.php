@@ -28,7 +28,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -51,8 +51,8 @@ return [
             'type' => 'text',
             'label' => ['ru' => 'Сообщество', 'en' => 'Community'],
             'hint' => [
-                'ru' => 'Числовой идентификатор с минусом, например -241988923. Взять из адреса: vk.com/club241988923 → -241988923.',
-                'en' => 'A numeric id with a minus, for example -241988923. Taken from the address: vk.com/club241988923 → -241988923.',
+                'ru' => 'Можно оставить пустым: сообщество определится по ключу. Принимается и ссылка (vk.com/club241988923, vk.com/annenkirche_moscow), и число — минус добавится сам.',
+                'en' => 'May be left empty: the community is taken from the key. A link (vk.com/club241988923, vk.com/annenkirche_moscow) and a number are both accepted, and the minus is added automatically.',
             ],
         ],
         'from_group' => [

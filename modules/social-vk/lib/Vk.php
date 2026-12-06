@@ -68,9 +68,15 @@ final class Vk
             return ['ok' => false, 'detail' => 'token is not configured'];
         }
 
-        $owner = self::owner((string)($settings['owner_id'] ?? ''));
+        // Пустое поле не ошибка: сообщество берётся из самого ключа.
+        // An empty field is not an error: the community comes from the key itself.
+        $owner = self::resolveOwner((string)($settings['owner_id'] ?? ''), $token);
         if ($owner === '') {
-            return ['ok' => false, 'detail' => 'owner_id must be a community id like -241988923'];
+            return [
+                'ok' => false,
+                'detail' => 'community is not resolved: paste a link like vk.com/club241988923 '
+                    . 'or leave the field empty to use the community of the key',
+            ];
         }
 
         // ВК не принимает разметку: берём простой вариант текста, а размеченный
@@ -220,7 +226,7 @@ final class Vk
             $text .= "\n" . ($label !== '' ? $label . ': ' : '') . $extra;
         }
 
-        $owner = self::owner((string)($settings['owner_id'] ?? ''));
+        $owner = self::resolveOwner((string)($settings['owner_id'] ?? ''), $token);
         $fields = [
             'peer_id' => $peer,
             'message' => self::limit($text, self::TEXT_LIMIT),
@@ -255,9 +261,9 @@ final class Vk
         if ($token === '') {
             return ['ok' => false, 'detail' => 'token is not configured'];
         }
-        $owner = self::owner((string)($settings['owner_id'] ?? ''));
+        $owner = self::resolveOwner((string)($settings['owner_id'] ?? ''), $token);
         if ($owner === '') {
-            return ['ok' => false, 'detail' => 'owner_id is not configured'];
+            return ['ok' => false, 'detail' => 'community is not resolved from the key or the field'];
         }
         // groups.getById принимает id без минуса.
         // groups.getById takes the id without the minus sign.
@@ -286,15 +292,88 @@ final class Vk
     /**
      * A community id with a minus: the only form wall.post accepts.
      * Идентификатор сообщества с минусом: единственная форма, которую принимает wall.post.
+     *
+     * Takes what an owner actually pastes: -241988923, 241988923 and a link like
+     * vk.com/club241988923. The minus is added here, because people copy the number
+     * from the address and the address has no minus.
+     * Принимает то, что владелец действительно вставляет: -241988923, 241988923 и
+     * ссылку вида vk.com/club241988923. Минус добавляется здесь, потому что число
+     * копируют из адреса, а в адресе минуса нет.
      */
     private static function owner(string $raw): string
     {
-        // Убираем всё, кроме цифр и минуса: частые опечатки — ссылка целиком,
-        // пробелы, знак плюс.
-        // Everything but digits and the minus is removed: common typos are a whole link,
-        // spaces and a plus sign.
-        $clean = (string)preg_replace('~[^0-9-]~', '', $raw);
-        return $clean !== '' && $clean[0] === '-' && $clean !== '-' ? $clean : '';
+        $raw = trim($raw);
+        if ($raw === '') {
+            return '';
+        }
+        // Голое число: 241988923 и -241988923 сводятся к одному виду.
+        // A bare number: 241988923 and -241988923 come to the same form.
+        if (preg_match('~^-?(\d{1,15})$~', $raw, $match) === 1) {
+            return (int)$match[1] > 0 ? '-' . (int)$match[1] : '';
+        }
+        // Ссылка с числом: club241988923, public241988923, event241988923 или
+        // голый числовой сегмент. vk.com/annenkirche2 сюда не попадает.
+        // A link with a number: club241988923, public241988923, event241988923 or
+        // a bare numeric segment. vk.com/annenkirche2 does not match.
+        if (preg_match('~vk\.(?:com|ru)/(?:club|public|event)?(\d{1,15})(?:[/?#]|$)~i', $raw, $match) === 1) {
+            return (int)$match[1] > 0 ? '-' . (int)$match[1] : '';
+        }
+        return '';
+    }
+
+    /**
+     * Short community name from a link: vk.com/annenkirche_moscow → annenkirche_moscow.
+     * Короткое имя сообщества из ссылки: vk.com/annenkirche_moscow → annenkirche_moscow.
+     *
+     * Needed only when the address carries no number: a short name has to be asked
+     * from VK.
+     * Нужно только когда в адресе нет числа: короткое имя приходится спрашивать у ВК.
+     */
+    private static function slug(string $raw): string
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return '';
+        }
+        if (preg_match('~(?:https?://)?(?:m\.)?vk\.(?:com|ru)/([A-Za-z0-9_.]+)~i', $raw, $match) === 1) {
+            $raw = $match[1];
+        }
+        // Короткое имя начинается с буквы: иначе это число, и им занят owner().
+        // A short name starts with a letter: otherwise it is a number, and owner() has it.
+        return preg_match('~^[A-Za-z][A-Za-z0-9_.]{1,63}$~', $raw) === 1 ? $raw : '';
+    }
+
+    /**
+     * Community id from the settings, or from the key itself when the field is empty.
+     * Идентификатор сообщества из настроек или из самого ключа, когда поле пустое.
+     *
+     * An empty field is not an error any more: for a community key VK reports its own
+     * community when groups.getById is called without a group_id, so the panel does not
+     * have to ask for a number at all. A pasted link or short name is resolved the same
+     * way, through VK.
+     * Пустое поле больше не ошибка: для ключа сообщества ВК отдаёт своё сообщество на
+     * groups.getById без group_id, поэтому панели не нужно спрашивать число вовсе.
+     * Вставленная ссылка или короткое имя разбираются так же, через ВК.
+     */
+    private static function resolveOwner(string $raw, string $token): string
+    {
+        $id = self::owner($raw);
+        if ($id !== '' || $token === '') {
+            return $id;
+        }
+        $slug = self::slug($raw);
+        $fields = ['access_token' => $token, 'v' => self::VERSION];
+        if ($slug !== '') {
+            $fields['group_id'] = $slug;
+        }
+        $result = self::call('groups.getById', $fields, $token);
+        if (empty($result['ok'])) {
+            return '';
+        }
+        $groups = (array)($result['groups'] ?? []);
+        $group = (array)($groups[0] ?? []);
+        $number = (int)($group['id'] ?? 0);
+        return $number > 0 ? '-' . $number : '';
     }
 
     /**
