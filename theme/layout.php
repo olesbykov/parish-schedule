@@ -99,12 +99,26 @@ $contactPhoneHref = $contactPhone === ''
     ? ''
     : 'tel:+' . preg_replace('~[^0-9]~', '', $contactPhone);
 // Пункт меню с адресом вида "?p=donations" строится от корня сайта: на глубокой
-// странице относительный адрес увёл бы на чужой путь. Якоря (#month) не трогаем.
+// странице относительный адрес увёл бы на чужой путь. С якорями (#month) то же
+// самое: сам якорь существует только на странице расписания, а на странице
+// модуля (#month в админке) браузер искал бы блок на ней же и не находил. Поэтому
+// вне расписания якорь получает корень сайта и ведёт на главную.
 // A menu item with a "?p=donations" address is built from the site root: on a
-// deep page a relative address would lead to a foreign path. Anchors stay.
-$menuHref = static fn(string $href): string => str_starts_with($href, '?')
-    ? Request::root() . $href
-    : $href;
+// deep page a relative address would lead to a foreign path. The same goes for
+// anchors (#month): the anchor exists on the schedule page only, and on a module
+// page (the #month link inside the panel) the browser would look for that block
+// right there and never find it. Outside the schedule an anchor therefore gets
+// the site root and leads to the main page.
+$onSchedule = Request::page() === null && Request::event() === null;
+$menuHref = static function (string $href) use ($onSchedule): string {
+    if (str_starts_with($href, '?')) {
+        return Request::root() . $href;
+    }
+    if (!$onSchedule && str_starts_with($href, '#')) {
+        return Request::root() . $href;
+    }
+    return $href;
+};
 ?>
 <!doctype html>
 <html lang="<?= h(Lang::current()) ?>">
