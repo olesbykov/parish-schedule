@@ -151,18 +151,11 @@ if ($ogImage === '' && $logoPath !== '' && ($logoIsUrl || is_file($logoFile))) {
 // Относительный путь превращается в полный адрес: соцсеть не умеет достраивать его.
 // A relative path becomes a full address: a social network cannot complete it.
 if ($ogImage !== '' && preg_match('~^https?://~i', $ogImage) !== 1) {
-    // SITE_URL из конфига — единственный надёжный источник: он знает и домен, и
-    // подпапку. Пустое значение — берём схему и хост из запроса без пути страницы.
-    // SITE_URL from the config is the only reliable source: it knows both the domain
-    // and a subfolder. An empty value — the scheme and host of the request are taken
-    // without the page path.
-    $ogBase = rtrim(trim(Config::string('SITE_URL')), '/');
-    if ($ogBase === '') {
-        $ogScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $ogHost = (string)preg_replace('~[^A-Za-z0-9.\-:\[\]]~', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
-        $ogBase = $ogScheme . '://' . ($ogHost !== '' ? $ogHost : 'localhost');
-    }
-    $ogImage = $ogBase . Request::url(ltrim($ogImage, '/'));
+    // Полный адрес и кодирование сегментов пути: у приходов встречаются имена
+    // файлов с пробелами и кириллицей, а соцсеть обрывает такой адрес на пробеле.
+    // A full address with encoded path segments: parishes have file names with
+    // spaces and Cyrillic, and a social network cuts such an address at the space.
+    $ogImage = Request::absolute($ogImage);
 }
 ?>
 <?php if ($ogImage !== ''): ?>

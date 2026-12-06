@@ -29,7 +29,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.2.0',
+    'version' => '1.4.0',
     'name' => ['ru' => 'Telegram', 'en' => 'Telegram'],
     'settings_file' => 'config.php',
     'needs' => [],

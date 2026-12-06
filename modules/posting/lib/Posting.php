@@ -734,7 +734,19 @@ final class Posting
             }
         }
         $shared = trim((string)($settings['poster'] ?? ''));
-        return $shared !== '' && is_file(BASE_PATH . '/' . ltrim($shared, '/')) ? $shared : '';
+        if ($shared === '') {
+            return '';
+        }
+        // Адрес http(s) возвращается как есть: картинку скачивает Telegram, а
+        // is_file() на адресе всегда false — из-за этого афиша по ссылке раньше
+        // молча терялась.
+        // An http(s) address is returned as is: Telegram fetches the picture, and
+        // is_file() on an address is always false — that is why a poster given as a
+        // link used to be lost silently.
+        if (preg_match('~^https?://~i', $shared) === 1) {
+            return $shared;
+        }
+        return is_file(BASE_PATH . '/' . ltrim($shared, '/')) ? $shared : '';
     }
 
     /**

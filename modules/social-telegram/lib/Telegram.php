@@ -99,7 +99,15 @@ final class Telegram
             }
         }
 
-        $image = self::imagePath((string)($message['image'] ?? ''));
+        // Картинка задаётся либо файлом внутри сайта, либо готовым адресом:
+        // у прихода афиши часто лежат на внешнем хостинге, и такой адрес
+        // Telegram скачивает сам.
+        // A picture is either a file inside the site or a ready address: parishes
+        // often keep posters on an external host, and Telegram downloads such an
+        // address itself.
+        $imageSetting = trim((string)($message['image'] ?? ''));
+        $image = self::imagePath($imageSetting);
+        $imageLink = $image === null ? self::externalImage($imageSetting) : null;
 
         // Rich-сообщение (Bot API 10.1+): заголовок, абзацы и списки вместо одной
         // простыни текста. Включается настройкой канала. С картинкой остаёмся на
@@ -110,13 +118,15 @@ final class Telegram
         // send stays: a photo caption is capped at 1024 characters and takes no blocks,
         // and losing the layout for a picture is worse than the other way round.
         if (!empty($settings['rich'])) {
-            // Картинка в rich-сообщении ставится блоком <photo> внутри текста, а не
-            // подписью под ним: Telegram скачивает её по адресу. Проверено запросом —
-            // <img> rich не принимает, <photo> принимает.
-            // In a rich message a picture is a <photo> block inside the text rather
+            // Картинка в rich-сообщении ставится отдельным тегом внутри текста, а не
+            // подписью под ним: Telegram скачивает её по адресу. Проверено запросами —
+            // блок photo даёт только самозакрывающийся <img src="…"/>; <img> без слеша
+            // API выбрасывает, а <photo>URL</photo> превращается в обычную ссылку.
+            // In a rich message a picture goes as a separate tag inside the text rather
             // than a caption under it: Telegram downloads it by address. Checked by
-            // request — rich rejects <img> and accepts <photo>.
-            $photoUrl = self::imageUrl($image);
+            // request — only a self-closed <img src="…"/> produces a photo block; <img>
+            // without the slash is dropped, and <photo>URL</photo> becomes a plain link.
+            $photoUrl = $image !== null ? self::imageUrl($image) : $imageLink;
             $richBody = self::richHtml(self::limit($text, 30000, $isHtml));
             if ($photoUrl !== null) {
                 $richBody = self::withPhoto($richBody, $photoUrl);
@@ -137,6 +147,20 @@ final class Telegram
             if ($rich['ok']) {
                 return $rich;
             }
+            // Rich не приняли. Если была картинка, отправляем её с подписью: файл
+            // уходит вместе с запросом, а не скачивается Telegram'ом по адресу —
+            // именно скачивание по адресу иногда отвечает NO_MEDIA_FOUND на
+            // исправном файле, который браузер открывает.
+            // Rich was rejected. With a picture it goes as a photo with a caption: the
+            // file travels with the request instead of being fetched by address — that
+            // fetch sometimes answers NO_MEDIA_FOUND on a good file a browser opens.
+            if ($image !== null || $imageLink !== null) {
+                $photo = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $image, $imageLink);
+                if ($photo['ok']) {
+                    $photo['detail'] = 'rich failed (' . $rich['detail'] . '), sent as photo';
+                    return $photo;
+                }
+            }
             // Rich не приняли (старый сервер, неожиданная разметка) — отправляем
             // обычным сообщением: пост важнее оформления, а причина остаётся в отчёте.
             // Rich was rejected (an older server, unexpected markup) — the message goes as
@@ -152,16 +176,8 @@ final class Telegram
             return $fallback;
         }
 
-        if ($image !== null) {
-            // Подпись к фото ограничена 1024 символами против 4096 у сообщения.
-            // A photo caption is limited to 1024 characters against 4096 for a message.
-            $photo = self::call($token, 'sendPhoto', [
-                'chat_id' => $to,
-                'caption' => self::limit($text, 1024, $isHtml),
-                'parse_mode' => $parseMode,
-                'disable_notification' => $silent,
-                'photo' => new CURLFile($image),
-            ], true, $keyboard);
+        if ($image !== null || $imageLink !== null) {
+            $photo = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $image, $imageLink);
             if ($photo['ok']) {
                 return $photo;
             }
@@ -487,9 +503,9 @@ final class Telegram
      * Public address of a local picture, or null when it cannot be reached from outside.
      * Публичный адрес локальной картинки или null, если снаружи её не достать.
      *
-     * A <photo> block needs a URL: Telegram fetches the file itself. Only a file inside
+     * A picture block needs a URL: Telegram fetches the file itself. Only a file inside
      * the site folder becomes a URL — anything else is skipped rather than guessed.
-     * Блоку <photo> нужен адрес: файл скачивает сам Telegram. Адресом становится только
+     * Картинке нужен адрес: файл скачивает сам Telegram. Адресом становится только
      * файл внутри папки сайта — остальное пропускается, а не угадывается.
      */
     private static function imageUrl(?string $full): ?string
@@ -502,8 +518,76 @@ final class Telegram
             return null;
         }
         $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($full, strlen($root) + 1));
-        $url = Request::url($relative);
+        // Telegram не скачивает картинку по адресу с не-ASCII символами: имя
+        // «богослужение.jpg» в ответ приходит RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND,
+        // хотя браузер тот же адрес открывает, а копия того же файла под латинским
+        // именем уходит картинкой. Для такого файла кладём копию под ASCII-именем.
+        // Telegram does not fetch a picture by an address with non-ASCII characters:
+        // "богослужение.jpg" answers RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND although a
+        // browser opens the same address, while a copy of the same file under a Latin
+        // name goes as a picture. Such a file is copied under an ASCII name.
+        if (preg_match('~[^A-Za-z0-9._/-]~', $relative) === 1) {
+            $relative = self::asciiCopy($full);
+            if ($relative === null) {
+                return null;
+            }
+        }
+        // Request::absolute даёт полный адрес и кодирует пробелы с кириллицей:
+        // Request::url отдаёт только путь «/data/…», а он вне сайта ничего не значит.
+        // Request::absolute returns a full address and encodes spaces and Cyrillic:
+        // Request::url gives only the "/data/…" path, which means nothing outside the site.
+        $url = Request::absolute($relative);
         return preg_match('~^https?://~i', $url) === 1 ? $url : null;
+    }
+
+    /**
+     * An ASCII copy of a picture whose own name Telegram cannot fetch.
+     * ASCII-копия картинки, имя которой Telegram не может скачать.
+     *
+     * The copy is named after the file content, so the same picture is stored once and
+     * a changed picture gets a new name instead of staying in the reader's cache.
+     * Копия называется по содержимому, поэтому одна картинка лежит один раз, а
+     * изменённая получает новое имя вместо того, чтобы залипнуть в кеше читателя.
+     */
+    private static function asciiCopy(string $full): ?string
+    {
+        $extension = strtolower((string)pathinfo($full, PATHINFO_EXTENSION));
+        if (preg_match('~^[a-z0-9]{1,5}$~', $extension) !== 1) {
+            $extension = 'img';
+        }
+        $hash = @sha1_file($full);
+        if (!is_string($hash)) {
+            return null;
+        }
+        $dir = BASE_PATH . '/data/poster-links';
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return null;
+        }
+        $name = substr($hash, 0, 16) . '.' . $extension;
+        $target = $dir . '/' . $name;
+        if (!is_file($target)) {
+            if (!@copy($full, $target)) {
+                return null;
+            }
+        }
+        return 'data/poster-links/' . $name;
+    }
+
+    /**
+     * A ready picture address from the settings, or null.
+     * Готовый адрес картинки из настроек или null.
+     *
+     * An http(s) address is handed to Telegram as is: it fetches the file itself, so
+     * nothing is downloaded on this server and no foreign file reaches the disk.
+     * Адрес http(s) передаётся Telegram как есть: файл скачивает он сам, поэтому на
+     * этом сервере ничего не скачивается и чужой файл на диск не попадает.
+     */
+    private static function externalImage(string $path): ?string
+    {
+        if (preg_match('~^https?://~i', $path) !== 1) {
+            return null;
+        }
+        return filter_var($path, FILTER_VALIDATE_URL) !== false ? $path : null;
     }
 
     /**
@@ -515,9 +599,50 @@ final class Telegram
      * После заголовка, а не в самом верху: канал показывает первые строки до «ещё», и
      * картинка не должна вытеснить оттуда название события.
      */
+    /**
+     * A picture with a caption. A local file goes with the request.
+     * Картинка с подписью. Локальный файл уходит вместе с запросом.
+     *
+     * The reliable path: the file is uploaded in the same request, so nothing depends on
+     * Telegram fetching it by address — that fetch answers NO_MEDIA_FOUND on some good
+     * files. A caption is capped at 1024 characters against 4096 for a message.
+     * Надёжный путь: файл загружается тем же запросом, и ничего не зависит от того,
+     * скачает ли его Telegram по адресу — на части исправных файлов он отвечает
+     * NO_MEDIA_FOUND. Подпись ограничена 1024 символами против 4096 у сообщения.
+     *
+     * @return array{ok: bool, detail: string}
+     */
+    private static function photoMessage(
+        string $token,
+        string $to,
+        string $text,
+        bool $isHtml,
+        string $parseMode,
+        bool $silent,
+        ?array $keyboard,
+        ?string $file,
+        ?string $link
+    ): array {
+        return self::call($token, 'sendPhoto', [
+            'chat_id' => $to,
+            'caption' => self::limit($text, 1024, $isHtml),
+            'parse_mode' => $parseMode,
+            'disable_notification' => $silent,
+            'photo' => $file !== null ? new CURLFile($file) : $link,
+        ], $file !== null, $keyboard);
+    }
+
     private static function withPhoto(string $html, string $url): string
     {
-        $photo = '<photo>' . $url . '</photo>';
+        // Тег обязательно самозакрывающийся: <img src="…"/> API превращает в блок
+        // photo, а <img src="…"> без слеша выбрасывает, и сообщение выходит без
+        // картинки. <photo>URL</photo> не работает вовсе — он становится ссылкой
+        // внутри абзаца, что и было видно в канале.
+        // The tag must be self-closed: the API turns <img src="…"/> into a photo
+        // block and drops <img src="…"> without the slash, so the message comes out
+        // without a picture. <photo>URL</photo> does not work at all — it becomes a
+        // link inside a paragraph, which is what the channel showed.
+        $photo = '<img src="' . htmlspecialchars($url, ENT_QUOTES) . '"/>';
         if (preg_match('~^(<h[1-6]\b.*?</h[1-6]>)~is', $html, $match) === 1) {
             return $match[1] . $photo . substr($html, strlen($match[1]));
         }

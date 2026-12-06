@@ -274,7 +274,52 @@ arrive with almost no gap, and every `<br>` becomes exactly one line break insid
 the block. So a rich message carries its body as one paragraph with explicit
 `<br>`s, and the blank lines of the text reach the channel unchanged.
 
-### 4.4 Кнопки под постом · Buttons under the post
+### 4.4 Картинка и афиша · Picture and poster
+
+Картинка к посту задаётся настройкой `Общая афиша` (путь к файлу или адрес
+http/https) либо файлом в папке афиш по событиям.
+
+A picture comes from the "Shared poster" setting (a file path or an http/https
+address) or from a file in the per-event poster folder.
+
+Оформленное сообщение умеет нести картинку внутри текста: блок даёт только
+**самозакрывающийся** `<img src="…"/>`, а `<img>` без слеша API выбрасывает и
+`<photo>URL</photo>` превращает в обычную ссылку. Движок ставит картинку под
+заголовком, чтобы она не вытеснила название события из первых строк канала.
+
+A rich message can carry a picture inside the text: only a **self-closed**
+`<img src="…"/>` produces a media block, while `<img>` without the slash is
+dropped and `<photo>URL</photo>` becomes a plain link. The engine puts the picture
+under the heading so it does not push the event name out of the first lines.
+
+Но скачивание по адресу на практике ненадёжно: на исправном файле, который
+браузер открывает, Telegram иногда отвечает `RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`,
+причём на одном и том же файле исход меняется от попытки к попытке. Замерено на
+файлах от 380 КБ до 3 МБ — связи с размером нет, наш сервер отдаёт их за
+0,02–0,05 с.
+
+Fetching by address is unreliable in practice: on a good file a browser opens,
+Telegram sometimes answers `RICH_MESSAGE_PHOTO_NO_MEDIA_FOUND`, and the same file
+changes outcome between attempts. Measured on files from 380 KB to 3 MB — no
+correlation with size, and our server serves them in 0.02–0.05 s.
+
+Поэтому при любой ошибке оформленного сообщения с картинкой движок отправляет
+её файлом вместе с запросом (`sendPhoto`, multipart): картинка доходит всегда,
+подпись ограничена 1024 символами. В отчёте остаётся «rich failed …, sent as
+photo», и пост не теряется.
+
+So on any failure of a rich message with a picture the engine sends it as an
+upload in the same request (`sendPhoto`, multipart): the picture always arrives,
+and the caption is capped at 1024 characters. The report keeps "rich failed …,
+sent as photo", and no post is lost.
+
+Локальный файл с кириллицей или пробелами в имени копируется под ASCII-именем
+(по содержимому) — на адрес с не-ASCII символами Telegram тоже отвечает отказом.
+
+A local file whose name has Cyrillic or spaces is copied under an ASCII name
+(derived from the content) — an address with non-ASCII characters is refused too.
+
+### 4.5 Кнопки под постом · Buttons under the post
 
 Кнопка «Подробнее» на страницу события добавляется всегда. Остальные задаёт
 владелец. Настройки разделены по типу поста: под напоминанием и под рассылкой

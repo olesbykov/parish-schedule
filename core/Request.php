@@ -139,4 +139,30 @@ final class Request
     {
         return self::root() . ltrim($path, '/');
     }
+
+    /**
+     * Full address of a file, with every path segment encoded.
+     * Полный адрес файла, где каждый сегмент пути закодирован.
+     *
+     * Telegram and social networks fetch a picture by this address themselves, so it
+     * must be absolute: a relative "/data/p.jpg" means nothing outside the site. File
+     * names with spaces or Cyrillic ("расписание 02.11.jpeg") also have to be encoded,
+     * otherwise the address is cut at the first space and the download fails.
+     * Telegram и соцсети скачивают картинку по этому адресу сами, поэтому он должен
+     * быть полным: относительный «/data/p.jpg» вне сайта ничего не значит. Имена
+     * файлов с пробелами или кириллицей («расписание 02.11.jpeg») тоже нужно
+     * кодировать, иначе адрес обрывается на первом пробеле и скачивание падает.
+     */
+    public static function absolute(string $path): string
+    {
+        $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+        $site = rtrim(trim(Config::string('SITE_URL')), '/');
+        if ($site !== '') {
+            return $site . '/' . $encoded;
+        }
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+        $host = (string)preg_replace('~[^A-Za-z0-9.\-:\[\]]~', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+        return $scheme . '://' . ($host !== '' ? $host : 'localhost') . self::root() . $encoded;
+    }
 }
