@@ -75,8 +75,8 @@ return [
             'type' => 'bool',
             'label' => ['ru' => 'Прикреплять картинки к стене', 'en' => 'Attach pictures to the wall'],
             'hint' => [
-                'ru' => 'Только для ключа пользователя-администратора. Ключ сообщества картинки к стене прикрепить не может: ВК молча их выбрасывает, и запись выходит без изображения. При выключенном поле картинки уходят в беседу.',
-                'en' => 'Only for a user key of an administrator. A community key cannot attach pictures to the wall: VK silently drops them and the post comes out without an image. While the field is off, pictures go to the chat.',
+                'ru' => 'Только для ключа пользователя-администратора. Ключ сообщества картинки к стене прикрепить не может: ВК молча их выбрасывает, и запись выходит без изображения. При выключенном поле картинки уходят в беседу. С картинками в ВК пока возможны проблемы — результат проверяйте в самом сообществе.',
+                'en' => 'Only for a user key of an administrator. A community key cannot attach pictures to the wall: VK silently drops them and the post comes out without an image. While the field is off, pictures go to the chat. Pictures on VK are still unreliable — check the community itself.',
             ],
         ],
         'link_in_text' => [

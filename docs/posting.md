@@ -452,6 +452,22 @@ post loses neither pictures nor buttons.
 **ВКонтакте.** В беседу прикрепляется до десяти вложений. **На стену ключ
 сообщества картинку прикрепить не может** — это ограничение ВК, а не движка.
 
+> **Внимание: с картинками в ВК пока возможны проблемы.**
+> Отправка фото в ВК работает нестабильно и зависит от типа ключа доступа.
+> С ключом сообщества картинки доходят только в беседу: на стене ВК молча
+> выбрасывает вложение, хотя отвечает успехом. С ключом
+> пользователя-администратора работает и стена, но такой ключ привязан к
+> человеку и отзывается вместе с его правами. Поэтому, если пост в ВК важен,
+> проверяйте результат в самом сообществе, а не только по отчёту панели.
+
+> **Warning: pictures on VK are still unreliable.**
+> Sending photos to VK is not stable and depends on the kind of access key.
+> With a community key pictures arrive in the chat only: the VK wall silently
+> drops the attachment while answering with success. A user administrator key
+> makes the wall work too, but such a key belongs to a person and dies with
+> their rights. So when a VK post matters, check the community itself rather
+> than trusting the panel report alone.
+
 Замерено на живых записях:
 
 | Что пробовали | Результат |
