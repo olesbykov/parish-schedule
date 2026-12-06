@@ -23,3 +23,11 @@
 
 # Backups the control panel makes before rewriting a settings file
 *.bak
+
+# Runtime files a module keeps inside its own folder: the publication journal,
+# per-event posters, ASCII copies of pictures for Telegram.
+# Служебные файлы модуля в его собственной папке: журнал публикаций, афиши
+# по событиям, ASCII-копии картинок для Telegram.
+/modules/*/state.json
+/modules/*/posters/
+/modules/*/poster-links/

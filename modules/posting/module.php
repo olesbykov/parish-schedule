@@ -17,7 +17,7 @@ require_once __DIR__ . '/lib/Posting.php';
 return [
     'id' => 'posting',
     'contract' => 1,
-    'version' => '1.3.0',
+    'version' => '1.4.0',
     'name' => ['ru' => 'Постинг', 'en' => 'Posting'],
     'settings_file' => 'config.php',
     // Зависимости не объявляем намеренно: постинг должен работать с любым набором каналов,
@@ -129,6 +129,20 @@ return [
                 'en' => 'Protects from a "one day ahead" reminder twenty minutes before the start.',
             ],
         ],
+        // Порог важности: без него в соцсети уходило всё подряд, включая мелкие
+        // объявления, которые нужны только знающим. У главного блока сайта такой
+        // порог есть давно, и здесь он работает так же.
+        // A priority floor: without it a social feed carried everything, including
+        // small notices only insiders need. The main block of the site has had one
+        // for a long time, and it works the same way here.
+        'min_priority' => [
+            'type' => 'number',
+            'label' => ['ru' => 'Анонсировать от важности', 'en' => 'Announce from priority'],
+            'hint' => [
+                'ru' => '0 — анонсировать всё. 40 — только то, что сайт показал бы на первом экране. Важность берётся из слов в названии события: веса заданы в EVENT_PRIORITIES в config.php.',
+                'en' => '0 announces everything. 40 keeps only what the site would put on its first screen. The weight comes from the words in the event title: the weights live in EVENT_PRIORITIES in config.php.',
+            ],
+        ],
         'description_limit' => [
             'type' => 'number',
             'label' => ['ru' => 'Длина описания', 'en' => 'Description length'],
@@ -153,8 +167,8 @@ return [
             'type' => 'text',
             'label' => ['ru' => 'Журнал отправленного', 'en' => 'Publication journal'],
             'hint' => [
-                'ru' => 'Не удаляйте его: без журнала напоминания повторятся после сбоя.',
-                'en' => 'Do not delete it: without the journal reminders repeat after a failure.',
+                'ru' => 'Пусто — modules/posting/state.json, то есть внутри папки модуля. Не удаляйте его: без журнала напоминания повторятся после сбоя.',
+                'en' => 'Empty means modules/posting/state.json, inside the module folder. Do not delete it: without the journal reminders repeat after a failure.',
             ],
         ],
         // Кнопки разделены по типу поста: под напоминанием и под рассылкой нужны

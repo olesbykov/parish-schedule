@@ -559,7 +559,12 @@ final class Telegram
         if (!is_string($hash)) {
             return null;
         }
-        $dir = BASE_PATH . '/data/poster-links';
+        // Копия лежит в папке модуля, а не в общей data/: удалили Telegram —
+        // унесли и его служебные файлы.
+        // The copy lives in the module folder rather than the shared data/: remove
+        // Telegram and its service files go with it.
+        $relative = 'modules/social-telegram/poster-links';
+        $dir = BASE_PATH . '/' . $relative;
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             return null;
         }
@@ -570,7 +575,7 @@ final class Telegram
                 return null;
             }
         }
-        return 'data/poster-links/' . $name;
+        return $relative . '/' . $name;
     }
 
     /**

@@ -114,7 +114,7 @@ final class Admin
                 return;
 
             case 'check-telegram':
-                self::checkTelegram();
+                self::checkChannels($ctx);
                 return;
 
             case 'test-send':
@@ -122,7 +122,7 @@ final class Admin
                 return;
 
             case 'run-posting':
-                self::runPosting($ctx);
+                self::runMainTask($ctx);
                 return;
         }
     }
@@ -168,17 +168,53 @@ final class Admin
      * Ask Telegram whether the token works, without publishing anything.
      * Спрашивает у Telegram, работает ли токен, ничего не публикуя.
      */
-    private static function checkTelegram(): void
+    private static function checkChannels(array $ctx): void
     {
-        $settings = Settings::read('social-telegram');
-        $token = trim((string)($settings['token'] ?? ''));
-        if ($token === '') {
-            self::flash(false, Lang::t('admin.tg.notoken'));
+        // Панель не знает, какие каналы установлены: она запускает объявленные
+        // модулями проверки «<канал>:check». Раньше здесь был жёстко вписан
+        // Telegram, и ВК проверить было нечем.
+        // The panel does not know which channels are installed: it runs the checks
+        // the modules declare as "<channel>:check". Telegram used to be hard-wired
+        // here, and there was no way to check VK.
+        $lines = [];
+        $ok = true;
+        foreach (Modules::instance()->tasks() as $name => $task) {
+            if (!str_ends_with((string)$name, ':check')) {
+                continue;
+            }
+            $report = (string)($task['run'])(static function (string $line) use (&$lines): void {
+                $lines[] = $line;
+            }, $ctx);
+            if ($report !== 'ok') {
+                $ok = false;
+            }
+        }
+        if ($lines === []) {
+            self::flash(false, Lang::t('admin.check.none'));
             return;
         }
-        require_once BASE_PATH . '/modules/social-telegram/lib/Telegram.php';
-        $result = Telegram::check($token);
-        self::flash($result['ok'], $result['ok'] ? Lang::t('admin.tg.ok') : Lang::t('admin.tg.fail') . ': ' . $result['detail']);
+        self::flash($ok, ($ok ? Lang::t('admin.check.ok') : Lang::t('admin.check.fail')) . ': ' . implode('; ', $lines));
+    }
+
+    /**
+     * Whether any configured channel sends formatted (rich) messages.
+     * Отправляет ли хоть один настроенный канал оформленные сообщения.
+     *
+     * The panel only shows a "rich" mark next to the markup preview: it must not
+     * know which channel invented that mode, so the flag is read from the settings
+     * of every installed channel.
+     * Панель лишь помечает предпросмотр словом «rich»: она не должна знать, какой
+     * канал придумал этот режим, поэтому признак читается из настроек всех
+     * установленных каналов.
+     */
+    private static function richChannel(): bool
+    {
+        foreach (array_keys(Modules::instance()->channels()) as $id) {
+            if (!empty(Settings::read((string)$id)['rich'])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -201,21 +237,101 @@ final class Admin
         $eventId = (string)($_POST['event'] ?? '');
         $hours = max(1, (int)($_POST['hours'] ?? 24));
         $days = max(1, min(31, (int)($_POST['days'] ?? 7)));
-        $message = Posting::preview($ctx, $kind, ['event' => $eventId, 'hours' => $hours, 'days' => $days]);
+
+        // Кнопки и основная ссылка правятся для одного поста. Настройки модуля при
+        // этом не меняются: форма записи на выезд нужна раз, а не каждую неделю.
+        // Buttons and the main link are edited for one post. The module settings stay
+        // as they are: a trip sign-up form is needed once, not every week.
+        $options = ['event' => $eventId, 'hours' => $hours, 'days' => $days];
+        $rawButtons = $_POST['buttons'] ?? null;
+        if (is_string($rawButtons)) {
+            $options['buttons'] = $rawButtons;
+        }
+        $postUrl = trim((string)($_POST['post_url'] ?? ''));
+        if ($postUrl !== '') {
+            $options['url'] = $postUrl;
+        }
+        $postLabel = trim((string)($_POST['post_url_label'] ?? ''));
+        if ($postLabel !== '') {
+            $options['url_label'] = $postLabel;
+        }
+
+        $message = Posting::preview($ctx, $kind, $options);
         if ($message === null) {
             self::flash(false, Lang::t('admin.prev.noevent'));
             return;
         }
+
+        // Куда отправлять: выбранный канал или все настроенные. Раньше здесь жёстко
+        // стоял social-telegram, и кнопка врала: она обещала публикацию, а ВК не
+        // получал ничего. Один и тот же код теперь отвечает за оба канала.
+        // Where to send: the chosen channel or every configured one. It used to be
+        // hard-wired to social-telegram, and the button lied: it promised a
+        // publication while VK received nothing. One code path serves both.
+        $only = (string)($_POST['channel'] ?? '');
+        $targetMode = (string)($_POST['target'] ?? 'channel');
+        $targets = match ($targetMode) {
+            'chat' => ['chat'],
+            'both' => ['channel', 'chat'],
+            default => ['channel'],
+        };
+
         $channels = Modules::instance()->channels();
-        $channel = $channels['social-telegram'] ?? null;
-        if ($channel === null || !is_callable($channel['send'] ?? null)) {
-            self::flash(false, Lang::t('admin.tg.notoken'));
+        if ($channels === []) {
+            self::flash(false, Lang::t('admin.send.nochannels'));
             return;
         }
-        $message['target'] = 'channel';
-        /** @var array{ok: bool, detail: string} $result */
-        $result = ($channel['send'])($message, $channel['settings'] ?? []);
-        self::flash((bool)$result['ok'], $result['ok'] ? Lang::t('admin.tg.sent') : Lang::t('admin.tg.fail') . ': ' . $result['detail']);
+
+        $sent = 0;
+        $failed = 0;
+        $notes = [];
+        foreach ($channels as $id => $channel) {
+            if ($only !== '' && $only !== (string)$id) {
+                continue;
+            }
+            $send = $channel['send'] ?? null;
+            if (!is_callable($send)) {
+                continue;
+            }
+            // Канал может не уметь часть целей: у ВК нет приходского чата. Такая
+            // цель пропускается, а не считается ошибкой.
+            // A channel may not serve every target: VK has no parish chat. Such a
+            // target is skipped rather than counted as a failure.
+            $supported = (array)($channel['targets'] ?? []);
+            foreach ($targets as $target) {
+                if ($supported !== [] && !in_array($target, $supported, true)) {
+                    continue;
+                }
+                $one = $message;
+                $one['target'] = $target;
+                try {
+                    $result = (array)$send($one, (array)($channel['settings'] ?? []));
+                } catch (Throwable $e) {
+                    // Текст исключения может нести токен — в отчёт только тип.
+                    // An exception message may carry a token — only the type is reported.
+                    $notes[] = $id . '/' . $target . ': ' . get_class($e);
+                    $failed++;
+                    continue;
+                }
+                if (!empty($result['ok'])) {
+                    $notes[] = $id . '/' . $target . ': ok';
+                    $sent++;
+                } else {
+                    $notes[] = $id . '/' . $target . ': ' . (string)($result['detail'] ?? 'failed');
+                    $failed++;
+                }
+            }
+        }
+
+        if ($sent === 0 && $failed === 0) {
+            self::flash(false, Lang::t('admin.send.notarget'));
+            return;
+        }
+        $ok = $failed === 0;
+        self::flash(
+            $ok,
+            ($ok ? Lang::t('admin.send.ok') : Lang::t('admin.send.partial')) . ': ' . implode('; ', $notes)
+        );
     }
 
     /**
@@ -224,11 +340,22 @@ final class Admin
      *
      * @param array<string, mixed> $ctx
      */
-    private static function runPosting(array $ctx): void
+    private static function runMainTask(array $ctx): void
     {
-        $task = Modules::instance()->tasks()['posting:run'] ?? null;
+        // Первая объявленная задача, кроме проверок связи: панель не знает, что
+        // это «posting:run», — имя задачи принадлежит модулю, а не движку.
+        // The first declared task other than a connection check: the panel does not
+        // know it is "posting:run" — a task name belongs to a module, not the engine.
+        $task = null;
+        foreach (Modules::instance()->tasks() as $name => $candidate) {
+            if (str_ends_with((string)$name, ':check')) {
+                continue;
+            }
+            $task = $candidate;
+            break;
+        }
         if ($task === null) {
-            self::flash(false, Lang::t('admin.posting.missing'));
+            self::flash(false, Lang::t('admin.task.none'));
             return;
         }
         $lines = [];
@@ -269,7 +396,32 @@ final class Admin
         }
 
         require_once BASE_PATH . '/modules/posting/lib/Posting.php';
-        $message = Posting::preview($ctx, $kind, ['event' => $selected, 'hours' => $hours, 'days' => $days]);
+        $options = ['event' => $selected, 'hours' => $hours, 'days' => $days];
+        // Правку кнопок и ссылки форма присылает вместе с остальными параметрами:
+        // «Показать» пересобирает пост уже с ними, поэтому в предпросмотре видно
+        // ровно то, что уйдёт после «Отправить».
+        // The form sends the edited buttons and link along with the other
+        // parameters: "Show" rebuilds the post with them, so the preview shows
+        // exactly what "Send" will publish.
+        $editedButtons = $_GET['buttons'] ?? null;
+        if (is_string($editedButtons)) {
+            $options['buttons'] = $editedButtons;
+        }
+        $postUrl = trim((string)($_GET['post_url'] ?? ''));
+        if ($postUrl !== '') {
+            $options['url'] = $postUrl;
+        }
+        $postLabel = trim((string)($_GET['post_url_label'] ?? ''));
+        if ($postLabel !== '') {
+            $options['url_label'] = $postLabel;
+        }
+
+        $message = Posting::preview($ctx, $kind, $options);
+
+        $channels = [];
+        foreach (Modules::instance()->channels() as $id => $channel) {
+            $channels[(string)$id] = (string)($channel['label'] ?? $id);
+        }
 
         return [
             'events' => $events,
@@ -278,7 +430,18 @@ final class Admin
             'days' => $days,
             'kind' => $kind,
             'message' => $message,
-            'rich' => !empty(Settings::read('social-telegram')['rich']),
+            // Редактор заполняется тем, что реально уйдёт с постом, а не сырыми
+            // настройками: иначе владелец правил бы один список, а уходил другой.
+            // The editor is filled with what actually goes out with the post rather
+            // than the raw settings: otherwise the owner would edit one list while
+            // another is sent.
+            'buttons' => $message === null ? '' : Posting::buttonsToText((array)($message['buttons'] ?? [])),
+            'post_url' => $message === null ? '' : (string)($message['url'] ?? ''),
+            'post_url_label' => $message === null ? '' : (string)($message['url_label'] ?? ''),
+            'channels' => $channels,
+            'channel' => (string)($_GET['channel'] ?? ''),
+            'target' => (string)($_GET['target'] ?? 'channel'),
+            'rich' => self::richChannel(),
             'csrfless' => true,
         ];
     }

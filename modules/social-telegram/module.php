@@ -32,7 +32,13 @@ return [
     'version' => '1.4.0',
     'name' => ['ru' => 'Telegram', 'en' => 'Telegram'],
     'settings_file' => 'config.php',
-    'needs' => [],
+    // Канал сам ничего не публикует: его вызывает модуль постинга, и другого
+    // вызывающего нет. Без постинга он был бы настроен, но бесполезен — движок
+    // так и говорит, выключая модуль и записывая причину.
+    // The channel publishes nothing on its own: the posting module calls it, and
+    // there is no other caller. Without posting it would be configured but useless,
+    // so the engine says exactly that, disables the module and logs why.
+    'needs' => ['posting'],
     // Канал ничего не рисует на странице, поэтому кешировать нечего.
     // The channel draws nothing on the page, so there is nothing to cache.
     'ttl' => 0,

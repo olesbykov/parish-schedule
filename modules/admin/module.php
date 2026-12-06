@@ -20,7 +20,7 @@ require_once __DIR__ . '/lib/Admin.php';
 return [
     'id' => 'admin',
     'contract' => 1,
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'name' => ['ru' => 'Панель управления', 'en' => 'Control panel'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -61,6 +61,19 @@ return [
                 $jsVersion = (string)filemtime($js);
                 $html .= '<script defer src="' . htmlspecialchars(
                     Request::url('modules/admin/rows.js') . '?v=' . $jsVersion,
+                    ENT_QUOTES
+                ) . '"></script>';
+            }
+            // Скрипт предпросмотра переключает поля по типу поста без перезагрузки
+            // и переносит правки в форму отправки. Без него поля переключаются
+            // кнопкой «Показать», как раньше.
+            // The preview script switches the fields by post kind without a reload
+            // and carries the edits into the send form. Without it the fields switch
+            // on the "Show" button, as before.
+            $preview = BASE_PATH . '/modules/admin/preview.js';
+            if (is_file($preview)) {
+                $html .= '<script defer src="' . htmlspecialchars(
+                    Request::url('modules/admin/preview.js') . '?v=' . (string)filemtime($preview),
                     ENT_QUOTES
                 ) . '"></script>';
             }

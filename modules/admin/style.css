@@ -444,3 +444,18 @@
         display: none;
     }
 }
+
+/* Поле на всю ширину строки формы: редактор кнопок длиннее остальных полей,
+   а в общей строке он сжимался бы до ширины одного поля.
+   A field spanning the whole form row: the button editor is wider than the rest,
+   and inside one row it would shrink to a single field's width. */
+.field-grow {
+    flex: 1 1 100%;
+}
+
+.field-grow textarea {
+    width: 100%;
+    min-height: 76px;
+    font-family: inherit;
+    resize: vertical;
+}

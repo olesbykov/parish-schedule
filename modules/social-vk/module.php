@@ -31,7 +31,13 @@ return [
     'version' => '1.3.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
-    'needs' => [],
+    // Канал сам ничего не публикует: его вызывает модуль постинга. Без постинга
+    // он был бы настроен, но бесполезен, поэтому движок выключает модуль и
+    // записывает причину — так состояние видно, а не угадывается.
+    // The channel publishes nothing on its own: the posting module calls it.
+    // Without posting it would be configured but useless, so the engine disables
+    // the module and logs why — the state is visible rather than guessed.
+    'needs' => ['posting'],
     // Канал ничего не рисует на странице, поэтому кешировать нечего.
     // The channel draws nothing on the page, so there is nothing to cache.
     'ttl' => 0,

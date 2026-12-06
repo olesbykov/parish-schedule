@@ -47,6 +47,19 @@ final class Posting
     private const DAY_GAP = "\n\n\n";
 
     /**
+     * How many extra buttons a post may carry.
+     * Сколько дополнительных кнопок может быть у поста.
+     *
+     * Telegram accepts more rows than this, but a post with a dozen buttons is
+     * harder to read than one with three. The panel shows the same number, so an
+     * edited list cannot promise more than the send will keep.
+     * Telegram принимает больше рядов, но пост с десятком кнопок читать труднее,
+     * чем с тремя. Панель показывает то же число, поэтому отредактированный
+     * список не обещает больше, чем отправится.
+     */
+    public const MAX_BUTTONS = 8;
+
+    /**
      * Run one publication pass. Returns a one-line report for the cron log.
      * Один проход публикации. Возвращает строку отчёта для журнала cron.
      *
@@ -115,11 +128,21 @@ final class Posting
                 : new DateTimeImmutable('now', Config::timezone());
             $until = $now->modify('+' . $days . ' days')->setTime(23, 59, 59);
 
+            $minPriority = self::minPriority($settings);
             $items = [];
             foreach ($events as $event) {
-                if ($event['start'] >= $now && $event['start'] <= $until) {
-                    $items[] = $event;
+                if ($event['start'] < $now || $event['start'] > $until) {
+                    continue;
                 }
+                // Предпросмотр обязан показывать то же, что уйдёт: иначе владелец
+                // видел бы в панели событие, которое рассылка молча пропустит.
+                // The preview must show what will actually go out: otherwise the
+                // owner would see an event in the panel that the digest silently
+                // drops.
+                if (self::priorityOf($event) < $minPriority) {
+                    continue;
+                }
+                $items[] = $event;
             }
             if ($items === []) {
                 return null;
@@ -130,7 +153,7 @@ final class Posting
                 'site' => self::site(),
             ];
             $template = self::template($settings, 'template_digest', self::TEMPLATE_DIGEST);
-            return [
+            $message = [
                 'text' => self::plain($vars, $template),
                 'html' => self::html($vars, $template),
                 'url' => self::site(),
@@ -139,6 +162,7 @@ final class Posting
                 'image' => self::poster($items[0], $settings),
                 'items' => count($items),
             ];
+            return self::withOverrides($message, $options);
         }
 
         $uid = (string)($options['event'] ?? '');
@@ -163,7 +187,7 @@ final class Posting
         $hours = max(1, (int)($options['hours'] ?? 24));
         $vars = self::reminderVars($event, $hours, $settings);
         $template = self::template($settings, 'template_reminder', self::TEMPLATE_REMINDER);
-        return [
+        $message = [
             'text' => self::plain($vars, $template),
             'html' => self::html($vars, $template),
             'url' => self::eventPage($event),
@@ -171,6 +195,62 @@ final class Posting
             'buttons' => self::buttons($settings),
             'image' => self::poster($event, $settings),
         ];
+        return self::withOverrides($message, $options);
+    }
+
+    /**
+     * Apply the panel's per-post edits to a built message.
+     * Применяет правки панели к собранному сообщению.
+     *
+     * The owner edits buttons and the main link for one post without changing the
+     * module settings: a trip sign-up form is needed once, not every week. An
+     * edited list replaces the configured one entirely — a half-merged list would
+     * make the panel's "what you see is what is sent" promise false.
+     * Владелец правит кнопки и основную ссылку одного поста, не меняя настройки
+     * модуля: форма записи на выезд нужна один раз, а не каждую неделю.
+     * Отредактированный список заменяет настроенный целиком — частично слитый
+     * список сделал бы обещание панели «что видно, то и уйдёт» ложным.
+     *
+     * @param array<string, mixed> $message
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    private static function withOverrides(array $message, array $options): array
+    {
+        if (array_key_exists('buttons', $options)) {
+            $message['buttons'] = self::parseButtons((string)$options['buttons']);
+        }
+        $url = trim((string)($options['url'] ?? ''));
+        if ($url !== '' && preg_match('~^https?://~i', $url) === 1) {
+            $message['url'] = $url;
+            $label = trim((string)($options['url_label'] ?? ''));
+            if ($label !== '') {
+                $message['url_label'] = mb_substr($label, 0, 64);
+            }
+        }
+        return $message;
+    }
+
+    /**
+     * The priority of an event, zero when the feed carries none.
+     * Важность события, ноль если в ленте её нет.
+     *
+     * @param array<string, mixed> $event
+     */
+    private static function priorityOf(array $event): int
+    {
+        return (int)($event['priority'] ?? 0);
+    }
+
+    /**
+     * The priority floor from the settings, zero when unset.
+     * Порог важности из настроек, ноль если не задан.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private static function minPriority(array $settings): int
+    {
+        return max(0, (int)($settings['min_priority'] ?? 0));
     }
 
     /**
@@ -202,6 +282,15 @@ final class Posting
         // A tolerance: if cron was down for a day, the "in 24 hours" reminder is already late.
         // One too close to the start is not sent — otherwise "in a day" arrives in twenty minutes.
         $minLead = max(0, (int)($settings['min_lead_minutes'] ?? 30)) * 60;
+        // Порог важности: приход сам решает, что стоит анонсировать. У главного
+        // блока сайта порог есть давно (FEATURED_MIN_PRIORITY), и без такого же
+        // порога в соцсетях уходило всё подряд — включая мелкие объявления,
+        // которые нужны только знающим.
+        // A priority floor: the parish decides what deserves an announcement. The
+        // main block of the site has had one for a long time (FEATURED_MIN_PRIORITY),
+        // and without the same floor a social feed carried everything, including
+        // small notices that only insiders need.
+        $minPriority = self::minPriority($settings);
 
         foreach ($events as $event) {
             $start = $event['start'];
@@ -209,6 +298,9 @@ final class Posting
             // Событие уже началось или закончилось — напоминать не о чем.
             // The event has started or ended — there is nothing to remind about.
             if ($lead <= 0) {
+                continue;
+            }
+            if (self::priorityOf($event) < $minPriority) {
                 continue;
             }
 
@@ -326,11 +418,20 @@ final class Posting
 
         $days = max(1, min(31, (int)($digest['days'] ?? 7)));
         $until = $now->modify('+' . $days . ' days')->setTime(23, 59, 59);
+        $minPriority = self::minPriority($settings);
         $items = [];
         foreach ($events as $event) {
-            if ($event['start'] >= $now && $event['start'] <= $until) {
-                $items[] = $event;
+            if ($event['start'] < $now || $event['start'] > $until) {
+                continue;
             }
+            // Мелкие объявления в рассылку не попадают: она приходит раз в неделю,
+            // и место в ней дороже, чем в напоминании.
+            // Small notices stay out of the digest: it comes once a week, and its
+            // space is dearer than a reminder's.
+            if (self::priorityOf($event) < $minPriority) {
+                continue;
+            }
+            $items[] = $event;
         }
         if ($items === []) {
             // Пустой дайджест не публикуем: пост «на этой неделе ничего нет» выглядит
@@ -536,9 +637,31 @@ final class Posting
         // wrote addresses into extra_buttons must not lose them on update.
         $raw = (string)($settings[$kind === 'digest' ? 'buttons_digest' : 'buttons_reminder'] ?? '')
             . "\n" . (string)($settings['extra_buttons'] ?? '');
-        if (trim($raw) === '' && $buttons === []) {
-            return [];
+        foreach (self::parseButtons($raw) as $button) {
+            $buttons[] = $button;
+            if (count($buttons) >= self::MAX_BUTTONS) {
+                break;
+            }
         }
+        return $buttons;
+    }
+
+    /**
+     * Turn "Label | https://address" lines into buttons.
+     * Превращает строки «Подпись | https://адрес» в кнопки.
+     *
+     * Public because the control panel edits a post's buttons before sending it:
+     * the panel must accept exactly what the publication itself accepts, or the
+     * preview would promise a button the send drops.
+     * Публичный, потому что панель правит кнопки поста перед отправкой: она
+     * должна принимать ровно то же, что и сама публикация, иначе предпросмотр
+     * обещал бы кнопку, которую отправка выбросит.
+     *
+     * @return list<array{text: string, url: string}>
+     */
+    public static function parseButtons(string $raw): array
+    {
+        $buttons = [];
         foreach (preg_split('~\R~u', $raw) ?: [] as $line) {
             $line = trim($line);
             if ($line === '') {
@@ -560,11 +683,36 @@ final class Posting
             // at all — anything longer is simply cut.
             $label = mb_substr($label !== '' ? $label : $url, 0, 64);
             $buttons[] = ['text' => $label, 'url' => $url];
-            if (count($buttons) >= 8) {
+            if (count($buttons) >= self::MAX_BUTTONS) {
                 break;
             }
         }
         return $buttons;
+    }
+
+    /**
+     * Buttons of a post written back as editable lines.
+     * Кнопки поста, записанные обратно редактируемыми строками.
+     *
+     * The panel fills its editor with this text, so what the owner sees is the
+     * list that would actually be sent, not the raw settings behind it.
+     * Панель заполняет этим текстом свой редактор, поэтому владелец видит тот
+     * список, который действительно уйдёт, а не сырые настройки за ним.
+     *
+     * @param list<array{text: string, url: string}> $buttons
+     */
+    public static function buttonsToText(array $buttons): string
+    {
+        $lines = [];
+        foreach ($buttons as $button) {
+            $label = trim((string)($button['text'] ?? ''));
+            $url = trim((string)($button['url'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $lines[] = ($label !== '' ? $label : $url) . ' | ' . $url;
+        }
+        return implode("\n", $lines);
     }
 
     /**
@@ -718,17 +866,31 @@ final class Posting
      */
     private static function poster(array $event, array $settings): string
     {
-        $dir = trim((string)($settings['poster_dir'] ?? 'data/posters'), '/');
+        // Афиши живут в папке модуля: удалили модуль — ушли и картинки. Старую
+        // папку data/posters проверяем тоже: приход мог положить файлы туда до
+        // обновления движка, и терять их при обновлении нельзя.
+        // Posters live in the module folder: remove the module and the pictures go
+        // with it. The old data/posters folder is checked as well: a parish may
+        // have put files there before the engine update, and an update must not
+        // lose them.
+        $dir = trim((string)($settings['poster_dir'] ?? 'modules/posting/posters'), '/');
+        $dirs = [];
         if ($dir !== '' && !str_contains($dir, '..')) {
-            $uid = (string)($event['uid'] ?? '');
-            // UID приходит из чужого файла: в имени допустимы только безопасные символы.
-            // The UID comes from a foreign file: only safe characters are allowed in a name.
-            $safe = (string)preg_replace('~[^A-Za-z0-9_-]~', '', $uid);
-            if ($safe !== '') {
+            $dirs[] = $dir;
+        }
+        if (!in_array('data/posters', $dirs, true)) {
+            $dirs[] = 'data/posters';
+        }
+        $uid = (string)($event['uid'] ?? '');
+        // UID приходит из чужого файла: в имени допустимы только безопасные символы.
+        // The UID comes from a foreign file: only safe characters are allowed in a name.
+        $safe = (string)preg_replace('~[^A-Za-z0-9_-]~', '', $uid);
+        if ($safe !== '') {
+            foreach ($dirs as $candidateDir) {
                 foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
-                    $candidate = BASE_PATH . '/' . $dir . '/' . $safe . '.' . $extension;
+                    $candidate = BASE_PATH . '/' . $candidateDir . '/' . $safe . '.' . $extension;
                     if (is_file($candidate)) {
-                        return $dir . '/' . $safe . '.' . $extension;
+                        return $candidateDir . '/' . $safe . '.' . $extension;
                     }
                 }
             }
@@ -870,10 +1032,29 @@ final class Posting
      */
     private static function stateFile(array $settings): string
     {
-        $path = trim((string)($settings['state_file'] ?? 'data/posting-state.json'));
+        // Журнал лежит в папке модуля: удалили модуль — унесли и его данные.
+        // Раньше он писался в data/, то есть в общую папку сайта, и модуль
+        // оставлял за собой файл, о котором движок ничего не знал.
+        // The journal lives in the module folder: remove the module and its data
+        // goes with it. It used to be written into data/, the shared folder of
+        // the site, leaving a file behind that the engine knew nothing about.
+        $default = 'modules/posting/state.json';
+        $legacy = 'data/posting-state.json';
+        $path = trim((string)($settings['state_file'] ?? $default));
         if ($path === '' || str_contains($path, '..')) {
-            $path = 'data/posting-state.json';
+            $path = $default;
         }
-        return BASE_PATH . '/' . ltrim($path, '/');
+        $file = BASE_PATH . '/' . ltrim($path, '/');
+        // Старый журнал переносим один раз: без него уже опубликованные
+        // напоминания ушли бы заново.
+        // The old journal is carried over once: without it the reminders that
+        // have already gone out would repeat.
+        if ($path === $default && !is_file($file) && is_file(BASE_PATH . '/' . $legacy)) {
+            $dir = dirname($file);
+            if (is_dir($dir) || @mkdir($dir, 0755, true)) {
+                @copy(BASE_PATH . '/' . $legacy, $file);
+            }
+        }
+        return $file;
     }
 }

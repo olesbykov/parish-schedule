@@ -227,8 +227,9 @@ A list of "how many hours before" and "where". An empty list means no reminders.
 Правила, которые стоит знать:
 
 - **Каждое напоминание отправляется один раз.** Журнал отправленного лежит в
-  `data/posting-state.json` (`state_file`). Удалили журнал — напоминания за
-  сегодняшние события уйдут повторно.
+  `modules/posting/state.json` (`state_file`). Журнал лежит в папке модуля, а не
+  в общей `data/`: удалили модуль — унесли и его данные. Удалили журнал —
+  напоминания за сегодняшние события уйдут повторно.
 - **Три неудачные попытки — и напоминание закрывается.** Иначе сломанный канал
   получал бы попытку каждые несколько минут. Причина неудачи видна в отчёте
   `cron.php`.
@@ -238,8 +239,10 @@ A list of "how many hours before" and "where". An empty list means no reminders.
 
 Rules worth knowing:
 
-- **Each reminder is sent once.** The journal lives in `data/posting-state.json`
-  (`state_file`). Delete it and reminders for today go out again.
+- **Each reminder is sent once.** The journal lives in
+  `modules/posting/state.json` (`state_file`) — inside the module folder rather
+  than the shared `data/`, so removing the module takes its data with it. Delete
+  it and reminders for today go out again.
 - **Three failed attempts close a reminder.** Otherwise a broken channel would
   be retried every few minutes. The reason appears in the `cron.php` report.
 - **Overdue is skipped.** With less than `min_lead_minutes` left the reminder is
@@ -438,6 +441,59 @@ What to know:
 - extra buttons sit two per row under the main one;
 - the `Shared buttons` field stays for old settings: its content is added to both
   reminders and digests.
+
+### 4.6 Что анонсировать, а что нет · What deserves an announcement
+
+Настройка `Анонсировать от важности` (`min_priority`) отсекает мелкие события.
+Вес берётся из слов в названии события по словарю `EVENT_PRIORITIES` в
+`config.php` — тот же вес, по которому сайт выбирает событие для первого
+экрана.
+
+| Значение | Что уходит |
+|---|---|
+| `0` | всё подряд (поведение по умолчанию: после обновления ничего не меняется) |
+| `40` | только важное — как `FEATURED_MIN_PRIORITY` у первого экрана |
+| `100` | только богослужения и службы |
+
+Порог действует и на напоминания, и на рассылку, и на предпросмотр: панель не
+покажет событие, которое публикация пропустит.
+
+The `Announce from priority` setting (`min_priority`) drops small events. The
+weight comes from the words in the event title through the `EVENT_PRIORITIES`
+dictionary in `config.php` — the same weight the site uses to pick the event for
+its first screen. `0` publishes everything (the default, so an update changes
+nothing), `40` keeps what the main block would show, `100` keeps services only.
+The floor applies to reminders, to the digest and to the preview alike: the
+panel never shows an event the publication would drop.
+
+### 4.7 Правка поста в панели · Editing a post in the panel
+
+Вкладка `Сообщение` собирает пост тем же кодом, что и публикация, и позволяет
+поправить его перед отправкой:
+
+- **Тип поста** переключается без перезагрузки: обе группы полей уже в
+  разметке, скрипт показывает нужную. Раньше группу выбирал сервер, и вернуться
+  назад без нажатия «Показать» было нельзя.
+- **Кнопки этого поста** — обычные строки `Подпись | адрес`, заполнены тем, что
+  реально уйдёт. Список заменяет настроенный целиком, а не дополняет его:
+  предпросмотр обещает ровно то, что отправится.
+- **Ссылка поста** и **подпись кнопки** — правка основной кнопки для одного
+  поста (например, форма записи на выезд).
+- **Куда отправить** — все подключённые каналы или один выбранный; раньше кнопка
+  всегда отправляла в Telegram, хотя стоит на странице всего постинга.
+- **Куда именно** — в канал (стену), в чат или в оба. Канал, не умеющий цель,
+  пропускается; если цель не принимает никто, панель так и пишет.
+
+Правки действуют только на эту отправку: настройки модуля не меняются, а
+постоянные кнопки живут в разделе настроек постинга.
+
+The `Message` tab builds the post with the same code as the publication and lets
+the owner edit it before sending. The post kind switches without a reload (both
+field groups are in the markup and a script shows the right one), the button
+editor is filled with the list that actually goes out and replaces it entirely,
+the main link is editable per post, and both the channel and the target
+(channel, chat, both) are chosen explicitly. The edits apply to this one send
+only — the module settings stay as they are.
 
 ---
 
@@ -752,11 +808,18 @@ address. Only the error type is recorded.
 
 ### 7.3 Проверка без отправки · Checking without sending
 
-Удалить `data/posting-state.json` — напоминания по сегодняшним событиям уйдут
+Удалить `modules/posting/state.json` — напоминания по сегодняшним событиям уйдут
 заново. Это самый быстрый способ увидеть результат на тестовом канале.
 
-Delete `data/posting-state.json` and reminders for today's events go out again.
-The quickest way to see the result on a test channel.
+Для старых установок файл мог остаться в `data/posting-state.json`: движок
+переносит его в папку модуля при первом запуске, но исходный не удаляет.
+
+Delete `modules/posting/state.json` and reminders for today's events go out
+again. The quickest way to see the result on a test channel.
+
+On an older installation the file may still sit in `data/posting-state.json`:
+the engine copies it into the module folder on the first run but does not remove
+the original.
 
 Осторожно: на живом канале это создаст дубли. На тестовом — безопасно.
 

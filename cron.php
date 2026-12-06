@@ -55,9 +55,16 @@ $output = static function (string $line) use ($cli): void {
     }
 };
 
+// Задачу можно не указывать: тогда берётся первая объявленная модулями. Жёсткое
+// «posting:run» здесь означало, что движок знает имя чужой задачи, а установка
+// без модуля постинга падала бы с «unknown task» на каждом запуске cron.
+// The task may be omitted: then the first one declared by modules is taken. A
+// hard-wired "posting:run" meant the engine knew a foreign task name, and an
+// installation without the posting module failed with "unknown task" on every
+// cron run.
 $task = $cli
-    ? (string)($argv[1] ?? 'posting:run')
-    : (string)($_GET['task'] ?? 'posting:run');
+    ? (string)($argv[1] ?? '')
+    : (string)($_GET['task'] ?? '');
 
 // Одна задача за раз. Две одновременные копии постинга отправили бы одно и то же дважды,
 // поэтому второй запуск не ждёт, а сразу выходит с отказом.
@@ -95,9 +102,16 @@ try {
     ]);
 
     $tasks = $modules->tasks();
+    if ($task === '') {
+        // Порядок объявления задаёт модуль, а не движок: первая задача — та,
+        // которую модули считают основной.
+        // The order comes from the modules, not the engine: the first task is the
+        // one the modules consider the main one.
+        $task = (string)(array_key_first($tasks) ?? '');
+    }
     if (!isset($tasks[$task])) {
         $known = implode(', ', array_keys($tasks)) ?: 'none';
-        $output('unknown task: ' . $task . ' (known: ' . $known . ')');
+        $output(($task === '' ? 'no task declared' : 'unknown task: ' . $task) . ' (known: ' . $known . ')');
         exit(1);
     }
 

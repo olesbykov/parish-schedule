@@ -24,6 +24,12 @@
  * @var array<string, mixed>|null $message
  * @var bool|null $rich
  * @var string|null $error
+ * @var string|null $buttons
+ * @var string|null $post_url
+ * @var string|null $post_url_label
+ * @var array<string, string>|null $channels
+ * @var string|null $channel
+ * @var string|null $target
  */
 declare(strict_types=1);
 
@@ -159,42 +165,61 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
     <?php else: ?>
         <div class="admin-card">
             <h2 class="admin-h2"><?= Lang::t('admin.prev.title') ?></h2>
-            <form method="get" action="<?= htmlspecialchars(Request::url(''), ENT_QUOTES) ?>" class="admin-form admin-form-row">
+            <form method="get" action="<?= htmlspecialchars(Request::url(''), ENT_QUOTES) ?>" class="admin-form admin-form-row" data-preview-form>
                 <input type="hidden" name="p" value="admin">
                 <input type="hidden" name="tab" value="preview">
                 <div class="field">
                     <label class="field-label" for="kind"><?= Lang::t('admin.prev.kind') ?></label>
-                    <select id="kind" name="kind">
+                    <select id="kind" name="kind" data-kind>
                         <option value="reminder"<?= $kind === 'reminder' ? ' selected' : '' ?>><?= Lang::t('admin.prev.reminder') ?></option>
                         <option value="digest"<?= $kind === 'digest' ? ' selected' : '' ?>><?= Lang::t('admin.prev.digest') ?></option>
                     </select>
                 </div>
-                <?php // Поля показываются по выбранному типу: у рассылки нет одного
-                      // события и «через сколько часов», у напоминания нет горизонта.
-                      // Fields follow the chosen kind: a digest has no single event and
-                      // no lead time, a reminder has no horizon. ?>
-                <?php if ($kind === 'reminder'): ?>
-                    <div class="field">
-                        <label class="field-label" for="event"><?= Lang::t('admin.prev.event') ?></label>
-                        <select id="event" name="event">
-                            <?php foreach ((array)$events as $item): ?>
-                                <option value="<?= htmlspecialchars((string)$item['uid'], ENT_QUOTES) ?>"
-                                    <?= (string)$item['uid'] === (string)$selected ? ' selected' : '' ?>>
-                                    <?= htmlspecialchars(Lang::dateShort($item['start']) . ' · ' . (string)$item['summary'], ENT_QUOTES) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="field field-small">
-                        <label class="field-label" for="hours"><?= Lang::t('admin.prev.hours') ?></label>
-                        <input type="number" id="hours" name="hours" value="<?= (int)$hours ?>" min="1" max="336">
-                    </div>
-                <?php else: ?>
-                    <div class="field field-small">
-                        <label class="field-label" for="days"><?= Lang::t('admin.prev.days') ?></label>
-                        <input type="number" id="days" name="days" value="<?= (int)$days ?>" min="1" max="31">
-                    </div>
-                <?php endif; ?>
+                <?php // Обе группы полей всегда в разметке, видимость переключает
+                      // скрипт: раньше группу выбирал сервер, и вернуться к другому
+                      // типу без «Показать» было нельзя — страница перерисовывалась
+                      // уже с чужой группой.
+                      // Both field groups are always in the markup and a script
+                      // switches their visibility: the server used to choose the
+                      // group, so switching back needed "Show" — the page came back
+                      // already showing the other group. ?>
+                <div class="field" data-kind-group="reminder"<?= $kind === 'reminder' ? '' : ' hidden' ?>>
+                    <label class="field-label" for="event"><?= Lang::t('admin.prev.event') ?></label>
+                    <select id="event" name="event">
+                        <?php foreach ((array)$events as $item): ?>
+                            <option value="<?= htmlspecialchars((string)$item['uid'], ENT_QUOTES) ?>"
+                                <?= (string)$item['uid'] === (string)$selected ? ' selected' : '' ?>>
+                                <?= htmlspecialchars(Lang::dateShort($item['start']) . ' · ' . (string)$item['summary'], ENT_QUOTES) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="field field-small" data-kind-group="reminder"<?= $kind === 'reminder' ? '' : ' hidden' ?>>
+                    <label class="field-label" for="hours"><?= Lang::t('admin.prev.hours') ?></label>
+                    <input type="number" id="hours" name="hours" value="<?= (int)$hours ?>" min="1" max="336">
+                </div>
+                <div class="field field-small" data-kind-group="digest"<?= $kind === 'digest' ? '' : ' hidden' ?>>
+                    <label class="field-label" for="days"><?= Lang::t('admin.prev.days') ?></label>
+                    <input type="number" id="days" name="days" value="<?= (int)$days ?>" min="1" max="31">
+                </div>
+                <?php // Кнопки и основную ссылку можно поправить для одного поста:
+                      // настройки модуля при этом не меняются. Строки — «Подпись | адрес»,
+                      // принимаются только адреса http(s), как и при обычной отправке.
+                      // Buttons and the main link are editable for a single post without
+                      // touching the module settings. Lines are "Label | address", and
+                      // only http(s) addresses are taken, exactly as in a normal send. ?>
+                <div class="field field-grow">
+                    <label class="field-label" for="buttons"><?= Lang::t('admin.prev.buttons_edit') ?></label>
+                    <textarea id="buttons" name="buttons" rows="3" placeholder="Подробнее | https://example.org/page"><?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="post_url_label"><?= Lang::t('admin.prev.url_label') ?></label>
+                    <input type="text" id="post_url_label" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
+                </div>
+                <div class="field">
+                    <label class="field-label" for="post_url"><?= Lang::t('admin.prev.url') ?></label>
+                    <input type="url" id="post_url" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
+                </div>
                 <button type="submit" class="admin-btn"><?= Lang::t('admin.prev.build') ?></button>
             </form>
 
@@ -226,18 +251,46 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     </p>
                 <?php endif; ?>
 
-                <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>" class="admin-inline"
+                <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>" class="admin-form admin-form-row" data-send-form
                       onsubmit="return confirm('<?= Lang::t('admin.prev.send_confirm') ?>');">
                     <input type="hidden" name="action" value="test-send">
                     <input type="hidden" name="csrf" value="<?= $token ?>">
-                    <?php // Без kind канал всегда получал напоминание об одном событии,
-                          // даже когда в предпросмотре была выбрана рассылка.
-                          // Without kind the channel always received a single-event
-                          // reminder, even when a digest was chosen in the preview. ?>
+                    <?php // Скрытые копии параметров предпросмотра. Скрипт обновляет их
+                          // при каждой правке, а без скрипта здесь лежит то, что показал
+                          // предпросмотр, — то есть отправка не расходится с ним.
+                          // Hidden copies of the preview parameters. The script refreshes
+                          // them on every edit; without the script they hold what the
+                          // preview showed, so the send does not contradict it. ?>
                     <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
                     <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
                     <input type="hidden" name="hours" value="<?= (int)$hours ?>">
                     <input type="hidden" name="days" value="<?= (int)$days ?>">
+                    <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
+                    <?php // Куда отправлять: раньше кнопка всегда отправляла в Telegram,
+                          // хотя стояла на странице всего постинга, и в ВК не уходило
+                          // ничего. Теперь канал и цель выбираются явно.
+                          // Where to send: the button used to always publish to Telegram
+                          // although it sits on the page of the whole posting module, and
+                          // VK received nothing. The channel and the target are explicit now. ?>
+                    <div class="field">
+                        <label class="field-label" for="channel"><?= Lang::t('admin.send.channel') ?></label>
+                        <select id="channel" name="channel">
+                            <option value=""><?= Lang::t('admin.send.all') ?></option>
+                            <?php foreach ((array)($channels ?? []) as $channelId => $channelLabel): ?>
+                                <option value="<?= htmlspecialchars((string)$channelId, ENT_QUOTES) ?>"<?= (string)$channel === (string)$channelId ? ' selected' : '' ?>><?= htmlspecialchars((string)$channelLabel, ENT_QUOTES) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="target"><?= Lang::t('admin.send.target') ?></label>
+                        <select id="target" name="target">
+                            <option value="channel"<?= $target === 'channel' ? ' selected' : '' ?>><?= Lang::t('admin.send.to_channel') ?></option>
+                            <option value="chat"<?= $target === 'chat' ? ' selected' : '' ?>><?= Lang::t('admin.send.to_chat') ?></option>
+                            <option value="both"<?= $target === 'both' ? ' selected' : '' ?>><?= Lang::t('admin.send.to_both') ?></option>
+                        </select>
+                    </div>
                     <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.prev.send') ?></button>
                 </form>
             <?php endif; ?>
