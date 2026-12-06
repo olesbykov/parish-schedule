@@ -124,7 +124,97 @@ final class Admin
             case 'run-posting':
                 self::runMainTask($ctx);
                 return;
+
+            case 'clear-cache':
+                self::clearCache(isset($_POST['warm']));
+                return;
         }
+    }
+
+    /**
+     * Drop the rendered pages and fragments, and optionally warm them up again.
+     * Сбрасывает собранные страницы и фрагменты и, если попросили, собирает их заново.
+     *
+     * The journal of published posts is not touched: it is not a cache but the memory
+     * of what has already been sent, and clearing it would repeat every reminder.
+     * Журнал уже опубликованного не трогается: это не кеш, а память об отправленном,
+     * и его очистка повторила бы все напоминания.
+     *
+     * The downloaded feed is deleted too: the next page view fetches it again. Without
+     * that, «очистить кеш» would leave a stale calendar in place and the owner would
+     * wonder why nothing changed.
+     * Скачанный календарь удаляется тоже: следующее открытие страницы заберёт его
+     * заново. Иначе «очистить кеш» оставил бы старый календарь, и владелец не понял
+     * бы, почему ничего не изменилось.
+     */
+    private static function clearCache(bool $warm): void
+    {
+        @set_time_limit(30);
+        $root = Config::path('cache');
+
+        $pages = (new PageCache($root))->flush();
+        $fragments = (new Cache($root))->flush();
+
+        $feed = 0;
+        foreach (['calendar.ics', 'calendar.checked'] as $name) {
+            $file = $root . '/' . $name;
+            if (is_file($file) && @unlink($file)) {
+                $feed++;
+            }
+        }
+
+        $parts = [
+            Lang::t('admin.cache.pages', ['n' => $pages]),
+            Lang::t('admin.cache.fragments', ['n' => $fragments]),
+        ];
+        if ($feed > 0) {
+            $parts[] = Lang::t('admin.cache.feed');
+        }
+
+        $message = Lang::t('admin.cache.cleared') . ': ' . implode(', ', $parts);
+        if ($warm) {
+            $message .= '. ' . self::warmPages();
+        }
+        self::flash(true, $message);
+    }
+
+    /**
+     * Ask the site for its own main page so the cache is filled again at once.
+     * Просит сайт отдать собственную главную страницу, чтобы кеш сразу наполнился.
+     *
+     * Through the public address rather than by including index.php: that file ends with
+     * exit, and including it inside the panel would end the panel request instead of
+     * warming anything.
+     * Через публичный адрес, а не подключением index.php: тот файл заканчивается
+     * exit, и подключение внутри панели оборвало бы запрос панели, ничего не прогрев.
+     */
+    private static function warmPages(): string
+    {
+        if (!function_exists('curl_init')) {
+            return Lang::t('admin.cache.warm_nocurl');
+        }
+        $base = rtrim(trim(Config::string('SITE_URL')), '/');
+        if ($base === '') {
+            return Lang::t('admin.cache.warm_nourl');
+        }
+        $done = 0;
+        foreach ([$base . '/', $base . '/?view=calendar'] as $url) {
+            $curl = curl_init($url);
+            curl_setopt_array($curl, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 15,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_FOLLOWLOCATION => true,
+            ]);
+            $body = curl_exec($curl);
+            curl_close($curl);
+            if (is_string($body) && $body !== '') {
+                $done++;
+            }
+        }
+        return $done > 0
+            ? Lang::t('admin.cache.warmed', ['n' => $done])
+            : Lang::t('admin.cache.warm_failed');
     }
 
     /**
@@ -477,25 +567,12 @@ final class Admin
         $cache = Config::path('cache');
         $ics = $cache . '/calendar.ics';
         $checked = $cache . '/calendar.checked';
-        $stateFile = BASE_PATH . '/data/posting-state.json';
 
-        $journal = ['total' => '0', 'last' => '—'];
-        if (is_file($stateFile)) {
-            $decoded = json_decode((string)@file_get_contents($stateFile), true);
-            if (is_array($decoded)) {
-                $journal['total'] = (string)count($decoded);
-                $last = 0;
-                foreach ($decoded as $entry) {
-                    $at = is_array($entry) ? (int)($entry['at'] ?? 0) : (int)$entry;
-                    $last = max($last, $at);
-                }
-                if ($last > 0) {
-                    $journal['last'] = (new DateTimeImmutable('@' . $last))
-                        ->setTimezone(Config::timezone())
-                        ->format('d.m.Y H:i');
-                }
-            }
-        }
+        // Журнал публикаций панель сама не читает: он принадлежит модулю постинга,
+        // и путь к нему — его внутреннее дело. Модуль отдаёт строку через «stats».
+        // The panel does not read the publication journal itself: it belongs to the
+        // posting module, and its path is that module's own business. The module
+        // returns the line through "stats".
 
         $channels = [];
         foreach (Modules::instance()->channels() as $channel) {
@@ -509,10 +586,54 @@ final class Admin
             'checked' => is_file($checked)
                 ? (new DateTimeImmutable('@' . (int)filemtime($checked)))->setTimezone(Config::timezone())->format('d.m.Y H:i')
                 : '—',
-            'journal' => $journal['total'] . ' · ' . $journal['last'],
             'channels' => $channels === [] ? '—' : implode(', ', $channels),
             'cache' => self::size((string)$cache),
+            'stats' => self::moduleStats(),
         ];
+    }
+
+    /**
+     * Extra facts for the overview, one row per module that declares "stats".
+     * Дополнительные строки обзора: по строке от каждого модуля с ключом «stats».
+     *
+     * A module knows where its own data lives, so the panel asks instead of guessing a
+     * path — that guessing is how the publication journal once showed zero after its
+     * file moved into the module folder.
+     * Модуль знает, где лежат его данные, поэтому панель спрашивает, а не угадывает
+     * путь — именно из-за угадывания журнал публикаций однажды показал ноль после
+     * переезда файла в папку модуля.
+     *
+     * A failing module must not break the overview: its row is skipped and the reason
+     * goes to the module log.
+     * Падающий модуль не должен ломать обзор: его строка пропускается, а причина
+     * уходит в журнал модулей.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    private static function moduleStats(): array
+    {
+        $rows = [];
+        foreach (Modules::instance()->manifests() as $id => $manifest) {
+            $stats = $manifest['stats'] ?? null;
+            if (!is_callable($stats)) {
+                continue;
+            }
+            try {
+                foreach ((array)$stats([]) as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $label = Schema::label($row['label'] ?? '');
+                    if ($label === '') {
+                        continue;
+                    }
+                    $rows[] = ['label' => $label, 'value' => (string)($row['value'] ?? '')];
+                }
+            } catch (Throwable $e) {
+                Modules::instance()->log($id . ': stats failed: ' . $e->getMessage());
+            }
+        }
+        return $rows;
     }
 
     /**

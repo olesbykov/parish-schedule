@@ -445,7 +445,13 @@ final class Modules
         return (string)$stamp;
     }
 
-    private function log(string $message): void
+    /**
+     * Append a line to the module log. Public so a module or the panel can report a
+     * failure without showing it to a visitor.
+     * Дописывает строку в журнал модулей. Публичный, чтобы модуль или панель могли
+     * сообщить об ошибке, не показывая её посетителю.
+     */
+    public function log(string $message): void
     {
         $line = sprintf("[%s] %s\n", date('c'), $message);
         @file_put_contents(Config::path('logs') . '/modules.log', $line, FILE_APPEND | LOCK_EX);

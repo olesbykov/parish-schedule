@@ -73,10 +73,17 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                 <dl class="admin-facts">
                     <dt><?= Lang::t('admin.over.feed') ?></dt><dd><?= htmlspecialchars($overview['calendar'], ENT_QUOTES) ?></dd>
                     <dt><?= Lang::t('admin.over.checked') ?></dt><dd><?= htmlspecialchars($overview['checked'], ENT_QUOTES) ?></dd>
-                    <dt><?= Lang::t('admin.over.journal') ?></dt><dd><?= htmlspecialchars($overview['journal'], ENT_QUOTES) ?></dd>
                     <dt><?= Lang::t('admin.over.channels') ?></dt><dd><?= htmlspecialchars($overview['channels'], ENT_QUOTES) ?></dd>
                     <dt><?= Lang::t('admin.over.cache') ?></dt><dd><?= htmlspecialchars($overview['cache'], ENT_QUOTES) ?></dd>
                     <dt><?= Lang::t('admin.over.engine') ?></dt><dd><?= htmlspecialchars($engine, ENT_QUOTES) ?></dd>
+                    <?php
+                    // Строки от модулей: каждый знает, где лежат его данные, поэтому
+                    // панель не угадывает пути. Без постинга строки с журналом нет.
+                    // Rows from modules: each knows where its data lives, so the panel
+                    // guesses no paths. Without posting there is no journal row.
+                    foreach ((array)($overview['stats'] ?? []) as $stat): ?>
+                        <dt><?= htmlspecialchars((string)$stat['label'], ENT_QUOTES) ?></dt><dd><?= htmlspecialchars((string)$stat['value'], ENT_QUOTES) ?></dd>
+                    <?php endforeach; ?>
                 </dl>
             </div>
 
@@ -94,8 +101,21 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                         <input type="hidden" name="csrf" value="<?= $token ?>">
                         <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.act.run') ?></button>
                     </form>
+                    <form method="post" action="<?= htmlspecialchars($base, ENT_QUOTES) ?>" class="admin-inline"
+                          onsubmit="return confirm('<?= Lang::t('admin.act.cache_confirm') ?>');">
+                        <input type="hidden" name="action" value="clear-cache">
+                        <input type="hidden" name="csrf" value="<?= $token ?>">
+                        <button type="submit" class="admin-btn"><?= Lang::t('admin.act.cache_clear') ?></button>
+                    </form>
+                    <form method="post" action="<?= htmlspecialchars($base, ENT_QUOTES) ?>" class="admin-inline">
+                        <input type="hidden" name="action" value="clear-cache">
+                        <input type="hidden" name="warm" value="1">
+                        <input type="hidden" name="csrf" value="<?= $token ?>">
+                        <button type="submit" class="admin-btn"><?= Lang::t('admin.act.cache_warm') ?></button>
+                    </form>
                 </div>
                 <p class="admin-muted"><?= Lang::t('admin.act.run_hint') ?></p>
+                <p class="admin-muted"><?= Lang::t('admin.act.cache_hint') ?></p>
             </div>
         </div>
 

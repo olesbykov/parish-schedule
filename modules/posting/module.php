@@ -226,4 +226,36 @@ return [
             return Posting::run($ctx, $out);
         },
     ],
+
+    /*
+     * Строка для обзора панели: журнал публикаций лежит в папке этого модуля, поэтому
+     * путь к нему знает модуль, а не панель. Пустая панель без постинга просто не
+     * покажет эту строку.
+     * A row for the panel overview: the publication journal lives in this module's
+     * folder, so the path is known here rather than in the panel. A panel without
+     * posting simply shows no such row.
+     */
+    'stats' => static function (array $ctx = []): array {
+        $file = __DIR__ . '/state.json';
+        $value = '0';
+        if (is_file($file)) {
+            $decoded = json_decode((string)@file_get_contents($file), true);
+            if (is_array($decoded)) {
+                $last = 0;
+                foreach ($decoded as $entry) {
+                    $last = max($last, (int)(is_array($entry) ? ($entry['at'] ?? 0) : $entry));
+                }
+                $value = (string)count($decoded);
+                if ($last > 0) {
+                    $value .= ' · ' . (new DateTimeImmutable('@' . $last))
+                        ->setTimezone(Config::timezone())
+                        ->format('d.m.Y H:i');
+                }
+            }
+        }
+        return [[
+            'label' => ['ru' => 'Публикаций в журнале', 'en' => 'Posts in the journal'],
+            'value' => $value,
+        ]];
+    },
 ];
