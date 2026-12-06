@@ -265,6 +265,76 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                 <button type="submit" class="admin-btn"><?= Lang::t('admin.prev.build') ?></button>
             </form>
 
+            <?php
+            // Картинку можно выбрать на телефоне или на компьютере, а не только
+            // вписать путь руками. Форма предпросмотра отправляется методом GET и
+            // файл принять не может, поэтому загрузка — отдельная форма. Все
+            // параметры поста едут в скрытых полях: после загрузки открывается
+            // тот же пост с новой картинкой, а не пустой предпросмотр.
+            // A picture can be chosen on a phone or a computer rather than typed as
+            // a path. The preview form is a GET one and cannot take a file, so the
+            // upload is a form of its own. Every post parameter travels in hidden
+            // fields: the same post comes back with the new picture rather than an
+            // empty preview.
+            $imageUploaded = !empty($post_image_uploaded);
+            $imageSrc = '';
+            if ((string)($post_image ?? '') !== '') {
+                $imageSrc = preg_match('~^https?://~i', (string)$post_image) === 1
+                    ? (string)$post_image
+                    : Request::url(ltrim((string)$post_image, '/'));
+            }
+            ?>
+            <form method="post" enctype="multipart/form-data"
+                  action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"
+                  class="admin-form admin-form-row admin-upload">
+                <input type="hidden" name="action" value="upload-image">
+                <input type="hidden" name="csrf" value="<?= $token ?>">
+                <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
+                <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
+                <input type="hidden" name="hours" value="<?= (int)$hours ?>">
+                <input type="hidden" name="days" value="<?= (int)$days ?>">
+                <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
+                <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
+                <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
+                <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
+                <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
+                <div class="field field-grow">
+                    <label class="field-label" for="image_file"><?= Lang::t('admin.img.label') ?></label>
+                    <input type="file" id="image_file" name="image"
+                           accept="image/jpeg,image/png,image/webp,image/gif">
+                    <span class="field-hint"><?= Lang::t('admin.img.hint') ?></span>
+                </div>
+                <button type="submit" class="admin-btn"><?= Lang::t('admin.img.upload') ?></button>
+            </form>
+            <?php if ($imageSrc !== ''): ?>
+                <p class="admin-thumb"><img src="<?= htmlspecialchars($imageSrc, ENT_QUOTES) ?>" alt=""></p>
+            <?php endif; ?>
+            <?php if ($imageUploaded): ?>
+                <?php
+                // Удаление доступно только для загрузки через панель: файл из
+                // настроек модуля принадлежит сайту, и стирать его из формы поста
+                // нельзя — им пользуются все следующие публикации.
+                // Deleting is offered for a panel upload only: a file from the module
+                // settings belongs to the site and must not be wiped from the post
+                // form, as every next publication uses it.
+                ?>
+                <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"
+                      class="admin-form admin-form-row">
+                    <input type="hidden" name="action" value="drop-image">
+                    <input type="hidden" name="csrf" value="<?= $token ?>">
+                    <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
+                    <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
+                    <input type="hidden" name="hours" value="<?= (int)$hours ?>">
+                    <input type="hidden" name="days" value="<?= (int)$days ?>">
+                    <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
+                    <button type="submit" class="admin-btn admin-btn-quiet"><?= Lang::t('admin.img.drop') ?></button>
+                </form>
+            <?php endif; ?>
+
             <?php if ($message === null): ?>
                 <p class="admin-muted"><?= Lang::t('admin.prev.noevent') ?></p>
             <?php else: ?>

@@ -128,7 +128,108 @@ final class Admin
             case 'clear-cache':
                 self::clearCache(isset($_POST['warm']));
                 return;
+
+            // Картинку к посту можно выбрать на телефоне или на компьютере, а не
+            // только вписать путь руками. Загрузка и удаление — отдельные действия,
+            // потому что форма предпросмотра отправляется методом GET и файлы
+            // принять не может.
+            // A post picture can be chosen on a phone or a computer rather than
+            // typed as a path. Upload and drop are separate actions because the
+            // preview form is a GET one and cannot take files.
+            case 'upload-image':
+                self::uploadImage();
+                return;
+
+            case 'drop-image':
+                self::dropImage();
+                return;
         }
+    }
+
+    /**
+     * Store a picture chosen on a phone or a computer and return to the preview.
+     * Сохраняет картинку, выбранную на телефоне или компьютере, и возвращает в
+     * предпросмотр.
+     *
+     * The stored file replaces the previous upload of the same post: the owner is
+     * preparing one post, and two pictures for it are only clutter.
+     * Сохранённый файл заменяет прошлую загрузку того же поста: владелец готовит
+     * один пост, и две картинки к нему — только мусор.
+     */
+    private static function uploadImage(): void
+    {
+        $file = $_FILES['image'] ?? null;
+        if (!is_array($file)) {
+            self::flash(false, Lang::t('admin.img.nofile'));
+            self::backToPreview();
+            return;
+        }
+        $stored = Posting::storeUpload($file);
+        if (!$stored['ok']) {
+            self::flash(false, Lang::t('admin.img.failed') . ': ' . $stored['detail']);
+            self::backToPreview();
+            return;
+        }
+        $previous = trim((string)($_POST['post_image'] ?? ''));
+        if ($previous !== '' && $previous !== $stored['path']) {
+            Posting::removeUpload($previous);
+        }
+        Posting::cleanUploads();
+        self::flash(true, Lang::t('admin.img.stored') . ': ' . $stored['detail']);
+        self::backToPreview($stored['path']);
+    }
+
+    /**
+     * Delete the picture uploaded for this post; a path typed by hand stays.
+     * Удаляет картинку, загруженную для этого поста; путь, вписанный руками, остаётся.
+     *
+     * Only an upload is removed: a shared poster from the settings belongs to the
+     * site, not to this one post.
+     * Удаляется только загрузка: общая афиша из настроек принадлежит сайту, а не
+     * этому посту.
+     */
+    private static function dropImage(): void
+    {
+        $path = trim((string)($_POST['post_image'] ?? ''));
+        if ($path === '' || !Posting::isUploaded($path)) {
+            self::flash(false, Lang::t('admin.img.notuploaded'));
+            self::backToPreview($path);
+            return;
+        }
+        Posting::removeUpload($path);
+        self::flash(true, Lang::t('admin.img.dropped'));
+        self::backToPreview('');
+    }
+
+    /**
+     * Return to the preview with the same kind, event and edits.
+     * Возвращает в предпросмотр с тем же видом поста, событием и правками.
+     *
+     * Without this the page would come back as a bare preview and the owner would
+     * lose the chosen event and the edited buttons on every upload.
+     * Без этого страница вернулась бы пустым предпросмотром, и владелец терял бы
+     * выбранное событие и правленые кнопки при каждой загрузке.
+     *
+     * @param string|null $image picture to carry over, null keeps the submitted one
+     */
+    private static function backToPreview(?string $image = null): never
+    {
+        $params = ['p' => 'admin', 'tab' => 'preview'];
+        foreach (['kind', 'event', 'hours', 'days', 'buttons', 'post_url', 'post_url_label', 'post_image_alt'] as $key) {
+            $value = $_POST[$key] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                $params[$key] = $value;
+            }
+        }
+        if ($image === null) {
+            $image = isset($_POST['post_image']) && is_string($_POST['post_image'])
+                ? trim($_POST['post_image'])
+                : '';
+        }
+        if ($image !== '') {
+            $params['post_image'] = $image;
+        }
+        self::redirect(Request::url('') . '?' . http_build_query($params));
     }
 
     /**
@@ -433,6 +534,19 @@ final class Admin
             return;
         }
         $ok = $failed === 0;
+        // Отправка из панели разовая: пост ушёл в каналы и больше не повторится,
+        // значит загруженная для него картинка больше не нужна. Постоянные афиши
+        // из настроек модуля не трогаются — их использует каждая следующая
+        // публикация. При частичном сбое файл остаётся: владелец повторит отправку.
+        // A send from the panel happens once: the post has gone to the channels and
+        // will not repeat, so the picture uploaded for it is no longer needed. Shared
+        // posters from the module settings stay: every next publication uses them.
+        // After a partial failure the file stays, because the owner will retry.
+        if ($ok && $sent > 0 && isset($options['image']) && is_string($options['image'])) {
+            if (Posting::removeUpload($options['image'])) {
+                $notes[] = Lang::t('admin.img.cleanup');
+            }
+        }
         self::flash(
             $ok,
             ($ok ? Lang::t('admin.send.ok') : Lang::t('admin.send.partial')) . ': ' . implode('; ', $notes)
@@ -571,6 +685,14 @@ final class Admin
             'kinds' => $kinds,
             'post_image' => $message === null ? '' : (string)($message['image'] ?? ''),
             'post_image_alt' => $message === null ? '' : (string)($message['image_alt'] ?? ''),
+            // Кнопка «Удалить картинку» нужна только для загрузки через панель:
+            // файл из настроек принадлежит сайту, и удалять его из формы поста
+            // нельзя — им пользуются все следующие публикации.
+            // The "Delete the picture" button is shown for a panel upload only: a
+            // file from the settings belongs to the site and must not be deleted
+            // from the post form, as every next publication uses it.
+            'post_image_uploaded' => $message !== null
+                && Posting::isUploaded((string)($message['image'] ?? '')),
             'channels' => $channels,
             'channel' => (string)($_GET['channel'] ?? ''),
             'target' => (string)($_GET['target'] ?? 'channel'),

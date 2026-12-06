@@ -375,6 +375,152 @@ final class Posting
     }
 
     /**
+     * Folder for pictures uploaded through the control panel.
+     * Папка для картинок, загруженных через панель управления.
+     *
+     * It lives inside the module rather than in the shared data/: a module keeps its
+     * own files, and removing its folder takes its pictures with it.
+     * Она лежит внутри модуля, а не в общей data/: модуль держит свои файлы, и
+     * удаление его папки уносит картинки вместе с ним.
+     */
+    public const UPLOAD_DIR = 'modules/posting/uploads';
+
+    /**
+     * Store a picture uploaded from a phone or a computer.
+     * Сохраняет картинку, загруженную с телефона или компьютера.
+     *
+     * The type comes from the file contents rather than from the name the browser
+     * sent: getimagesize reads the header, so a PHP script renamed to .jpg is
+     * refused. The stored name is generated here, so a name from the client never
+     * reaches the disk.
+     * Тип определяется по содержимому, а не по имени, которое прислал браузер:
+     * getimagesize читает заголовок, поэтому PHP-скрипт, переименованный в .jpg,
+     * отклоняется. Имя файла придумывается здесь, поэтому имя от клиента на диск
+     * не попадает.
+     *
+     * @param array<string, mixed> $file one entry of $_FILES
+     * @return array{ok: bool, path: string, detail: string}
+     */
+    public static function storeUpload(array $file): array
+    {
+        $error = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return ['ok' => false, 'path' => '', 'detail' => 'no file'];
+        }
+        if ($error !== UPLOAD_ERR_OK) {
+            // Текст ошибки PHP остаётся как есть: по коду видно, что случилось —
+            // файл больше лимита сервера или загрузка оборвалась.
+            // The PHP error text stays as is: its code tells what happened — the
+            // file is over the server limit or the upload was interrupted.
+            return ['ok' => false, 'path' => '', 'detail' => 'upload error ' . $error];
+        }
+        $tmp = (string)($file['tmp_name'] ?? '');
+        $size = (int)($file['size'] ?? 0);
+        // Размер проверяется первым: иначе о слишком большом файле сообщалось бы
+        // «нет временного файла», и владелец искал бы причину не там.
+        // The size is checked first: otherwise an oversized file was reported as
+        // "no temporary file", and the owner would look for the cause in the wrong
+        // place.
+        $limit = max(1, (int)Config::int('POSTER_MAX_KB', 5120)) * 1024;
+        if ($size <= 0 || $size > $limit) {
+            return ['ok' => false, 'path' => '', 'detail' => 'file size'];
+        }
+        if ($tmp === '' || !is_file($tmp)) {
+            return ['ok' => false, 'path' => '', 'detail' => 'no temporary file'];
+        }
+        $info = @getimagesize($tmp);
+        $extension = match ((int)($info[2] ?? 0)) {
+            IMAGETYPE_JPEG => 'jpg',
+            IMAGETYPE_PNG => 'png',
+            IMAGETYPE_WEBP => 'webp',
+            IMAGETYPE_GIF => 'gif',
+            default => '',
+        };
+        if ($extension === '') {
+            return ['ok' => false, 'path' => '', 'detail' => 'not a picture'];
+        }
+        $dir = BASE_PATH . '/' . self::UPLOAD_DIR;
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return ['ok' => false, 'path' => '', 'detail' => 'cannot create the folder'];
+        }
+        $hash = (string)@sha1_file($tmp);
+        if ($hash === '') {
+            try {
+                $hash = bin2hex(random_bytes(8));
+            } catch (Throwable) {
+                $hash = (string)time();
+            }
+        }
+        $name = date('Ymd') . '-' . substr($hash, 0, 12) . '.' . $extension;
+        $target = $dir . '/' . $name;
+        // В тестах файл приходит не через HTTP, поэтому move_uploaded_file
+        // отказывает: тогда годится обычное перемещение.
+        // In tests the file does not arrive over HTTP, so move_uploaded_file
+        // refuses: a plain rename does there.
+        $moved = is_uploaded_file($tmp) ? @move_uploaded_file($tmp, $target) : @rename($tmp, $target);
+        if (!$moved) {
+            return ['ok' => false, 'path' => '', 'detail' => 'cannot save the file'];
+        }
+        @chmod($target, 0644);
+        return ['ok' => true, 'path' => self::UPLOAD_DIR . '/' . $name, 'detail' => $name];
+    }
+
+    /**
+     * Whether a path points at a picture uploaded through the panel.
+     * Указывает ли путь на картинку, загруженную через панель.
+     */
+    public static function isUploaded(string $path): bool
+    {
+        $path = ltrim(trim($path), '/');
+        return $path !== ''
+            && str_starts_with($path, self::UPLOAD_DIR . '/')
+            && !str_contains($path, '..');
+    }
+
+    /**
+     * Delete an uploaded picture. Anything else is left alone.
+     * Удаляет загруженную картинку. Всё остальное не трогается.
+     *
+     * A file from the settings (a shared poster) stays: the owner did not upload it
+     * for this post, and deleting it would break the next one.
+     * Файл из настроек (общая афиша) остаётся: владелец не загружал его для этого
+     * поста, и удаление сломало бы следующий.
+     */
+    public static function removeUpload(string $path): bool
+    {
+        if (!self::isUploaded($path)) {
+            return false;
+        }
+        $file = BASE_PATH . '/' . ltrim($path, '/');
+        return is_file($file) && @unlink($file);
+    }
+
+    /**
+     * Drop uploaded pictures nobody used, so the folder does not grow forever.
+     * Убирает загруженные картинки, которые не пригодились, чтобы папка не росла
+     * бесконечно.
+     *
+     * A week by default: a picture chosen on Friday may be sent on Monday.
+     * По умолчанию неделя: картинку, выбранную в пятницу, могут отправить в
+     * понедельник.
+     */
+    public static function cleanUploads(int $maxAge = 604800): int
+    {
+        $dir = BASE_PATH . '/' . self::UPLOAD_DIR;
+        if (!is_dir($dir)) {
+            return 0;
+        }
+        $removed = 0;
+        $limit = time() - max(3600, $maxAge);
+        foreach (glob($dir . '/*') ?: [] as $file) {
+            if (is_file($file) && (int)@filemtime($file) < $limit && @unlink($file)) {
+                $removed++;
+            }
+        }
+        return $removed;
+    }
+
+    /**
      * The priority of an event, zero when the feed carries none.
      * Важность события, ноль если в ленте её нет.
      *

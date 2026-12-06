@@ -95,6 +95,20 @@ return [
     'admin.prev.image' => 'Картинка поста',
     'admin.prev.image_hint' => 'Путь к файлу внутри сайта (например data/img-posts/poster.jpg) или адрес http(s). Пусто — без картинки.',
     'admin.prev.image_alt' => 'Подпись картинки',
+    // Загрузка картинки с устройства: отдельная форма, потому что предпросмотр
+    // отправляется методом GET и файл принять не может.
+    // Uploading a picture from a device: a separate form, because the preview is
+    // sent with GET and cannot take a file.
+    'admin.img.label' => 'Загрузить картинку с устройства',
+    'admin.img.hint' => 'JPEG, PNG, WebP или GIF до 5 МБ. Загруженная картинка заменит текущую и удалится после публикации этого поста.',
+    'admin.img.upload' => 'Загрузить',
+    'admin.img.drop' => 'Удалить картинку',
+    'admin.img.nofile' => 'Файл не выбран',
+    'admin.img.failed' => 'Картинку загрузить не удалось',
+    'admin.img.stored' => 'Картинка загружена',
+    'admin.img.dropped' => 'Картинка удалена',
+    'admin.img.notuploaded' => 'Удалить можно только загруженную через панель картинку: файл из настроек принадлежит сайту',
+    'admin.img.cleanup' => 'картинка удалена после публикации',
 
     'admin.send.channel' => 'Куда отправить',
     'admin.send.all' => 'Во все подключённые',

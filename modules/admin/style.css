@@ -481,3 +481,42 @@
     font-family: inherit;
     resize: vertical;
 }
+
+/* Поле выбора файла: у него своя рамка и высота, общий стиль текстового поля
+   ему не подходит. Миниатюра показывает, что именно уйдёт с постом.
+   The file picker gets its own border and height, as the shared text-field style
+   does not fit it. The thumbnail shows what exactly goes with the post. */
+.admin [type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.admin-upload {
+    margin-top: 12px;
+}
+
+.admin-thumb {
+    margin: 12px 0 0;
+}
+
+.admin-thumb img {
+    display: block;
+    max-width: 220px;
+    max-height: 220px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+/* Второстепенное действие: не спорит с главной кнопкой отправки.
+   A secondary action that does not compete with the main send button. */
+.admin-btn-quiet {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+}

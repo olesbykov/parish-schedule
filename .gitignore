@@ -31,3 +31,7 @@
 /modules/*/state.json
 /modules/*/posters/
 /modules/*/poster-links/
+
+# Pictures uploaded through the control panel: parish data, never committed.
+# Картинки, загруженные через панель управления: данные прихода, не в репозиторий.
+/modules/*/uploads/
