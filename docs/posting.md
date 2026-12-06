@@ -449,32 +449,58 @@ after (`telegram.links`). If an album is rejected anyway, the fallback applies:
 the first photo with the caption and the buttons, the rest following it — the
 post loses neither pictures nor buttons.
 
-**ВКонтакте.** В беседу прикрепляется до десяти вложений, на стену — столько же.
+**ВКонтакте.** В беседу прикрепляется до десяти вложений. **На стену ключ
+сообщества картинку прикрепить не может** — это ограничение ВК, а не движка.
 
-Ключ сообщества не может загрузить фото **для стены** напрямую:
-`photos.getWallUploadServer` отвечает ошибкой 27, `docs.getWallUploadServer` —
-ошибкой 15. Поэтому файл загружается сервером **беседы**
-(`photos.getMessagesUploadServer` → `photos.saveMessagesPhoto`), а полученный
-`photo<owner>_<id>` прикрепляется и к записи на стене (`wall.post` с
-`attachments`), и к сообщению в беседе (`messages.send` с `attachment`).
+Замерено на живых записях:
 
-ВК иногда отклоняет загрузки, идущие подряд, поэтому между ними пауза 300 мс, а
-неудача одной картинки не отменяет остальные: пост уходит с теми, что удалось
-приложить, причина остаётся в отчёте.
+| Что пробовали | Результат |
+|---|---|
+| `photos.getWallUploadServer` | ошибка 27 |
+| `photos.saveWallPhoto` | ошибка 27 |
+| `photos.copy` | ошибка 27 |
+| `docs.getWallUploadServer` | ошибка 15 |
+| `wall.post` с `attachments` из сообщенческой загрузки | `post_id` приходит, **картинки в записи нет** |
+| то же, с `access_key` у фото | так же, картинки нет |
+| ссылка на страницу события первой строкой | только ссылка, карточку-превью ВК не строит |
 
-**VKontakte.** Up to ten attachments reach the community chat, and as many the
-community wall.
+То есть ВК принимает запрос, отвечает успехом и молча выбрасывает вложение.
+Поэтому прикрепление к стене включается только настройкой **«Прикреплять
+картинки к стене»** — она имеет смысл с ключом пользователя-администратора,
+которому доступен стеновой загрузчик. С ключом сообщества картинки уходят в
+беседу, а запись на стене выходит текстом, и отчёт говорит об этом прямо:
+`pictures go to the chat only: a community key cannot attach them to the wall`.
 
-A community key cannot upload a photo **for the wall** directly:
-`photos.getWallUploadServer` answers error 27 and `docs.getWallUploadServer`
-error 15. The file is therefore uploaded through the **chat** server
-(`photos.getMessagesUploadServer` → `photos.saveMessagesPhoto`), and the
-resulting `photo<owner>_<id>` is attached both to a wall post (`wall.post` with
-`attachments`) and to a chat message (`messages.send` with `attachment`).
+В беседе ВК иногда отклоняет загрузки, идущие подряд, поэтому между ними пауза
+300 мс, а неудача одной картинки не отменяет остальные: сообщение уходит с тем,
+что удалось приложить, причина остаётся в отчёте.
 
-VK sometimes rejects back-to-back uploads, so there is a 300 ms pause between
-them and a failed picture does not cancel the rest: the post goes out with what
-could be attached, and the reason stays in the report.
+**VKontakte.** Up to ten attachments reach the community chat. **A community key
+cannot attach a picture to the wall** — that is a VK limit, not the engine's.
+
+Measured on live posts:
+
+| Attempt | Result |
+|---|---|
+| `photos.getWallUploadServer` | error 27 |
+| `photos.saveWallPhoto` | error 27 |
+| `photos.copy` | error 27 |
+| `docs.getWallUploadServer` | error 15 |
+| `wall.post` with an attachment from the message upload | a `post_id` comes back and **the post holds no picture** |
+| the same with an `access_key` on the photo | the same, no picture |
+| an event page link on the first line | a plain link, no preview card |
+
+VK accepts the request, answers with success and silently drops the attachment.
+Attaching to the wall is therefore switched on by the **"Attach pictures to the
+wall"** setting alone, which only makes sense with a user key of an
+administrator that may use the wall upload server. With a community key the
+pictures go to the chat, the wall post comes out as text, and the report says so
+outright: `pictures go to the chat only: a community key cannot attach them to
+the wall`.
+
+In the chat VK sometimes rejects back-to-back uploads, so there is a 300 ms pause
+between them and a failed picture does not cancel the rest: the message goes out
+with what could be attached, and the reason stays in the report.
 
 **Что происходит с загруженными файлами:**
 
@@ -842,31 +868,45 @@ is resolved through the same `groups.getById`.
 | `photos.getWallUploadServer` | `27` — этот способ загрузки ключу сообщества недоступен · this upload method is closed to a community key |
 | `docs.getWallUploadServer` | `15` — документы на стену тоже недоступны · documents for the wall are closed too |
 | `photos.getMessagesUploadServer` | работает: картинку можно загрузить для сообщений · works: a picture can be uploaded for messages |
-| `wall.post` с `attachments=photo<owner>_<id>` | работает: фото, загруженное для сообщений, стена принимает во вложении · works: a photo uploaded for messages is accepted by the wall as an attachment |
+| `wall.post` с `attachments=photo<owner>_<id>` | `post_id` приходит, но **вложение ВК выбрасывает** · a `post_id` comes back while **VK drops the attachment** |
+| `photos.saveWallPhoto`, `photos.copy` | `27` — сохранить фото для стены ключом сообщества нельзя · a photo cannot be saved for the wall |
 
-Следствие: **картинки прикладываются и к стене, и к беседе**. Для стены обход
-такой: фото загружается через `photos.getMessagesUploadServer`, сохраняется
-через `photos.saveMessagesPhoto`, а затем `wall.post` получает его в
-`attachments` — проверено запросом, запись 42 создана с двумя вложениями.
-Проверка `photos.getWallUploadServer` при этом не нужна.
+Следствие: **картинки доходят до беседы, но не до стены**. Ключ сообщества
+прикрепляет их только к сообщению; на стене запись выходит текстом. Проверить это
+изнутри нельзя — стена ключу сообщества не читается (`wall.get` → ошибка 27), а
+`wall.post` на неудачное вложение не жалуется. Поэтому проверка была сделана
+снаружи: посты 44, 45 и 46 открыты в браузере — вложений нет ни с `access_key`,
+ни без него, ни со ссылкой на страницу события.
 
-Consequence: **pictures attach to the wall as well as to the chat**. The way
-round the wall is: a photo is uploaded through `photos.getMessagesUploadServer`,
-saved through `photos.saveMessagesPhoto`, and then `wall.post` receives it in
-`attachments` — checked by request, post 42 was created with two attachments.
-`photos.getWallUploadServer` is not needed at all.
+Consequence: **pictures reach the chat but not the wall**. A community key
+attaches them to a message only; the wall post comes out as text. This cannot be
+checked from the inside — a community key cannot read the wall (`wall.get` →
+error 27) and `wall.post` does not complain about a dropped attachment. The
+check was therefore made from the outside: posts 44, 45 and 46 were opened in a
+browser and hold no attachment, neither with an `access_key`, nor without one,
+nor with an event page link.
 
-**Почему это не мешает.** ВК строит карточку-превью по ссылке: в записи
-появляются заголовок, описание и картинка страницы события. Картинку берут из
-`og:image`, поэтому движок выводит этот тег — с плакатом события, а если его нет,
-с логотипом прихода. Загружать ничего не нужно, и превью получается даже лучше
-афиши: оно ведёт на сайт.
+**Почему это остаётся проблемой.** Раньше здесь было написано, что ВК сам
+построит карточку-превью по ссылке. **Это неверно.** Запись 46 создана со ссылкой
+на страницу события в первой строке — ВК показал её обычной ссылкой, без
+заголовка, описания и картинки. Тег `og:image` на странице при этом есть и отдаёт
+верную картинку, то есть дело не в разметке сайта: ВК не строит превью в записях,
+созданных через API.
 
-**Why it does not hurt.** VK builds a preview card from the link: the post shows
-the title, the description and the picture of the event page. The picture comes
-from `og:image`, so the engine prints that tag — with the event poster, or the
-parish logo when there is none. Nothing has to be uploaded, and the preview works
-better than a poster: it leads to the site.
+Вывод для владельца: **картинка на стене возможна либо с ключом
+пользователя-администратора** (тогда работает настройка «Прикреплять картинки к
+стене»), **либо через импорт ленты RSS** — там ВК прикладывает картинку из
+`enclosure` сам.
+
+**Why it is still a problem.** This used to say that VK builds a preview card
+from the link. **That is wrong.** Post 46 carried an event page link on its first
+line and VK showed a plain link, with no title, description or picture. The page
+does serve `og:image` with the right picture, so the site markup is not at fault:
+VK builds no preview in posts created through the API.
+
+The conclusion for the owner: **a picture on the wall needs either a user key of
+an administrator** (then the "Attach pictures to the wall" setting works) **or
+the RSS feed import**, where VK attaches the `enclosure` picture itself.
 
 **Настройки модуля** (панель или `modules/social-vk/config.php`):
 

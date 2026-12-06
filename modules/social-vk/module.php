@@ -30,7 +30,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.4.0',
+    'version' => '1.5.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
     // Канал сам ничего не публикует: его вызывает модуль постинга. Без постинга
@@ -51,8 +51,8 @@ return [
             'type' => 'secret',
             'label' => ['ru' => 'Ключ доступа сообщества', 'en' => 'Community access key'],
             'hint' => [
-                'ru' => 'Управление сообществом → Работа с API → Ключи доступа → Создать ключ. Права: запись на стене. Ключ сообщества публикует записи с картинками и пишет в беседу; удалять записи им нельзя.',
-                'en' => 'Community management → API usage → Access keys → Create a key. Rights: wall posting. A community key publishes posts with pictures and writes into the chat; it cannot delete posts.',
+                'ru' => 'Управление сообществом → Работа с API → Ключи доступа → Создать ключ. Права: запись на стене. Ключ сообщества публикует текст на стене и пишет в беседу с картинками; картинки к стене он прикрепить не может, и удалять записи им нельзя.',
+                'en' => 'Community management → API usage → Access keys → Create a key. Rights: wall posting. A community key publishes text on the wall and writes into the chat with pictures; it cannot attach pictures to the wall and cannot delete posts.',
             ],
         ],
         'owner_id' => [
@@ -71,12 +71,20 @@ return [
                 'en' => 'Turn off to publish under the name of the key owner.',
             ],
         ],
+        'wall_photos' => [
+            'type' => 'bool',
+            'label' => ['ru' => 'Прикреплять картинки к стене', 'en' => 'Attach pictures to the wall'],
+            'hint' => [
+                'ru' => 'Только для ключа пользователя-администратора. Ключ сообщества картинки к стене прикрепить не может: ВК молча их выбрасывает, и запись выходит без изображения. При выключенном поле картинки уходят в беседу.',
+                'en' => 'Only for a user key of an administrator. A community key cannot attach pictures to the wall: VK silently drops them and the post comes out without an image. While the field is off, pictures go to the chat.',
+            ],
+        ],
         'link_in_text' => [
             'type' => 'bool',
             'label' => ['ru' => 'Ссылка в тексте', 'en' => 'Link in the text'],
             'hint' => [
-                'ru' => 'ВК не имеет кнопок, поэтому ссылка идёт строкой и превращается в карточку с заголовком и картинкой страницы события.',
-                'en' => 'VK has no buttons, so the link goes as a line and becomes a card with the title and picture of the event page.',
+                'ru' => 'ВК не имеет кнопок, поэтому ссылка идёт отдельной строкой. Карточку с картинкой ВК из неё не строит — проверено на живой записи.',
+                'en' => 'VK has no buttons, so the link goes on its own line. VK builds no picture card from it — checked on a live post.',
             ],
         ],
         'chat' => [

@@ -145,45 +145,61 @@ final class Vk
             $fields['guid'] = substr(hash('sha256', $guid), 0, 32);
         }
 
-        // Картинки на стену. photos.getWallUploadServer ключу сообщества
-        // недоступен (error 27) и docs.getWallUploadServer тоже (error 15), но
-        // фото, загруженное для сообщений, стена принимает в attachments —
-        // проверено запросом: wall.post с photo<owner>_<id> создал запись.
-        // Pictures on the wall. photos.getWallUploadServer is unavailable to a
-        // community key (error 27) and docs.getWallUploadServer as well (error
-        // 15), yet a photo uploaded for messages is accepted by the wall in
-        // attachments — checked by request: wall.post with photo<owner>_<id>
-        // created a post.
+        // Картинки на стену. Замерено: ключ сообщества прикрепить их НЕ может.
+        // photos.getWallUploadServer отвечает ошибкой 27, photos.saveWallPhoto и
+        // photos.copy — тоже, а присланное в attachments из загрузки для сообщений
+        // ВК молча выбрасывает: wall.post возвращает post_id, но в записи нет ни
+        // одной картинки (проверено на живых постах 44 и 45, с access_key и без).
+        // Поэтому прикрепление включается только явной настройкой — она имеет
+        // смысл с ключом пользователя-администратора, которому доступен стеновой
+        // загрузчик. С ключом сообщества фото уходят в беседу, а не на стену.
+        // Pictures on the wall. Measured: a community key cannot attach them.
+        // photos.getWallUploadServer answers error 27, photos.saveWallPhoto and
+        // photos.copy as well, and VK silently drops an attachment taken from the
+        // message upload server: wall.post returns a post_id while the post holds
+        // no picture at all (checked on live posts 44 and 45, with an access_key
+        // and without). Attaching is therefore enabled by an explicit setting,
+        // which only makes sense with a user key of a community administrator
+        // that may use the wall upload server. With a community key the pictures
+        // go to the chat instead of the wall.
         $imageNote = '';
         $attachments = [];
-        $raw = $message['images'] ?? null;
-        if (!is_array($raw)) {
-            $raw = trim((string)($message['image'] ?? '')) === '' ? [] : [$message['image']];
-        }
-        foreach ($raw as $value) {
-            if (!is_string($value)) {
-                continue;
+        if (!empty($settings['wall_photos'])) {
+            $raw = $message['images'] ?? null;
+            if (!is_array($raw)) {
+                $raw = trim((string)($message['image'] ?? '')) === '' ? [] : [$message['image']];
             }
-            $image = self::imagePath($value);
-            if ($image === null) {
-                continue;
+            foreach ($raw as $value) {
+                if (!is_string($value)) {
+                    continue;
+                }
+                $image = self::imagePath($value);
+                if ($image === null) {
+                    continue;
+                }
+                // ВК отклоняет часть загрузок, когда они идут подряд: одна
+                // неудача не должна лишать пост остальных картинок, поэтому цикл
+                // идёт дальше, а пауза снижает число отказов.
+                // VK refuses part of the uploads that go back to back: one failure
+                // must not cost the post its other pictures, so the loop goes on
+                // and a short pause lowers the refusal rate.
+                $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
+                if (!empty($upload['ok'])) {
+                    $attachments[] = $upload['attachment'];
+                    usleep(300000);
+                    continue;
+                }
+                $imageNote .= '; picture not attached (' . $upload['detail'] . ')';
             }
-            // ВК отклоняет часть загрузок, когда они идут подряд: одна
-            // неудача не должна лишать пост остальных картинок, поэтому цикл
-            // идёт дальше, а пауза снижает число отказов.
-            // VK refuses part of the uploads that go back to back: one failure
-            // must not cost the post its other pictures, so the loop goes on
-            // and a short pause lowers the refusal rate.
-            $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
-            if (!empty($upload['ok'])) {
-                $attachments[] = $upload['attachment'];
-                usleep(300000);
-                continue;
+            if ($attachments !== []) {
+                $fields['attachments'] = implode(',', array_slice($attachments, 0, 10));
             }
-            $imageNote .= '; picture not attached (' . $upload['detail'] . ')';
-        }
-        if ($attachments !== []) {
-            $fields['attachments'] = implode(',', array_slice($attachments, 0, 10));
+        } elseif (self::hasPictures($message)) {
+            // Картинка есть, но прикрепление выключено: молчать об этом нельзя —
+            // иначе владелец видит пост без картинки и не понимает почему.
+            // There is a picture but attaching is off: silence would be wrong,
+            // otherwise the owner sees a post without it and wonders why.
+            $imageNote .= '; pictures go to the chat only: a community key cannot attach them to the wall';
         }
 
         $result = self::call('wall.post', $fields, $token);
@@ -195,7 +211,11 @@ final class Vk
 
         $detail .= $imageNote;
         if ($attachments !== []) {
-            $detail .= '; ' . count($attachments) . ' picture(s) attached';
+            // Не «attached»: прикрепились ли они, отсюда не видно — ключ
+            // сообщества не читает стену. Честнее сказать, что отправлено.
+            // Not "attached": whether they landed cannot be seen from here, as a
+            // community key cannot read the wall. Saying what was sent is honest.
+            $detail .= '; ' . count($attachments) . ' picture(s) sent as attachments';
         }
         return ['ok' => true, 'detail' => $detail];
     }
@@ -364,6 +384,26 @@ final class Vk
             return null;
         }
         return is_file($real) ? $real : null;
+    }
+
+    /**
+     * Whether the message carries any picture at all.
+     * Есть ли в сообщении хоть одна картинка.
+     *
+     * Used only for the report: with attaching switched off the owner must still
+     * learn that the picture went nowhere.
+     * Нужен только для отчёта: когда прикрепление выключено, владелец всё равно
+     * должен узнать, что картинка никуда не ушла.
+     *
+     * @param array<string, mixed> $message
+     */
+    private static function hasPictures(array $message): bool
+    {
+        $raw = $message['images'] ?? null;
+        if (is_array($raw) && $raw !== []) {
+            return true;
+        }
+        return trim((string)($message['image'] ?? '')) !== '';
     }
 
     /**
