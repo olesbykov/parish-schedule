@@ -16,4 +16,6 @@ return [
     'posting.schedule' => 'Расписание',
     'posting.btn.directions' => 'Как добраться',
     'posting.btn.calendar' => 'Добавить в календарь',
+    'posting.kindReminder' => 'Напоминание о событии',
+    'posting.kindDigest' => 'Рассылка на несколько дней',
 ];

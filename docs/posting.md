@@ -479,6 +479,16 @@ panel never shows an event the publication would drop.
   предпросмотр обещает ровно то, что отправится.
 - **Ссылка поста** и **подпись кнопки** — правка основной кнопки для одного
   поста (например, форма записи на выезд).
+- **Картинка поста** — путь к файлу внутри сайта (`data/img-posts/poster.jpg`)
+  или адрес `http(s)`. Поле заполнено тем, что уйдёт сейчас; очистили — пост
+  пойдёт без картинки. Так у прихода может быть одна афиша на неделю и другая на
+  выезд или на сбор.
+- **Подпись картинки** — уходит в `alt`: её видно там, где картинка не
+  загрузилась или её читает программа.
+- **Помимо напоминания и рассылки** в списке типов есть посты, объявленные
+  другими модулями: например, «Сбор на нужды» от модуля пожертвований. Список
+  приходит из ядра, поэтому установленный модуль добавляет свой вид поста сам, а
+  удалённый — убирает.
 - **Куда отправить** — все подключённые каналы или один выбранный; раньше кнопка
   всегда отправляла в Telegram, хотя стоит на странице всего постинга.
 - **Куда именно** — в канал (стену), в чат или в оба. Канал, не умеющий цель,
@@ -486,6 +496,27 @@ panel never shows an event the publication would drop.
 
 Правки действуют только на эту отправку: настройки модуля не меняются, а
 постоянные кнопки живут в разделе настроек постинга.
+
+### Пост о сборе на нужды · Needs appeal post
+
+Модуль пожертвований объявляет готовый вид поста: список нужд с суммами и
+пояснениями, способы помощи ссылками и кнопку на страницу пожертвований.
+Афиша задаётся в настройках модуля полем «Афиша для поста о сборе», а в панели
+её можно подменить для одного поста.
+
+Текст собирается по шаблону `{title}\n\n{body}\n\n{site}`; изменить его можно
+настройкой `template_post`, если она появится в схеме модуля.
+
+Реквизиты в пост не попадают: в социальной сети их читают с телефона, и
+двадцать цифр счёта оттуда никто не копирует. Для этого есть страница
+пожертвований, на неё и ведёт основная кнопка.
+
+The donations module declares a ready post kind: the needs list with amounts and
+notes, the ways to help as links, and a button to the donations page. The poster
+comes from the module setting "Poster for the appeal post" and can be replaced
+for a single post in the panel. Bank details never enter the post: nobody copies
+twenty digits of an account from a phone in a social network — the donations page
+exists for that, and the main button leads there.
 
 The `Message` tab builds the post with the same code as the publication and lets
 the owner edit it before sending. The post kind switches without a reload (both

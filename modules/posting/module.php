@@ -120,6 +120,19 @@ return [
                 'en' => 'Placeholders: {title}, {items}, {site}',
             ],
         ],
+        // Шаблон постов, объявленных другими модулями: сбор на нужды и подобные.
+        // Метки те же, что у рассылки, поэтому второй набор учить не нужно.
+        // The template for posts declared by other modules: a needs appeal and the
+        // like. The placeholders are the ones a digest uses, so there is no second
+        // set to learn.
+        'template_post' => [
+            'type' => 'textarea',
+            'label' => ['ru' => 'Шаблон поста из данных модуля', 'en' => 'Template for a module data post'],
+            'hint' => [
+                'ru' => 'Для постов, которые объявляют другие модули (например, сбор на нужды). Метки: {title}, {body}, {site}',
+                'en' => 'For posts declared by other modules (a needs appeal, for example). Placeholders: {title}, {body}, {site}',
+            ],
+        ],
 
         'min_lead_minutes' => [
             'type' => 'number',

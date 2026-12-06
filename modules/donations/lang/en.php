@@ -26,4 +26,7 @@ return [
     'donations.field.phone' => 'Phone',
     'donations.needs' => 'What we are raising for',
     'donations.needMore' => 'More about this fundraiser',
+    'donations.postTitle' => 'Support the parish',
+    'donations.postWays' => 'How to help:',
+    'donations.postButton' => 'Donate',
 ];

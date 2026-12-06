@@ -32,6 +32,11 @@ final class Posting
      */
     private const TEMPLATE_REMINDER = "{title}\n{date}, {time}\n{place}\n\n{description}";
     private const TEMPLATE_DIGEST = "{title}\n\n{items}";
+    // Пост из данных другого модуля: заголовок, тело, адрес сайта. Метки те же,
+    // что у рассылки, поэтому владельцу не нужно учить второй набор.
+    // A post built from another module's data: heading, body, site address. The
+    // placeholders are the ones a digest uses, so the owner learns no second set.
+    private const TEMPLATE_POST = "{title}\n\n{body}\n\n{site}";
 
     /**
      * Gap between the days of a digest: two blank lines.
@@ -115,6 +120,16 @@ final class Posting
     public static function preview(array $ctx, string $kind, array $options = []): ?array
     {
         $settings = self::settings();
+        // Виды постов, объявленные другими модулями: сбор на нужды и подобные.
+        // Постинг не знает, кто их объявляет, — список приходит из ядра, поэтому
+        // удалённый модуль уносит свой вид поста с собой, а в постинге не остаётся
+        // ни одной строки, знающей его имя.
+        // Post kinds declared by other modules: a needs appeal and the like. Posting
+        // does not know who declares them — the list comes from the core, so a removed
+        // module takes its post kind with it and no line here knows its name.
+        if ($kind !== 'reminder' && $kind !== 'digest') {
+            return self::custom($kind, $settings, $options);
+        }
         $events = array_values(array_filter(
             (array)($ctx['events'] ?? []),
             static fn(mixed $event): bool => is_array($event) && ($event['start'] ?? null) instanceof DateTimeImmutable
@@ -199,6 +214,90 @@ final class Posting
     }
 
     /**
+     * Every kind of post the panel can offer: the two built-in ones plus what modules
+     * declare. The panel builds its list from this, so it never holds a module name.
+     * Все виды постов, которые может предложить панель: два встроенных плюс то, что
+     * объявляют модули. Панель строит список отсюда и не держит ни одного имени модуля.
+     *
+     * @return array<string, string> kind => label
+     */
+    public static function postKinds(): array
+    {
+        $kinds = [
+            'reminder' => Lang::t('posting.kindReminder'),
+            'digest' => Lang::t('posting.kindDigest'),
+        ];
+        foreach (Modules::instance()->posts() as $id => $preset) {
+            $kinds[(string)$id] = (string)$preset['label'];
+        }
+        return $kinds;
+    }
+
+    /**
+     * A post built from another module's data — the parish needs, a notice.
+     * Пост из данных другого модуля: нужды общины, объявление.
+     *
+     * The data comes from the declaring module through the core: this method never reads
+     * that module's files and never names it. The preset returns a heading, a body, an
+     * optional link and an optional picture; the rendering, the template and the buttons
+     * stay here, so a custom post looks like any other.
+     * Данные приходят от объявившего модуля через ядро: этот метод не читает его файлы и
+     * не называет его. Пресет возвращает заголовок, тело, необязательную ссылку и
+     * необязательную картинку; сборка, шаблон и кнопки остаются здесь, поэтому свой пост
+     * выглядит как любой другой.
+     *
+     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>|null null when the module has nothing to publish
+     */
+    private static function custom(string $kind, array $settings, array $options): ?array
+    {
+        $presets = Modules::instance()->posts();
+        $preset = $presets[$kind] ?? null;
+        if (!is_array($preset)) {
+            return null;
+        }
+        // Сбой чужого модуля не должен ронять панель: он попадает в журнал, а
+        // предпросмотр честно сообщает, что показывать нечего.
+        // A failure inside a foreign module must not break the panel: it goes to the log
+        // and the preview honestly says there is nothing to show.
+        try {
+            $vars = ($preset['vars'])((array)($preset['context'] ?? []));
+        } catch (Throwable $e) {
+            Modules::instance()->log('posting: post kind ' . $kind . ' failed: ' . $e->getMessage());
+            return null;
+        }
+        if (!is_array($vars)) {
+            return null;
+        }
+        $title = trim((string)($vars['title'] ?? ''));
+        $body = trim((string)($vars['body'] ?? ''));
+        if ($title === '' && $body === '') {
+            return null;
+        }
+        $placeholders = [
+            'title' => $title,
+            'body' => $body,
+            'site' => self::site(),
+        ];
+        $template = self::template($settings, 'template_post', self::TEMPLATE_POST);
+        $url = trim((string)($vars['url'] ?? ''));
+        $message = [
+            'text' => self::plain($placeholders, $template),
+            'html' => self::html($placeholders, $template),
+            'url' => preg_match('~^https?://~i', $url) === 1 ? $url : self::site(),
+            'url_label' => trim((string)($vars['url_label'] ?? '')) ?: Lang::t('posting.more'),
+            // Свой пост — объявление вне расписания, поэтому кнопки у него только
+            // общие: календарная ссылка и «как добраться» здесь были бы не к месту.
+            // A custom post is an announcement outside the schedule, so it carries the
+            // shared buttons only: a calendar link and directions would be out of place.
+            'buttons' => array_slice(self::parseButtons((string)($settings['extra_buttons'] ?? '')), 0, self::MAX_BUTTONS),
+            'image' => trim((string)($vars['image'] ?? '')),
+        ];
+        return self::withOverrides($message, $options);
+    }
+
+    /**
      * Apply the panel's per-post edits to a built message.
      * Применяет правки панели к собранному сообщению.
      *
@@ -228,7 +327,51 @@ final class Posting
                 $message['url_label'] = mb_substr($label, 0, 64);
             }
         }
+        // Картинку тоже можно подменить для одного поста: у прихода одна афиша на
+        // неделю и другая на выезд. Пустое значение убирает картинку, поэтому ключ
+        // проверяется по наличию, а не по непустоте.
+        // The picture is editable for a single post too: a parish has one poster for the
+        // week and another for a trip. An empty value removes the picture, so the key is
+        // checked for presence rather than for being non-empty.
+        if (array_key_exists('image', $options)) {
+            $message['image'] = self::picture((string)$options['image']);
+        }
+        // Подпись к картинке: она уходит в alt и видна там, где картинка не
+        // загрузилась или её читает программа.
+        // A caption for the picture: it goes into alt and is seen where the picture did
+        // not load or is read by software.
+        $alt = trim((string)($options['image_alt'] ?? ''));
+        if ($alt !== '') {
+            $message['image_alt'] = mb_substr($alt, 0, 200);
+        }
         return $message;
+    }
+
+    /**
+     * A picture path from the panel: a file inside the site or an http(s) address.
+     * Путь к картинке из панели: файл внутри сайта или адрес http(s).
+     *
+     * A local path must exist and must not climb out of the site folder: the sender
+     * opens that path, and a careless entry would let it read anything the web user
+     * can read. ".." and a leading slash are therefore refused rather than guessed at.
+     * Локальный путь должен существовать и не выходить за папку сайта: отправитель
+     * открывает этот путь, и небрежная запись позволила бы прочитать всё, что доступно
+     * веб-пользователю. Поэтому «..» и ведущий слеш отклоняются, а не толкуются.
+     */
+    private static function picture(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+        if (preg_match('~^https?://~i', $value) === 1) {
+            return $value;
+        }
+        $value = ltrim($value, '/');
+        if ($value === '' || str_contains($value, '..')) {
+            return '';
+        }
+        return is_file(BASE_PATH . '/' . $value) ? $value : '';
     }
 
     /**

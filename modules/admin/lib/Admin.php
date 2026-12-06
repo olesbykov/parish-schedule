@@ -321,7 +321,13 @@ final class Admin
         // The kind comes from the form: it used to be hard-wired to "reminder", so a
         // digest chosen in the preview went out as a single-event reminder.
         $kind = (string)($_POST['kind'] ?? 'reminder');
-        if ($kind !== 'digest') {
+        // Список берётся из постинга, а не из двух зашитых значений: иначе пост,
+        // объявленный модулем пожертвований, при отправке превращался бы в
+        // напоминание о событии.
+        // The list comes from posting rather than from two hard-wired values:
+        // otherwise a post declared by the donations module would turn into an event
+        // reminder on send.
+        if (!isset(Posting::postKinds()[$kind])) {
             $kind = 'reminder';
         }
         $eventId = (string)($_POST['event'] ?? '');
@@ -344,6 +350,15 @@ final class Admin
         $postLabel = trim((string)($_POST['post_url_label'] ?? ''));
         if ($postLabel !== '') {
             $options['url_label'] = $postLabel;
+        }
+        // Картинка идёт с постом ровно в том виде, в каком её показал предпросмотр.
+        // The picture goes with the post exactly as the preview showed it.
+        if (isset($_POST['post_image']) && is_string($_POST['post_image'])) {
+            $options['image'] = $_POST['post_image'];
+        }
+        $postImageAlt = trim((string)($_POST['post_image_alt'] ?? ''));
+        if ($postImageAlt !== '') {
+            $options['image_alt'] = $postImageAlt;
         }
 
         $message = Posting::preview($ctx, $kind, $options);
@@ -480,12 +495,20 @@ final class Admin
         $selected = (string)($_GET['event'] ?? ($events[0]['uid'] ?? ''));
         $hours = max(1, (int)($_GET['hours'] ?? 24));
         $days = max(1, min(31, (int)($_GET['days'] ?? 7)));
+
+        require_once BASE_PATH . '/modules/posting/lib/Posting.php';
+        // Виды постов приходят из постинга: два встроенных плюс те, что объявляют
+        // другие модули. Панель не держит список у себя, поэтому новый модуль
+        // появляется в форме сам, а удалённый — исчезает.
+        // Kinds come from posting: two built-in plus the ones other modules declare.
+        // The panel keeps no list of its own, so a new module shows up in the form by
+        // itself and a removed one disappears.
+        $kinds = Posting::postKinds();
         $kind = (string)($_GET['kind'] ?? 'reminder');
-        if ($kind !== 'digest') {
+        if (!isset($kinds[$kind])) {
             $kind = 'reminder';
         }
 
-        require_once BASE_PATH . '/modules/posting/lib/Posting.php';
         $options = ['event' => $selected, 'hours' => $hours, 'days' => $days];
         // Правку кнопок и ссылки форма присылает вместе с остальными параметрами:
         // «Показать» пересобирает пост уже с ними, поэтому в предпросмотре видно
@@ -504,6 +527,19 @@ final class Admin
         $postLabel = trim((string)($_GET['post_url_label'] ?? ''));
         if ($postLabel !== '') {
             $options['url_label'] = $postLabel;
+        }
+        // Картинка и подпись к ней правятся для одного поста так же, как кнопки.
+        // Ключ проверяется по наличию, а не по непустоте: очищенное поле должно
+        // убрать картинку, иначе «что видно, то и уйдёт» перестаёт быть правдой.
+        // The picture and its caption are edited for one post like the buttons. The key
+        // is checked for presence rather than for being non-empty: a cleared field must
+        // remove the picture, or "what you see is what is sent" stops being true.
+        if (isset($_GET['post_image']) && is_string($_GET['post_image'])) {
+            $options['image'] = $_GET['post_image'];
+        }
+        $postImageAlt = trim((string)($_GET['post_image_alt'] ?? ''));
+        if ($postImageAlt !== '') {
+            $options['image_alt'] = $postImageAlt;
         }
 
         $message = Posting::preview($ctx, $kind, $options);
@@ -528,6 +564,13 @@ final class Admin
             'buttons' => $message === null ? '' : Posting::buttonsToText((array)($message['buttons'] ?? [])),
             'post_url' => $message === null ? '' : (string)($message['url'] ?? ''),
             'post_url_label' => $message === null ? '' : (string)($message['url_label'] ?? ''),
+            // Список видов поста и текущая картинка: форма строится по ним, а не
+            // по зашитым в шаблон двум вариантам.
+            // The list of post kinds and the current picture: the form is built from
+            // them rather than from two variants hard-wired in the template.
+            'kinds' => $kinds,
+            'post_image' => $message === null ? '' : (string)($message['image'] ?? ''),
+            'post_image_alt' => $message === null ? '' : (string)($message['image_alt'] ?? ''),
             'channels' => $channels,
             'channel' => (string)($_GET['channel'] ?? ''),
             'target' => (string)($_GET['target'] ?? 'channel'),

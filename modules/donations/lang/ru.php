@@ -42,4 +42,7 @@ return [
     'donations.field.phone' => 'Телефон',
     'donations.needs' => 'На что собираем',
     'donations.needMore' => 'Подробнее о сборе',
+    'donations.postTitle' => 'Поддержите общину',
+    'donations.postWays' => 'Как помочь:',
+    'donations.postButton' => 'Пожертвовать',
 ];

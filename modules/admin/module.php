@@ -20,7 +20,7 @@ require_once __DIR__ . '/lib/Admin.php';
 return [
     'id' => 'admin',
     'contract' => 1,
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'name' => ['ru' => 'Панель управления', 'en' => 'Control panel'],
     'settings_file' => 'config.php',
     'needs' => [],

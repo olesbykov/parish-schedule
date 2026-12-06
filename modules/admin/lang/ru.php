@@ -92,6 +92,9 @@ return [
     'admin.prev.buttons_edit' => 'Кнопки этого поста',
     'admin.prev.url' => 'Ссылка поста',
     'admin.prev.url_label' => 'Подпись кнопки',
+    'admin.prev.image' => 'Картинка поста',
+    'admin.prev.image_hint' => 'Путь к файлу внутри сайта (например data/img-posts/poster.jpg) или адрес http(s). Пусто — без картинки.',
+    'admin.prev.image_alt' => 'Подпись картинки',
 
     'admin.send.channel' => 'Куда отправить',
     'admin.send.all' => 'Во все подключённые',

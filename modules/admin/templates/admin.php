@@ -191,8 +191,15 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                 <div class="field">
                     <label class="field-label" for="kind"><?= Lang::t('admin.prev.kind') ?></label>
                     <select id="kind" name="kind" data-kind>
-                        <option value="reminder"<?= $kind === 'reminder' ? ' selected' : '' ?>><?= Lang::t('admin.prev.reminder') ?></option>
-                        <option value="digest"<?= $kind === 'digest' ? ' selected' : '' ?>><?= Lang::t('admin.prev.digest') ?></option>
+                        <?php // Список приходит из постинга: два встроенных вида плюс те,
+                              // что объявляют другие модули. Шаблон не знает ни одного
+                              // имени модуля, поэтому новый вид появляется сам.
+                              // The list comes from posting: two built-in kinds plus the
+                              // ones other modules declare. The template knows no module
+                              // name, so a new kind appears by itself. ?>
+                        <?php foreach ((array)($kinds ?? []) as $kindId => $kindLabel): ?>
+                            <option value="<?= htmlspecialchars((string)$kindId, ENT_QUOTES) ?>"<?= (string)$kind === (string)$kindId ? ' selected' : '' ?>><?= htmlspecialchars((string)$kindLabel, ENT_QUOTES) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <?php // Обе группы полей всегда в разметке, видимость переключает
@@ -240,6 +247,21 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <label class="field-label" for="post_url"><?= Lang::t('admin.prev.url') ?></label>
                     <input type="url" id="post_url" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
                 </div>
+                <?php // Картинка и её подпись правятся для одного поста: у прихода одна
+                      // афиша на неделю и другая на выезд или на сбор. Очищенное поле
+                      // убирает картинку, поэтому отправка не расходится с предпросмотром.
+                      // The picture and its caption are edited for one post: a parish has
+                      // one poster for the week and another for a trip or an appeal. A
+                      // cleared field removes the picture, so the send matches the preview. ?>
+                <div class="field field-grow">
+                    <label class="field-label" for="post_image"><?= Lang::t('admin.prev.image') ?></label>
+                    <input type="text" id="post_image" name="post_image" placeholder="data/img-posts/poster.jpg" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
+                    <span class="field-hint"><?= Lang::t('admin.prev.image_hint') ?></span>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="post_image_alt"><?= Lang::t('admin.prev.image_alt') ?></label>
+                    <input type="text" id="post_image_alt" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
+                </div>
                 <button type="submit" class="admin-btn"><?= Lang::t('admin.prev.build') ?></button>
             </form>
 
@@ -270,6 +292,15 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                         <a href="<?= htmlspecialchars((string)$message['url'], ENT_QUOTES) ?>" target="_blank" rel="noopener"><?= htmlspecialchars((string)$message['url'], ENT_QUOTES) ?></a>
                     </p>
                 <?php endif; ?>
+                <?php // Картинка, которая уйдёт с постом: путь виден, чтобы опечатку в имени
+                      // файла замечали до отправки, а не после.
+                      // The picture that goes with the post: the path is shown so a typo in
+                      // a file name is noticed before sending, not after. ?>
+                <?php if ((string)($message['image'] ?? '') !== ''): ?>
+                    <p class="admin-muted"><?= Lang::t('admin.prev.image') ?>:
+                        <code><?= htmlspecialchars((string)$message['image'], ENT_QUOTES) ?></code>
+                    </p>
+                <?php endif; ?>
 
                 <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>" class="admin-form admin-form-row" data-send-form
                       onsubmit="return confirm('<?= Lang::t('admin.prev.send_confirm') ?>');">
@@ -288,6 +319,8 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
                     <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
                     <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
+                    <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
                     <?php // Куда отправлять: раньше кнопка всегда отправляла в Telegram,
                           // хотя стояла на странице всего постинга, и в ВК не уходило
                           // ничего. Теперь канал и цель выбираются явно.

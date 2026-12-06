@@ -11,4 +11,6 @@ return [
     'posting.schedule' => 'Schedule',
     'posting.btn.directions' => 'Directions',
     'posting.btn.calendar' => 'Add to calendar',
+    'posting.kindReminder' => 'Event reminder',
+    'posting.kindDigest' => 'Schedule for several days',
 ];

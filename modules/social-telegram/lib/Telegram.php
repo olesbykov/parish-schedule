@@ -129,7 +129,7 @@ final class Telegram
             $photoUrl = $image !== null ? self::imageUrl($image) : $imageLink;
             $richBody = self::richHtml(self::limit($text, 30000, $isHtml));
             if ($photoUrl !== null) {
-                $richBody = self::withPhoto($richBody, $photoUrl);
+                $richBody = self::withPhoto($richBody, $photoUrl, (string)($message['image_alt'] ?? ''));
             }
             $rich = self::call($token, 'sendRichMessage', [
                 'chat_id' => $to,
@@ -637,7 +637,7 @@ final class Telegram
         ], $file !== null, $keyboard);
     }
 
-    private static function withPhoto(string $html, string $url): string
+    private static function withPhoto(string $html, string $url, string $alt = ''): string
     {
         // Тег обязательно самозакрывающийся: <img src="…"/> API превращает в блок
         // photo, а <img src="…"> без слеша выбрасывает, и сообщение выходит без
@@ -647,7 +647,9 @@ final class Telegram
         // block and drops <img src="…"> without the slash, so the message comes out
         // without a picture. <photo>URL</photo> does not work at all — it becomes a
         // link inside a paragraph, which is what the channel showed.
-        $photo = '<img src="' . htmlspecialchars($url, ENT_QUOTES) . '"/>';
+        $photo = '<img src="' . htmlspecialchars($url, ENT_QUOTES) . '"'
+            . ($alt !== '' ? ' alt="' . htmlspecialchars($alt, ENT_QUOTES) . '"' : '')
+            . '/>';
         if (preg_match('~^(<h[1-6]\b.*?</h[1-6]>)~is', $html, $match) === 1) {
             return $match[1] . $photo . substr($html, strlen($match[1]));
         }

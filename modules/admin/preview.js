@@ -51,7 +51,7 @@
     // совпадать с тем, что владелец видит в предпросмотре.
     // The fields the send form repeats as hidden inputs: their values must match
     // what the owner sees in the preview.
-    var names = ['kind', 'event', 'hours', 'days', 'buttons', 'post_url', 'post_url_label'];
+    var names = ['kind', 'event', 'hours', 'days', 'buttons', 'post_url', 'post_url_label', 'post_image', 'post_image_alt'];
 
     function sync() {
         names.forEach(function (name) {

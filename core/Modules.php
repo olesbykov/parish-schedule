@@ -194,6 +194,47 @@ final class Modules
     }
 
     /**
+     * Ready-made post kinds contributed by modules, keyed by kind.
+     * Готовые виды постов, которые объявляют модули, по имени вида.
+     *
+     * A module that owns data worth publishing — the parish needs, a notice — declares
+     * it here instead of making the posting module know its name. Posting asks the core
+     * for the list and renders whatever it finds: remove the donating module and its
+     * post kind disappears from the panel without a line of code changing.
+     * Модуль, у которого есть данные для публикации — нужды общины, объявление —
+     * объявляет их здесь, вместо того чтобы модуль постинга знал его имя. Постинг
+     * спрашивает список у ядра и рисует то, что нашёл: удалили модуль пожертвований —
+     * его вид поста исчез из панели, и ни одна строка кода не изменилась.
+     *
+     * The callback receives the OWNER module's context, so it reads its own settings
+     * and never somebody else's data through the core.
+     * Замыкание получает контекст модуля-владельца, поэтому читает свои настройки и
+     * никогда — чужие данные через ядро.
+     *
+     * @return array<string, array{id: string, module: string, label: string, vars: callable, context: array<string, mixed>}>
+     */
+    public function posts(): array
+    {
+        $posts = [];
+        foreach ($this->manifests as $id => $manifest) {
+            foreach ((array)($manifest['posts'] ?? []) as $kind => $post) {
+                if (!is_array($post) || !is_callable($post['vars'] ?? null)) {
+                    continue;
+                }
+                $label = $post['label'] ?? $kind;
+                $posts[(string)$kind] = [
+                    'id' => (string)$kind,
+                    'module' => (string)$id,
+                    'label' => is_array($label) ? Lang::pick($label) : (string)$label,
+                    'vars' => $post['vars'],
+                    'context' => $this->moduleContext($manifest),
+                ];
+            }
+        }
+        return $posts;
+    }
+
+    /**
      * Background jobs declared by modules, keyed by task name.
      * Фоновые задачи, объявленные модулями, по имени задачи.
      *

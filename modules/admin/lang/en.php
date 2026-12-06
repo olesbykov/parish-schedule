@@ -92,6 +92,9 @@ return [
     'admin.prev.buttons_edit' => 'Buttons of this post',
     'admin.prev.url' => 'Main link',
     'admin.prev.url_label' => 'Button caption',
+    'admin.prev.image' => 'Post picture',
+    'admin.prev.image_hint' => 'A file path inside the site (for example data/img-posts/poster.jpg) or an http(s) address. Empty means no picture.',
+    'admin.prev.image_alt' => 'Picture caption',
 
     'admin.send.channel' => 'Where to send',
     'admin.send.all' => 'To every configured one',

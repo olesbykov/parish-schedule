@@ -26,7 +26,7 @@ return [
     'contract' => 1,
     // Версия самого модуля: входит в ключ кеша, поэтому обновление кода сбрасывает фрагмент.
     // The module's own version: part of the cache key, so updated code rebuilds the fragment.
-    'version' => '1.3.0',
+    'version' => '1.4.0',
     'name' => ['ru' => 'Пожертвования', 'en' => 'Donations'],
     // Настройки лежат рядом с модулем и не попадают в репозиторий.
     // Settings live next to the module and are not committed.
@@ -35,6 +35,101 @@ return [
     // Донаты меняются редко, а календарь их не касается: пять минут — разумный срок.
     // Donation details change rarely and the feed does not affect them: five minutes is sane.
     'ttl' => 300,
+
+    /*
+     * Готовые посты для панели постинга. Модуль объявляет их сам, поэтому модуль
+     * постинга не знает его имени: удалили эту папку — вид поста исчез из панели.
+     * Ready-made posts for the posting panel. A module declares them itself, so the
+     * posting module does not know its name: remove this folder and the post kind
+     * disappears from the panel.
+     *
+     * Замыкание получает контекст этого модуля, то есть свои же настройки: чужие
+     * данные оно не читает.
+     * The closure gets this module's context, that is its own settings: it reads no
+     * foreign data.
+     */
+    'posts' => [
+        'donations' => [
+            'label' => ['ru' => 'Сбор на нужды', 'en' => 'Needs appeal'],
+            'vars' => static function (array $ctx): ?array {
+                $settings = (array)($ctx['settings'] ?? []);
+                $needs = array_values(array_filter((array)($settings['needs'] ?? []), 'is_array'));
+                $ways = array_values(array_filter((array)($settings['ways'] ?? []), 'is_array'));
+
+                $lines = [];
+                foreach ($needs as $need) {
+                    $title = trim((string)($need['title'] ?? ''));
+                    if ($title === '') {
+                        continue;
+                    }
+                    $amount = trim((string)($need['amount'] ?? ''));
+                    $lines[] = '• ' . $title . ($amount !== '' ? ' — ' . $amount : '');
+                    $note = trim((string)($need['note'] ?? ''));
+                    if ($note !== '') {
+                        $lines[] = '  ' . $note;
+                    }
+                }
+
+                // Способы оплаты попадают в пост только ссылками: реквизиты в
+                // социальной сети читают с телефона, и копировать оттуда двадцать
+                // цифр счёта никто не станет.
+                // Payment ways reach the post as links only: bank details are read
+                // from a phone in a social network, and nobody copies twenty digits
+                // of an account from there.
+                $links = [];
+                foreach ($ways as $way) {
+                    $value = trim((string)($way['value'] ?? ''));
+                    if (preg_match('~^https?://~i', $value) !== 1) {
+                        continue;
+                    }
+                    $kind = $way['kind'] ?? '';
+                    $kind = is_array($kind) ? Lang::pick($kind) : trim((string)$kind);
+                    $links[] = '• ' . ($kind !== '' ? $kind . ': ' : '') . $value;
+                }
+                if ($links !== []) {
+                    $lines[] = '';
+                    $lines[] = Lang::t('donations.postWays');
+                    $lines = array_merge($lines, $links);
+                }
+
+                if ($lines === []) {
+                    return null;
+                }
+
+                // Адрес страницы пожертвований: SITE_URL знает домен и подпапку, а
+                // корень сайта — путь внутри неё. Если SITE_URL уже содержит этот
+                // путь, второй раз он не добавляется.
+                // The donations page address: SITE_URL knows the domain and a
+                // subfolder, the site root knows the path inside it. When SITE_URL
+                // already ends with that path it is not added twice.
+                $base = rtrim(trim(Config::string('SITE_URL')), '/');
+                // SITE_URL может быть пустым — тогда схема и хост берутся из
+                // запроса. Кнопка без адреса хуже отсутствующей кнопки: пост
+                // остался бы без ссылки на сбор.
+                // SITE_URL may be empty — then the scheme and host come from the
+                // request. A button without an address is worse than no button: the
+                // post would end up without a link to the fundraiser.
+                if ($base === '') {
+                    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                    $host = (string)preg_replace('~[^A-Za-z0-9.\-:\[\]]~', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+                    $base = $host !== '' ? $scheme . '://' . $host : '';
+                }
+                $root = rtrim(Request::root(), '/');
+                if ($root !== '' && str_ends_with($base, $root)) {
+                    $base = substr($base, 0, -strlen($root));
+                }
+                $url = $base . $root . '/?p=donations';
+
+                return [
+                    'title' => Lang::t('donations.postTitle'),
+                    'body' => implode("\n", $lines),
+                    'url' => $url,
+                    'url_label' => Lang::t('donations.postButton'),
+                    'image' => trim((string)($settings['post_image'] ?? '')),
+                ];
+            },
+        ],
+    ],
 
     /*
      * Схема настроек: по ней install.php и будущая админка рисуют поля сами, без кода
@@ -162,6 +257,18 @@ return [
                         'en' => 'Optional: a fundraising page or a post about it. Only http or https.',
                     ],
                 ],
+            ],
+        ],
+        // Афиша, которая идёт с постом о сборе. Пусто — пост уходит без картинки,
+        // и это нормально: текст со ссылкой тоже работает.
+        // The poster that goes with the appeal post. Empty means the post goes
+        // without a picture, which is fine: a text with a link works too.
+        'post_image' => [
+            'type' => 'text',
+            'label' => ['ru' => 'Афиша для поста о сборе', 'en' => 'Poster for the appeal post'],
+            'hint' => [
+                'ru' => 'Путь к файлу внутри сайта (например data/img-posts/sbor.jpg) или адрес http(s). Пусто — без картинки.',
+                'en' => 'A file path inside the site (for example data/img-posts/sbor.jpg) or an http(s) address. Empty means no picture.',
             ],
         ],
     ],

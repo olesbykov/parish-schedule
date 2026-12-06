@@ -254,6 +254,18 @@
     min-width: 0;
 }
 
+/* Атрибут hidden обязан побеждать display у поля: у авторского правила
+   специфичность выше браузерного "[hidden] { display: none }", и без этой строки
+   скрытые группы полей остаются на экране — именно поэтому переключение типа
+   поста «не работало», хотя скрипт менял атрибут.
+   The hidden attribute must beat the field's display: an author rule outweighs the
+   browser's "[hidden] { display: none }", and without this line the hidden field
+   groups stay on screen — which is why switching the post kind "did nothing"
+   although the script did set the attribute. */
+.admin [hidden] {
+    display: none !important;
+}
+
 .admin .field-small {
     max-width: 140px;
 }
@@ -270,7 +282,17 @@
     line-height: 1.45;
 }
 
+/* Типы полей перечислены явно: у input без совпадения по типу не остаётся ни
+   рамки, ни отступов, и поле выглядит сломанным. Поле «Ссылка поста» имеет
+   type="url" и раньше в этот список не попадало — отсюда пропавшие стили.
+   Input types are listed explicitly: an input whose type does not match keeps no
+   border and no padding, and the field looks broken. The "post link" field is
+   type="url" and used to fall outside this list, which is why its styles vanished. */
 .admin input[type="text"],
+.admin input[type="url"],
+.admin input[type="email"],
+.admin input[type="tel"],
+.admin input[type="search"],
 .admin input[type="password"],
 .admin input[type="number"],
 .admin select,
