@@ -388,6 +388,124 @@ The rich attempt with a picture is still made: one extra error in the report is
 cheaper than losing the layout should fetching by address ever work. Today the
 outcome is always the same — "sent as photo".
 
+#### Несколько картинок · Several pictures
+
+Пост несёт **список** картинок, а не одну. Порядок в списке — это порядок
+публикации: первая картинка несёт подпись, остальные идут следом.
+
+A post carries a **list** of pictures rather than one. The order in the list is
+the publishing order: the first picture carries the caption, the rest follow it.
+
+В панели список выглядит сеткой превью, и с ним можно делать всё, что нужно до
+отправки:
+
+| Что | Как |
+|---|---|
+| Понять, что уйдёт | превью каждой картинки, первая помечена плашкой |
+| Поменять порядок | стрелки ↑ ↓ |
+| Убрать лишнюю | × — загруженный файл стирается с диска |
+| Добавить с телефона или компьютера | выбор файла запускает загрузку **сразу**, спиннер показывает, что запрос пошёл |
+| Добавить путём или адресом | файл внутри сайта или `http(s)`-адрес |
+| Увидеть предел | счётчик `N / 10` |
+
+In the panel the list is a grid of previews, and everything needed before a send
+can be done right there:
+
+| What | How |
+|---|---|
+| See what will go out | a preview of every picture, the first one marked |
+| Change the order | the ↑ ↓ arrows |
+| Drop a picture | × — an uploaded file is deleted from disk |
+| Add from a phone or a computer | choosing a file starts the upload **at once**, a spinner shows the request is running |
+| Add by path or address | a file inside the site, or an `http(s)` address |
+| See the limit | the `N / 10` counter |
+
+**Telegram.** Одно фото уходит `sendPhoto` с подписью и кнопками. Две картинки и
+больше — **один альбом** `sendMediaGroup`, подпись на первой.
+
+Альбом не принимает кнопок: `sendMediaGroup` молча игнорирует `reply_markup`
+(ответ `ok`, кнопок нет), и добавить их потом через `editMessageReplyMarkup`
+нельзя — проверено запросами к живому API. Раньше из-за этого первое фото уходило
+отдельным сообщением с кнопками, а остальные альбомом, и при двух картинках
+выходило два поста там, где владелец ждал один альбом.
+
+Теперь картинки остаются вместе, а кнопки уходят коротким сообщением «Ссылки»
+сразу после (`telegram.links`). Если альбом всё же отклонят, работает откат:
+первое фото с подписью и кнопками, остальные следом — пост не теряет ни
+картинок, ни кнопок.
+
+**Telegram.** One photo goes as `sendPhoto` with the caption and the buttons. Two
+pictures or more become **one album** (`sendMediaGroup`), the caption on the
+first.
+
+An album takes no buttons: `sendMediaGroup` silently ignores `reply_markup` (the
+answer is `ok`, the buttons are absent), and `editMessageReplyMarkup` cannot add
+them afterwards — checked against the live API. This is why the first photo used
+to go as a separate message with the buttons and the rest as an album, which with
+two pictures produced two posts where the owner expected one album.
+
+Pictures now stay together while the buttons go as a short "Links" message right
+after (`telegram.links`). If an album is rejected anyway, the fallback applies:
+the first photo with the caption and the buttons, the rest following it — the
+post loses neither pictures nor buttons.
+
+**ВКонтакте.** В беседу прикрепляется до десяти вложений, на стену — столько же.
+
+Ключ сообщества не может загрузить фото **для стены** напрямую:
+`photos.getWallUploadServer` отвечает ошибкой 27, `docs.getWallUploadServer` —
+ошибкой 15. Поэтому файл загружается сервером **беседы**
+(`photos.getMessagesUploadServer` → `photos.saveMessagesPhoto`), а полученный
+`photo<owner>_<id>` прикрепляется и к записи на стене (`wall.post` с
+`attachments`), и к сообщению в беседе (`messages.send` с `attachment`).
+
+ВК иногда отклоняет загрузки, идущие подряд, поэтому между ними пауза 300 мс, а
+неудача одной картинки не отменяет остальные: пост уходит с теми, что удалось
+приложить, причина остаётся в отчёте.
+
+**VKontakte.** Up to ten attachments reach the community chat, and as many the
+community wall.
+
+A community key cannot upload a photo **for the wall** directly:
+`photos.getWallUploadServer` answers error 27 and `docs.getWallUploadServer`
+error 15. The file is therefore uploaded through the **chat** server
+(`photos.getMessagesUploadServer` → `photos.saveMessagesPhoto`), and the
+resulting `photo<owner>_<id>` is attached both to a wall post (`wall.post` with
+`attachments`) and to a chat message (`messages.send` with `attachment`).
+
+VK sometimes rejects back-to-back uploads, so there is a 300 ms pause between
+them and a failed picture does not cancel the rest: the post goes out with what
+could be attached, and the reason stays in the report.
+
+**Что происходит с загруженными файлами:**
+
+| Ситуация | Что с файлом |
+|---|---|
+| Разовый пост опубликован | файл **удаляется сразу после успешной отправки** |
+| Отправка прошла частично | файлы остаются, чтобы можно было повторить |
+| Загрузили новую вместо прежней | прежняя удаляется при загрузке |
+| Нажали × в списке | удаляется |
+| Афиша из настроек модуля (общая или по событиям) | **не удаляется никогда** — ею пользуется каждая следующая публикация |
+| Загрузили и не отправили | живёт неделю, потом вычищается при следующей загрузке |
+
+**What happens to uploaded files:**
+
+| Case | What happens |
+|---|---|
+| A one-off post is published | the file is **deleted right after a successful send** |
+| The send went only partly | the files stay, so the send can be repeated |
+| A new picture replaces the old one | the old file is deleted on upload |
+| The × in the list is pressed | the file is deleted |
+| A poster from the module settings (shared or per event) | **never deleted** — every following publication uses it |
+| Uploaded but never sent | lives for a week, then removed on the next upload |
+
+Загруженное имя генерирует движок (`20261206-…jpg`), расширение берётся из
+проверенного содержимого (`getimagesize`), поэтому переименованный скрипт в
+`.jpg` отклоняется. Предел размера — `POSTER_MAX_KB`, по умолчанию 5 МБ.
+
+The engine generates the uploaded name (`20261206-…jpg`) and takes the extension
+from the checked content (`getimagesize`), so a script renamed to `.jpg` is
+refused. The size limit is `POSTER_MAX_KB`, 5 MB by default.
+
 ### 4.5 Кнопки под постом · Buttons under the post
 
 Кнопка «Подробнее» на страницу события добавляется всегда. Остальные задаёт
@@ -479,17 +597,20 @@ panel never shows an event the publication would drop.
   предпросмотр обещает ровно то, что отправится.
 - **Ссылка поста** и **подпись кнопки** — правка основной кнопки для одного
   поста (например, форма записи на выезд).
-- **Картинка поста** — путь к файлу внутри сайта (`data/img-posts/poster.jpg`)
-  или адрес `http(s)`. Поле заполнено тем, что уйдёт сейчас; очистили — пост
-  пойдёт без картинки. Так у прихода может быть одна афиша на неделю и другая на
-  выезд или на сбор.
+- **Картинки поста** — список, а не одно поле: каждая картинка видна превью,
+  порядок задаёт порядок публикации, первая несёт подпись. Пути внутри сайта
+  (`data/img-posts/poster.jpg`) и адреса `http(s)` можно смешивать; стрелки ↑ ↓
+  меняют порядок, × убирает картинку из поста. Список заполнен тем, что уйдёт
+  сейчас; очистили — пост пойдёт без картинок. Так у прихода может быть одна
+  афиша на неделю, другая на выезд и третья на сбор.
 - **Загрузить картинку с устройства** — отдельная форма под предпросмотром,
   потому что форма предпросмотра отправляется методом `GET` и файл принять не
-  может. Принимаются JPEG, PNG, WebP и GIF до 5 МБ; тип определяется по
-  содержимому (`getimagesize`), поэтому скрипт, переименованный в `.jpg`,
-  отклоняется, а имя файла придумывает движок. Параметры поста (тип, событие,
-  дни, кнопки, ссылка) переносятся скрытыми полями, так что после загрузки
-  открывается тот же пост с новой картинкой.
+  может. Загрузка начинается **сразу при выборе файла**, спиннер показывает, что
+  запрос пошёл, а кнопки на это время блокируются. Принимаются JPEG, PNG, WebP и
+  GIF до 5 МБ; тип определяется по содержимому (`getimagesize`), поэтому скрипт,
+  переименованный в `.jpg`, отклоняется, а имя файла придумывает движок.
+  Параметры поста (тип, событие, дни, кнопки, ссылка) переносятся скрытыми
+  полями, так что после загрузки открывается тот же пост с новой картинкой.
 
   Файл ложится в `modules/posting/uploads/` и **удаляется после успешной
   публикации**: отправка из панели разовая, повторять её нечем. При частичном
@@ -605,16 +726,20 @@ RSS-канал не требует ни токена, ни приложения,
 The RSS channel needs no token, no application and no admin rights: it writes a
 file and VK fetches it.
 
-Это ещё и устойчивее. Прямая публикация картинки на стену ВК упирается в
-ограничение API: загрузка фото токеном сообщества отвечает ошибкой `27`
-(`Group authorization failed`), тогда как текст уходит нормально. В беседу
-сообщества картинка загружается, но на стену — нет. Лента такой развилки не
-имеет — она просто описывает события, а картинку к записи прикладывает сам ВК.
+Это ещё и устойчивее. У прямой публикации картинки на стену ВК ограничение API:
+загрузка фото токеном сообщества через стеновой сервер отвечает ошибкой `27`
+(`Group authorization failed`). Модуль `social-vk` обходит это, загружая файл
+сервером беседы, — но обход целиком держится на ключе сообщества и его правах:
+ушёл администратор или отозвали ключ, и картинка перестала прикрепляться. Лента
+такой развилки не имеет — она просто описывает события, а картинку к записи
+прикладывает сам ВК.
 
-It is also more durable. Posting a picture to the VK wall directly hits an API
-limit: the photo upload with a community token answers error `27`
-(`Group authorization failed`), while the text goes through. A community chat does
-accept a picture, but the wall does not. A feed has no such fork — it simply
+It is also more durable. Direct picture posting to the VK wall has an API limit:
+the photo upload with a community token through the wall server answers error `27`
+(`Group authorization failed`). The `social-vk` module works around it by
+uploading the file through the chat server — but the workaround rests entirely on
+the community key and its rights: let the administrator go or the key be revoked,
+and the picture stops being attached. A feed has no such fork — it simply
 describes the events, and VK itself attaches the picture to the post.
 
 ### 6.2 Настройка ленты · Configuring the feed
