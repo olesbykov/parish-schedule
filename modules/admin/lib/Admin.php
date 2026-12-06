@@ -631,8 +631,21 @@ final class Admin
         // will not repeat, so the picture uploaded for it is no longer needed. Shared
         // posters from the module settings stay: every next publication uses them.
         // After a partial failure the file stays, because the owner will retry.
-        if ($ok && $sent > 0 && isset($options['image']) && is_string($options['image'])) {
-            if (Posting::removeUpload($options['image'])) {
+        //
+        // Удаляются все картинки, загруженные для этого поста, а не одна: пост
+        // разовый, и после отправки они больше не нужны. Общие афиши из настроек
+        // removeUpload не трогает — их проверяет isUploaded.
+        // Every picture uploaded for this post is dropped, not just one: the post
+        // happens once. Shared posters from the settings are left alone by
+        // removeUpload, which checks isUploaded.
+        if ($ok && $sent > 0) {
+            $removed = 0;
+            foreach ((array)($options['images'] ?? []) as $picture) {
+                if (is_string($picture) && Posting::removeUpload($picture)) {
+                    $removed++;
+                }
+            }
+            if ($removed > 0) {
                 $notes[] = Lang::t('admin.img.cleanup');
             }
         }
