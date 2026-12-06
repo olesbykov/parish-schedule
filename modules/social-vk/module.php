@@ -28,7 +28,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -67,7 +67,7 @@ return [
             'type' => 'bool',
             'label' => ['ru' => 'Ссылка в тексте', 'en' => 'Link in the text'],
             'hint' => [
-                'ru' => 'ВК не умеет кнопок, поэтому ссылка идёт строкой и превращается в карточку с заголовком и картинкой страницы события.',
+                'ru' => 'ВК не имеет кнопок, поэтому ссылка идёт строкой и превращается в карточку с заголовком и картинкой страницы события.',
                 'en' => 'VK has no buttons, so the link goes as a line and becomes a card with the title and picture of the event page.',
             ],
         ],
@@ -75,8 +75,8 @@ return [
             'type' => 'text',
             'label' => ['ru' => 'Беседа сообщества', 'en' => 'Community chat'],
             'hint' => [
-                'ru' => 'Peer ID беседы при сообществе: 2000000001 или просто 1. Пусто — постинг в беседу выключен. Картинку приложить нельзя, только текст со ссылками.',
-                'en' => 'Peer ID of the community chat: 2000000001 or just 1. Empty disables posting to the chat. No picture can be attached, text and links only.',
+                'ru' => 'Peer ID беседы при сообществе: 2000000001 или просто 1. Пусто — постинг в беседу выключен. В беседу прикладывается и картинка: она загружается и уходит вложением.',
+                'en' => 'Peer ID of the community chat: 2000000001 or just 1. Empty disables posting to the chat. A picture is attached to a chat message too: it is uploaded and sent as an attachment.',
             ],
         ],
         'replace' => [

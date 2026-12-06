@@ -77,8 +77,8 @@ return [
             'type' => 'bool',
             'label' => ['ru' => 'Оформленные сообщения', 'en' => 'Rich messages'],
             'hint' => [
-                'ru' => 'Заголовок, абзацы и списки вместо простого текста (Bot API 10.1 и новее). Не действует, когда к посту приложена картинка: подпись к фото блоков не принимает.',
-                'en' => 'A heading, paragraphs and lists instead of plain text (Bot API 10.1 and newer). Has no effect when a picture is attached: a photo caption takes no blocks.',
+                'ru' => 'Заголовок, абзацы и списки вместо простого текста (Bot API 10.1 и новее). С картинкой движок сначала пробует оформленное сообщение с картинкой внутри; если сервер его не примет, картинка уходит файлом с подписью — тогда оформление теряется, а картинка остаётся.',
+                'en' => 'A heading, paragraphs and lists instead of plain text (Bot API 10.1 and newer). With a picture the engine first tries a rich message carrying it inside; if the server refuses, the picture goes as a file with a caption — the layout is lost then, but the picture still arrives.',
             ],
         ],
         'disable_notification' => [

@@ -102,6 +102,37 @@ channel chat` — the most common reason for "nothing is published".
 The id starts with a minus. A channel usually gets `-100…`; a group is negative
 too. Dropping the minus gives `chat not found`.
 
+**Если `getUpdates` пуст.** Значит либо бот не получал сообщений, либо у него
+установлен webhook — при webhook Telegram отдаёт обновления туда, а не в
+`getUpdates`. Проверить: `https://api.telegram.org/bot<ТОКЕН>/getWebhookInfo`.
+Пустой `"url"` — webhook нет. Если поле занято чужим адресом, `getUpdates` будет
+пустым всегда, а в ответе видно и причину (`last_error_message`).
+
+**Чат-супергруппа.** У чата id тоже `-100…`, но веб-версия Telegram в адресной
+строке показывает только внутреннюю часть, без префикса `100`. Например, на
+экране видно `-5643749524`, а настоящий id — `-1005643749524`. Если взять число
+из адресной строки, Telegram ответит `chat not found`. Настоящий id всегда берут
+из `getUpdates` (поле `chat.id`) или из `getChat`.
+
+**Бот должен быть в чате.** Перед чтением id добавьте бота в чат участником —
+без этого `getChat` и отправка отвечают `chat not found`, даже если id верный.
+
+**If `getUpdates` is empty.** Either the bot has received nothing, or it has a
+webhook set: with a webhook Telegram delivers updates there and not to
+`getUpdates`. Check `https://api.telegram.org/bot<TOKEN>/getWebhookInfo`. An empty
+`"url"` means no webhook. If the field holds a foreign address, `getUpdates` stays
+empty forever, and `last_error_message` shows why.
+
+**A supergroup chat.** Its id is `-100…` as well, but the Telegram web version
+shows only the inner part in the address bar, without the `100` prefix. The screen
+may show `-5643749524` while the real id is `-1005643749524`. Taking the number
+from the address bar gives `chat not found`. The real id always comes from
+`getUpdates` (the `chat.id` field) or from `getChat`.
+
+**The bot must be in the chat.** Add the bot as a member before reading the id —
+otherwise both `getChat` and sending answer `chat not found`, even with the right
+id.
+
 ### Шаг 4. Зачем нужны два получателя · Why two destinations
 
 В настройках Telegram есть **канал** и **приходской чат**. Это разные адреса
@@ -123,6 +154,18 @@ different addresses for different audiences on purpose:
 Each can have its own replacements: the calendar says "Coordinator — Maria", the
 channel needs "Contact @maria", the chat needs the line removed.
 
+**Чат работает так же, как канал.** Проверено на живом чате (супергруппа):
+обычный текст, оформленное сообщение с заголовком и абзацами, картинка файлом
+(`sendPhoto`), картинка внутри оформленного сообщения и кнопка — всё доходит.
+Разницы в поведении между каналом и чатом нет: канал выбирает получателя по цели
+сообщения, а остальное делает один и тот же код.
+
+**A chat behaves exactly like a channel.** Checked on a live chat (a supergroup):
+plain text, a rich message with a heading and paragraphs, a picture sent as a file
+(`sendPhoto`), a picture inside a rich message and a button — all arrive. There is
+no difference between a channel and a chat: the channel picks the recipient by the
+message target, and the same code does the rest.
+
 ---
 
 ## 3. Настройки Telegram · Telegram settings
@@ -134,7 +177,8 @@ channel needs "Contact @maria", the chat needs the line removed.
 |---|---|
 | `token` | токен от BotFather |
 | `channel` | `@адрес` или `-100…` |
-| `chat` | необязательно, второй получатель |
+| `chat` | необязательно: id чата или супергруппы (`-100…`), куда идут сообщения с целью `chat` |
+| `rich` | отправлять оформленные сообщения: заголовок и абзацы вместо простыни текста |
 | `parse_mode` | `HTML`, `Markdown` или пусто (простой текст) |
 | `disable_notification` | публиковать без звука |
 | `replace` | список автозамен «что → на что», применяется к тексту |
@@ -377,7 +421,8 @@ different links.
 
 - принимаются только адреса `http://` и `https://`; строка `javascript:` или
   просто подпись без разделителя молча отбрасывается;
-- Telegram разрешает восемь кнопок, поэтому список обрезается на восьми;
+- движок ограничивает список восемью кнопками — это предел читаемости, а не
+  лимит Telegram: замерено, что API принимает и 64 ряда;
 - подпись длиннее 64 символов обрезается — это ограничение Telegram;
 - дополнительные кнопки идут по две в ряд под основной;
 - поле `Общие кнопки` оставлено для старых настроек: его содержимое добавляется
@@ -387,7 +432,8 @@ What to know:
 
 - only `http://` and `https://` addresses are taken; a `javascript:` line or a
   label without the separator is dropped silently;
-- Telegram allows eight buttons, so the list is cut at eight;
+- the engine caps the list at eight buttons — that is a readability limit, not a
+  Telegram one: measured, the API accepts 64 rows;
 - a label longer than 64 characters is cut — a Telegram limit;
 - extra buttons sit two per row under the main one;
 - the `Shared buttons` field stays for old settings: its content is added to both
@@ -458,15 +504,17 @@ RSS-канал не требует ни токена, ни приложения,
 The RSS channel needs no token, no application and no admin rights: it writes a
 file and VK fetches it.
 
-Это ещё и устойчивее. Прямая публикация картинки в ВК упирается в ограничение
-API: загрузка фото токеном сообщества у части сообществ отвечает ошибкой `27`
-(`Group authorization failed`), тогда как текст уходит нормально. Лента такой
-развилки не имеет — она просто описывает события.
+Это ещё и устойчивее. Прямая публикация картинки на стену ВК упирается в
+ограничение API: загрузка фото токеном сообщества отвечает ошибкой `27`
+(`Group authorization failed`), тогда как текст уходит нормально. В беседу
+сообщества картинка загружается, но на стену — нет. Лента такой развилки не
+имеет — она просто описывает события, а картинку к записи прикладывает сам ВК.
 
-It is also more durable. Posting a picture to VK directly hits an API limit: for
-some communities the photo upload with a community token answers error `27`
-(`Group authorization failed`), while the text goes through. A feed has no such
-fork — it simply describes the events.
+It is also more durable. Posting a picture to the VK wall directly hits an API
+limit: the photo upload with a community token answers error `27`
+(`Group authorization failed`), while the text goes through. A community chat does
+accept a picture, but the wall does not. A feed has no such fork — it simply
+describes the events, and VK itself attaches the picture to the post.
 
 ### 6.2 Настройка ленты · Configuring the feed
 
@@ -565,14 +613,17 @@ is resolved through the same `groups.getById`.
 | `wall.post` | работает, запись выходит от имени сообщества (`from_group=1`) · works, the post appears as the community |
 | `wall.get` | `27 Group authorization failed` — стену читать нельзя · the wall cannot be read |
 | `wall.delete` | `27` — удалить запись ключом сообщества нельзя · a post cannot be deleted |
-| `photos.getWallUploadServer` | `27` — картинку загрузить нельзя · a picture cannot be uploaded |
+| `photos.getWallUploadServer` | `27` — картинку для стены загрузить нельзя · a picture for the wall cannot be uploaded |
+| `photos.getMessagesUploadServer` | работает: картинку для беседы загрузить можно · works: a picture for the chat can be uploaded |
 
-Отсюда два следствия. Первое: **картинка к посту не прикладывается**, модуль
-честно пишет об этом в отчёт. Второе: **ссылку на пост лучше не терять** —
-удалить её потом можно только из интерфейса сообщества или ключом человека.
+Отсюда два следствия. Первое: **на стену картинка не прикладывается**, модуль
+честно пишет об этом в отчёт; в беседу картинка прикладывается — там другой
+метод загрузки. Второе: **ссылку на пост лучше не терять** — удалить её потом
+можно только из интерфейса сообщества или ключом человека.
 
-Two consequences follow. First: **a picture is not attached**, and the module
-says so plainly in its report. Second: **keep the post address** — it can only be
+Two consequences follow. First: **a picture is not attached on the wall**, and the
+module says so plainly in its report; a chat message does attach one, because it
+has its own upload method. Second: **keep the post address** — it can only be
 deleted later from the community interface or with a user key.
 
 **Почему это не мешает.** ВК строит карточку-превью по ссылке: в записи
@@ -594,11 +645,13 @@ better than a poster: it leads to the site.
   сообщество самого ключа;
 - `from_group` — публиковать от имени сообщества, а не владельца ключа;
 - `link_in_text` — добавлять ссылку на страницу события строкой;
+- `chat` — peer id беседы сообщества (`2000000001` или `1`); пусто — постинг в
+  беседу выключен;
 - `replace` — свои автозамены, независимые от телеграмных.
 
 **Module settings** (the panel or `modules/social-vk/config.php`): `token`,
-`owner_id`, `from_group`, `link_in_text` and `replace` — the same meaning as
-above.
+`owner_id`, `from_group`, `link_in_text`, `chat` and `replace` — the same meaning
+as above.
 
 **Кнопок в ВК нет**, поэтому дополнительные кнопки, заданные для Telegram,
 превращаются в строки «подпись: адрес». Так владелец задаёт их один раз, и они
@@ -621,9 +674,11 @@ community chat for the parish itself — the same split as Telegram.
 |---|---|
 | `wall.post` с `from_group=1` | работает |
 | `wall.get`, `wall.delete` | ошибка 27 — не удалить запись этим ключом |
-| `photos.getWallUploadServer` | ошибка 27 — картинку не загрузить |
+| `photos.getWallUploadServer` | ошибка 27 — картинку для стены не загрузить |
+| `photos.getMessagesUploadServer` | работает — картинку для беседы загрузить можно |
+| `photos.saveMessagesPhoto` | работает: возвращает фото с id |
 | `messages.getConversations` | работает: беседа сообщества видна |
-| `messages.send` в `peer_id` беседы | работает, текст и ссылки |
+| `messages.send` в `peer_id` беседы | работает, текст, ссылки и картинка вложением |
 | `messages.getHistory` | работает |
 | `channels.get`, `channels.getById` | ошибка 27 — канал только с ключом пользователя |
 
@@ -633,9 +688,11 @@ Measured with a community key (not from the docs):
 |---|---|
 | `wall.post` with `from_group=1` | works |
 | `wall.get`, `wall.delete` | error 27 — the key cannot delete a post |
-| `photos.getWallUploadServer` | error 27 — no picture upload |
+| `photos.getWallUploadServer` | error 27 — no picture upload for the wall |
+| `photos.getMessagesUploadServer` | works — a picture for the chat can be uploaded |
+| `photos.saveMessagesPhoto` | works: returns the photo with an id |
 | `messages.getConversations` | works: the community chat is listed |
-| `messages.send` to the chat `peer_id` | works, text and links |
+| `messages.send` to the chat `peer_id` | works: text, links and a picture as an attachment |
 | `messages.getHistory` | works |
 | `channels.get`, `channels.getById` | error 27 — channels need a user key |
 
@@ -647,11 +704,19 @@ The chat peer id is `2000000000 + local_id`, for example `2000000001`. The panel
 accepts both the full value and the short one (`1`); the short one is completed.
 An empty value switches posting to the chat off.
 
-Картинку в беседу приложить нельзя: загрузка фото по-прежнему требует ключа
-пользователя. Модуль пишет об этом в отчёт, а не молчит.
+Картинка в беседу прикладывается: движок получает адрес загрузки
+(`photos.getMessagesUploadServer`), кладёт файл, сохраняет его
+(`photos.saveMessagesPhoto`) и отправляет сообщение с `attachment`. Замерено:
+файл 755 КБ доходит до беседы. Адрес загрузки выдаётся заново на каждую попытку,
+и при отказе движок повторяет загрузку один раз — ВК изредка отклоняет первый
+запрос по только что выданному адресу.
 
-No picture can be attached to a chat message: photo upload still needs a user
-key. The module says so in the report instead of staying silent.
+A chat message does carry a picture: the engine asks for an upload address
+(`photos.getMessagesUploadServer`), puts the file there, saves it
+(`photos.saveMessagesPhoto`) and sends the message with an `attachment`. Measured:
+a 755 KB file reaches the chat. The upload address is issued anew for every
+attempt, and on refusal the engine retries once — VK occasionally rejects the
+first request to a freshly issued address.
 
 ---
 

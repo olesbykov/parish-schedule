@@ -190,7 +190,7 @@ text and the network change independently.
 |---|---|
 | `posting` | decides **what** and **when** to publish: reminders, a weekly digest, templates, buttons |
 | `social-telegram` | delivers a ready message to a channel and a parish chat |
-| `social-vk` | publishes the same message on a community wall; a community key can post text but cannot upload a picture, so the event page preview supplies it |
+| `social-vk` | publishes the same message on a community wall and in the community chat; a community key can post text to the wall (the event page preview supplies the picture) and can upload a picture into the chat |
 | `social-rss` | writes the schedule as a feed for services that import one (VK among them) |
 
 Reminders go out through `cron.php`, never during a page view; the HTTP form of
@@ -332,7 +332,7 @@ composer install
 |---|---|
 | `posting` | решает, **что** и **когда** публиковать: напоминания, недельная рассылка, шаблоны, кнопки |
 | `social-telegram` | доставляет готовое сообщение в канал и в приходской чат |
-| `social-vk` | публикует то же сообщение на стене сообщества; ключ сообщества умеет текст, но не загрузку картинки, поэтому картинку даёт превью страницы события |
+| `social-vk` | публикует то же сообщение на стене сообщества и в его беседе; ключ сообщества умеет текст на стену (картинку даёт превью страницы события) и загрузку картинки в беседу |
 | `social-rss` | пишет расписание лентой для сервисов, которые её импортируют (в том числе ВКонтакте) |
 
 Напоминания уходят через `cron.php`, а не во время просмотра страницы; адрес по

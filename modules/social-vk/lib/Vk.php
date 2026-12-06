@@ -16,16 +16,23 @@
  *    wall.post работает и принимает from_group, поэтому запись выходит от имени сообщества;
  *  - wall.delete, wall.get and photos.getWallUploadServer are refused with
  *    "Group authorization failed" (error 27): a community key cannot read the wall,
- *    delete a post or upload a picture. Those need a user key of a community admin.
+ *    delete a post or upload a picture for it. Those need a user key of a community admin.
  *    wall.delete, wall.get и photos.getWallUploadServer отклоняются с ошибкой 27
  *    «Group authorization failed»: ключ сообщества не может читать стену, удалять записи
- *    и загружать картинки. Для этого нужен ключ пользователя-администратора.
+ *    и загружать картинки для неё. Для этого нужен ключ пользователя-администратора.
+ *  - photos.getMessagesUploadServer DOES work with a community key, so a picture can be
+ *    attached to a message in the community chat: upload, save, then messages.send with
+ *    the attachment. Measured end to end — the picture arrived in the chat.
+ *    photos.getMessagesUploadServer с ключом сообщества РАБОТАЕТ, поэтому картинку можно
+ *    приложить к сообщению в беседе сообщества: загрузить, сохранить, затем messages.send
+ *    с attachment. Проверено целиком — картинка дошла до беседы.
  *
- * That is why the link goes into the text: VK builds a preview card from the page it
+ * On the wall the link goes into the text: VK builds a preview card from the page it
  * points at, so the post shows the title and the picture of the event page without an
- * upload at all.
- * Поэтому ссылка идёт в тексте: ВК сам строит карточку-превью по странице, на которую
+ * upload at all. In the chat the picture is uploaded and attached.
+ * На стене ссылка идёт в тексте: ВК сам строит карточку-превью по странице, на которую
  * она ведёт, и заголовок с картинкой страницы события появляются без всякой загрузки.
+ * В беседе картинка загружается и прикладывается.
  */
 declare(strict_types=1);
 
@@ -145,12 +152,16 @@ final class Vk
         $post = (int)($result['post_id'] ?? 0);
         $detail = 'wall.post sent' . ($post > 0 ? ' (post ' . $post . ')' : '');
 
-        // Картинка: ключ сообщества её загрузить не может (ошибка 27), поэтому
-        // честно пишем в отчёт, что она не приложена, а не молчим.
-        // A picture: a community key cannot upload one (error 27), so the report says
-        // plainly that it was left out instead of staying silent.
+        // Картинка на стене: ключ сообщества её загрузить не может (error 27 на
+        // photos.getWallUploadServer), поэтому честно пишем в отчёт, что она не
+        // приложена, а не молчим. В беседу картинка прикладывается — там другой
+        // метод загрузки (photos.getMessagesUploadServer).
+        // A picture on the wall: a community key cannot upload it (error 27 on
+        // photos.getWallUploadServer), so the report says plainly that it was left out
+        // instead of staying silent. A chat does attach pictures — it has its own
+        // upload method (photos.getMessagesUploadServer).
         if (trim((string)($message['image'] ?? '')) !== '') {
-            $detail .= '; picture skipped: a community key cannot upload photos';
+            $detail .= '; picture not attached on the wall: a community key cannot upload photos for it';
         }
         return ['ok' => true, 'detail' => $detail];
     }
@@ -167,11 +178,13 @@ final class Vk
      * Сообщение в беседу сообщества.
      *
      * Measured: a community key reads and writes this chat with messages.send,
-     * and messages.delete refuses only service messages. A picture cannot be
-     * attached — uploading still needs a user key (error 27).
+     * and messages.delete refuses only service messages. A picture CAN be attached:
+     * photos.getMessagesUploadServer works with a community key, so the file is
+     * uploaded, saved and sent as an attachment. Checked end to end.
      * Замерено: ключ сообщества читает и пишет эту беседу через messages.send,
-     * а messages.delete отказывает только на служебных сообщениях. Картинку
-     * приложить нельзя — загрузка по-прежнему требует ключа пользователя (ошибка 27).
+     * а messages.delete отказывает только на служебных сообщениях. Картинку приложить
+     * МОЖНО: photos.getMessagesUploadServer работает с ключом сообщества, поэтому файл
+     * загружается, сохраняется и уходит вложением. Проверено целиком.
      *
      * @param array<string, mixed> $message
      * @param array<string, mixed> $settings
@@ -244,15 +257,185 @@ final class Vk
             $fields['group_id'] = ltrim($owner, '-');
         }
 
+        // Картинка в беседу: ключ сообщества умеет загружать её для сообщений
+        // (photos.getMessagesUploadServer), поэтому файл загружается и уходит вложением.
+        // A picture into the chat: a community key can upload it for messages
+        // (photos.getMessagesUploadServer), so the file is uploaded and sent as an attachment.
+        $imageNote = '';
+        $image = self::imagePath((string)($message['image'] ?? ''));
+        if ($image !== null) {
+            if ($owner === '') {
+                $imageNote = '; picture not attached (community is unknown)';
+            } else {
+                $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
+                if (!empty($upload['ok'])) {
+                    $fields['attachment'] = $upload['attachment'];
+                } else {
+                    // Картинка не приложилась (формат, размер, права) — текст важнее,
+                    // поэтому сообщение всё равно уходит, а причина попадает в отчёт.
+                    // The picture did not attach (format, size, rights) — the text matters
+                    // more, so the message still goes and the reason lands in the report.
+                    $imageNote = '; picture not attached (' . $upload['detail'] . ')';
+                }
+            }
+        }
+
         $result = self::call('messages.send', $fields, $token);
         if (empty($result['ok'])) {
             return $result;
         }
-        $detail = 'messages.send sent to chat ' . $peer;
-        if (trim((string)($message['image'] ?? '')) !== '') {
-            $detail .= '; picture skipped: a community key cannot upload photos';
+        return ['ok' => true, 'detail' => 'messages.send sent to chat ' . $peer . $imageNote];
+    }
+
+    /**
+     * An image file inside the project, or null.
+     * Файл картинки внутри проекта или null.
+     *
+     * Only a file inside the project is accepted: an arbitrary path from a settings file
+     * would let a careless edit read anything the web user can read.
+     * Принимается только файл внутри проекта: произвольный путь из файла настроек позволил
+     * бы небрежной правкой прочитать всё, что доступно веб-пользователю.
+     */
+    private static function imagePath(string $path): ?string
+    {
+        $path = trim($path);
+        if ($path === '' || preg_match('~^https?://~i', $path) === 1) {
+            return null;
         }
-        return ['ok' => true, 'detail' => $detail];
+        $full = str_starts_with($path, '/') ? $path : BASE_PATH . '/' . $path;
+        $real = realpath($full);
+        $root = realpath(BASE_PATH);
+        if ($real === false || $root === false || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+        return is_file($real) ? $real : null;
+    }
+
+    /**
+     * Upload a picture for a chat message: three calls, then an attachment string.
+     * Загружает картинку для сообщения в беседе: три вызова, затем строка вложения.
+     *
+     * The order is fixed by VK: ask for an upload address, put the file there, then save
+     * what came back. Only after saving does VK know the photo and give it an id.
+     * Порядок задан ВК: получить адрес загрузки, отправить туда файл, затем сохранить
+     * ответ. Только после сохранения у ВК появляется фото с идентификатором.
+     *
+     * @return array{ok: bool, attachment: string, detail: string}
+     */
+    private static function uploadMessagePhoto(string $path, string $groupId, string $token): array
+    {
+        // Замерено: ВК изредка отклоняет первую загрузку по только что выданному адресу,
+        // а повтор с новым адресом проходит. Поэтому одна повторная попытка — иначе
+        // разовый сбой оставил бы пост без картинки.
+        // Measured: VK occasionally refuses the first upload to a freshly issued address,
+        // while a retry with a new address goes through. One retry is made, so a one-off
+        // failure does not leave the post without its picture.
+        $last = ['ok' => false, 'attachment' => '', 'detail' => 'upload not attempted'];
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $last = self::uploadMessagePhotoOnce($path, $groupId, $token);
+            if (!empty($last['ok'])) {
+                return $last;
+            }
+        }
+        return $last;
+    }
+
+    /**
+     * One upload attempt: ask for an address, put the file there, save the answer.
+     * Одна попытка загрузки: получить адрес, отправить туда файл, сохранить ответ.
+     *
+     * @return array{ok: bool, attachment: string, detail: string}
+     */
+    private static function uploadMessagePhotoOnce(string $path, string $groupId, string $token): array
+    {
+        $server = self::call('photos.getMessagesUploadServer', [
+            'group_id' => $groupId,
+            'access_token' => $token,
+            'v' => self::VERSION,
+        ], $token);
+        if (empty($server['ok'])) {
+            return ['ok' => false, 'attachment' => '', 'detail' => $server['detail']];
+        }
+        $url = (string)($server['upload_url'] ?? '');
+        if ($url === '') {
+            return ['ok' => false, 'attachment' => '', 'detail' => 'no upload address'];
+        }
+
+        $uploaded = self::uploadFile($url, $path);
+        if (empty($uploaded['ok'])) {
+            return ['ok' => false, 'attachment' => '', 'detail' => $uploaded['detail']];
+        }
+
+        $saved = self::call('photos.saveMessagesPhoto', [
+            'photo' => (string)$uploaded['photo'],
+            'server' => (string)$uploaded['server'],
+            'hash' => (string)$uploaded['hash'],
+            'access_token' => $token,
+            'v' => self::VERSION,
+        ], $token);
+        if (empty($saved['ok'])) {
+            return ['ok' => false, 'attachment' => '', 'detail' => $saved['detail']];
+        }
+
+        // photos.saveMessagesPhoto отвечает списком сохранённых фото, даже когда оно одно.
+        // photos.saveMessagesPhoto answers with a list of saved photos, even for one.
+        $owner = '';
+        $id = '';
+        foreach ($saved as $value) {
+            if (is_array($value) && isset($value['owner_id'], $value['id'])) {
+                $owner = (string)$value['owner_id'];
+                $id = (string)$value['id'];
+                break;
+            }
+        }
+        if ($id === '' || $owner === '') {
+            return ['ok' => false, 'attachment' => '', 'detail' => 'no photo id in the answer'];
+        }
+
+        return ['ok' => true, 'attachment' => 'photo' . $owner . '_' . $id, 'detail' => 'uploaded'];
+    }
+
+    /**
+     * Put a file on the upload address VK gave: multipart, the field is called "photo".
+     * Кладёт файл по адресу загрузки, который выдал ВК: multipart, поле называется "photo".
+     *
+     * @return array{ok: bool, photo: string, server: string, hash: string, detail: string}
+     */
+    private static function uploadFile(string $url, string $path): array
+    {
+        if (!function_exists('curl_init')) {
+            return ['ok' => false, 'photo' => '', 'server' => '', 'hash' => '', 'detail' => 'file upload needs the curl extension'];
+        }
+        $timeout = max(5, (int)Config::int('POSTING_TIMEOUT', 15));
+        $curl = curl_init($url);
+        curl_setopt_array($curl, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_CONNECTTIMEOUT => $timeout,
+            CURLOPT_POSTFIELDS => ['photo' => new CURLFile($path)],
+        ]);
+        $body = curl_exec($curl);
+        if ($body === false) {
+            // Текст ошибки cURL адрес не содержит, поэтому токен не утечёт.
+            // The cURL error text carries no address, so the token does not leak.
+            $error = (string)curl_error($curl);
+            curl_close($curl);
+            return ['ok' => false, 'photo' => '', 'server' => '', 'hash' => '', 'detail' => 'upload network: ' . $error];
+        }
+        curl_close($curl);
+
+        $decoded = json_decode((string)$body, true);
+        if (!is_array($decoded) || empty($decoded['photo'])) {
+            return ['ok' => false, 'photo' => '', 'server' => '', 'hash' => '', 'detail' => 'upload refused by VK'];
+        }
+        return [
+            'ok' => true,
+            'photo' => (string)$decoded['photo'],
+            'server' => (string)($decoded['server'] ?? ''),
+            'hash' => (string)($decoded['hash'] ?? ''),
+            'detail' => 'uploaded',
+        ];
     }
 
     public static function check(array $settings): array
