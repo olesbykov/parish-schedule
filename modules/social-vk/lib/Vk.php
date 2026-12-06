@@ -145,6 +145,47 @@ final class Vk
             $fields['guid'] = substr(hash('sha256', $guid), 0, 32);
         }
 
+        // Картинки на стену. photos.getWallUploadServer ключу сообщества
+        // недоступен (error 27) и docs.getWallUploadServer тоже (error 15), но
+        // фото, загруженное для сообщений, стена принимает в attachments —
+        // проверено запросом: wall.post с photo<owner>_<id> создал запись.
+        // Pictures on the wall. photos.getWallUploadServer is unavailable to a
+        // community key (error 27) and docs.getWallUploadServer as well (error
+        // 15), yet a photo uploaded for messages is accepted by the wall in
+        // attachments — checked by request: wall.post with photo<owner>_<id>
+        // created a post.
+        $imageNote = '';
+        $attachments = [];
+        $raw = $message['images'] ?? null;
+        if (!is_array($raw)) {
+            $raw = trim((string)($message['image'] ?? '')) === '' ? [] : [$message['image']];
+        }
+        foreach ($raw as $value) {
+            if (!is_string($value)) {
+                continue;
+            }
+            $image = self::imagePath($value);
+            if ($image === null) {
+                continue;
+            }
+            // ВК отклоняет часть загрузок, когда они идут подряд: одна
+            // неудача не должна лишать пост остальных картинок, поэтому цикл
+            // идёт дальше, а пауза снижает число отказов.
+            // VK refuses part of the uploads that go back to back: one failure
+            // must not cost the post its other pictures, so the loop goes on
+            // and a short pause lowers the refusal rate.
+            $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
+            if (!empty($upload['ok'])) {
+                $attachments[] = $upload['attachment'];
+                usleep(300000);
+                continue;
+            }
+            $imageNote .= '; picture not attached (' . $upload['detail'] . ')';
+        }
+        if ($attachments !== []) {
+            $fields['attachments'] = implode(',', array_slice($attachments, 0, 10));
+        }
+
         $result = self::call('wall.post', $fields, $token);
         if (empty($result['ok'])) {
             return $result;
@@ -152,16 +193,9 @@ final class Vk
         $post = (int)($result['post_id'] ?? 0);
         $detail = 'wall.post sent' . ($post > 0 ? ' (post ' . $post . ')' : '');
 
-        // Картинка на стене: ключ сообщества её загрузить не может (error 27 на
-        // photos.getWallUploadServer), поэтому честно пишем в отчёт, что она не
-        // приложена, а не молчим. В беседу картинка прикладывается — там другой
-        // метод загрузки (photos.getMessagesUploadServer).
-        // A picture on the wall: a community key cannot upload it (error 27 on
-        // photos.getWallUploadServer), so the report says plainly that it was left out
-        // instead of staying silent. A chat does attach pictures — it has its own
-        // upload method (photos.getMessagesUploadServer).
-        if (trim((string)($message['image'] ?? '')) !== '') {
-            $detail .= '; picture not attached on the wall: a community key cannot upload photos for it';
+        $detail .= $imageNote;
+        if ($attachments !== []) {
+            $detail .= '; ' . count($attachments) . ' picture(s) attached';
         }
         return ['ok' => true, 'detail' => $detail];
     }

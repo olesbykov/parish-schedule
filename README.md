@@ -190,7 +190,7 @@ text and the network change independently.
 |---|---|
 | `posting` | decides **what** and **when** to publish: reminders, a weekly digest, templates, buttons |
 | `social-telegram` | delivers a ready message to a channel and a parish chat |
-| `social-vk` | publishes the same message on a community wall and in the community chat; a community key can post text to the wall (the event page preview supplies the picture) and can upload a picture into the chat |
+| `social-vk` | publishes the same message on a community wall and in the community chat; a community key posts text and pictures to the wall (pictures are uploaded for messages and attached) and uploads pictures into the chat |
 | `social-rss` | writes the schedule as a feed for services that import one (VK among them) |
 
 Reminders go out through `cron.php`, never during a page view; the HTTP form of

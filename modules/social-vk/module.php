@@ -11,11 +11,13 @@
  * пустым и ничего не теряет.
  *
  * The key is a community key (Управление → Работа с API → Ключи доступа). It can post
- * to the wall, and that is all: deleting a post and uploading a picture need a user key
- * of a community administrator. Measured, see lib/Vk.php for the details.
+ * to the wall and attach pictures to a post, into the chat as well; deleting a
+ * post still needs a user key of a community administrator. Measured, see
+ * lib/Vk.php for the details.
  * Ключ — ключ сообщества (Управление → Работа с API → Ключи доступа). Он умеет
- * публиковать на стену, и только это: удаление записи и загрузка картинки требуют ключа
- * пользователя-администратора сообщества. Замерено, подробности — в lib/Vk.php.
+ * публиковать на стену и прикладывать к записи картинки, а также писать в беседу;
+ * удаление записи по-прежнему требует ключа пользователя-администратора
+ * сообщества. Замерено, подробности — в lib/Vk.php.
  */
 declare(strict_types=1);
 
@@ -28,7 +30,7 @@ return [
     'contract' => 1,
     // Версия входит в ключ кеша: правка кода сбрасывает кешированное.
     // The version is part of the cache key: a code change expires the cached copy.
-    'version' => '1.3.0',
+    'version' => '1.4.0',
     'name' => ['ru' => 'ВКонтакте', 'en' => 'VK'],
     'settings_file' => 'config.php',
     // Канал сам ничего не публикует: его вызывает модуль постинга. Без постинга
@@ -49,8 +51,8 @@ return [
             'type' => 'secret',
             'label' => ['ru' => 'Ключ доступа сообщества', 'en' => 'Community access key'],
             'hint' => [
-                'ru' => 'Управление сообществом → Работа с API → Ключи доступа → Создать ключ. Права: запись на стене. Ключ сообщества умеет только публиковать; удалять записи и загружать картинки им нельзя.',
-                'en' => 'Community management → API usage → Access keys → Create a key. Rights: wall posting. A community key can only publish; it cannot delete posts or upload pictures.',
+                'ru' => 'Управление сообществом → Работа с API → Ключи доступа → Создать ключ. Права: запись на стене. Ключ сообщества публикует записи с картинками и пишет в беседу; удалять записи им нельзя.',
+                'en' => 'Community management → API usage → Access keys → Create a key. Rights: wall posting. A community key publishes posts with pictures and writes into the chat; it cannot delete posts.',
             ],
         ],
         'owner_id' => [

@@ -714,18 +714,22 @@ is resolved through the same `groups.getById`.
 | `wall.post` | работает, запись выходит от имени сообщества (`from_group=1`) · works, the post appears as the community |
 | `wall.get` | `27 Group authorization failed` — стену читать нельзя · the wall cannot be read |
 | `wall.delete` | `27` — удалить запись ключом сообщества нельзя · a post cannot be deleted |
-| `photos.getWallUploadServer` | `27` — картинку для стены загрузить нельзя · a picture for the wall cannot be uploaded |
-| `photos.getMessagesUploadServer` | работает: картинку для беседы загрузить можно · works: a picture for the chat can be uploaded |
+| `photos.getWallUploadServer` | `27` — этот способ загрузки ключу сообщества недоступен · this upload method is closed to a community key |
+| `docs.getWallUploadServer` | `15` — документы на стену тоже недоступны · documents for the wall are closed too |
+| `photos.getMessagesUploadServer` | работает: картинку можно загрузить для сообщений · works: a picture can be uploaded for messages |
+| `wall.post` с `attachments=photo<owner>_<id>` | работает: фото, загруженное для сообщений, стена принимает во вложении · works: a photo uploaded for messages is accepted by the wall as an attachment |
 
-Отсюда два следствия. Первое: **на стену картинка не прикладывается**, модуль
-честно пишет об этом в отчёт; в беседу картинка прикладывается — там другой
-метод загрузки. Второе: **ссылку на пост лучше не терять** — удалить её потом
-можно только из интерфейса сообщества или ключом человека.
+Следствие: **картинки прикладываются и к стене, и к беседе**. Для стены обход
+такой: фото загружается через `photos.getMessagesUploadServer`, сохраняется
+через `photos.saveMessagesPhoto`, а затем `wall.post` получает его в
+`attachments` — проверено запросом, запись 42 создана с двумя вложениями.
+Проверка `photos.getWallUploadServer` при этом не нужна.
 
-Two consequences follow. First: **a picture is not attached on the wall**, and the
-module says so plainly in its report; a chat message does attach one, because it
-has its own upload method. Second: **keep the post address** — it can only be
-deleted later from the community interface or with a user key.
+Consequence: **pictures attach to the wall as well as to the chat**. The way
+round the wall is: a photo is uploaded through `photos.getMessagesUploadServer`,
+saved through `photos.saveMessagesPhoto`, and then `wall.post` receives it in
+`attachments` — checked by request, post 42 was created with two attachments.
+`photos.getWallUploadServer` is not needed at all.
 
 **Почему это не мешает.** ВК строит карточку-превью по ссылке: в записи
 появляются заголовок, описание и картинка страницы события. Картинку берут из

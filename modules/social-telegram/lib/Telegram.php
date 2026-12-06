@@ -684,8 +684,19 @@ final class Telegram
     }
 
     /**
-     * Pictures with a caption: one photo, or an album when there are several.
-     * Картинки с подписью: одно фото или альбом, когда их несколько.
+     * Pictures with a caption: one photo, or one album when there are several.
+     * Картинки с подписью: одно фото или один альбом, когда их несколько.
+     *
+     * An album takes no buttons: sendMediaGroup ignores reply_markup, checked by
+     * request against the live API. Splitting the pictures into two messages to
+     * keep the buttons made two posts where the owner expected one album, so the
+     * buttons now go out as a short follow-up message and the pictures stay
+     * together.
+     * Альбом не принимает кнопок: sendMediaGroup молча игнорирует reply_markup,
+     * проверено запросом к живому API. Делить картинки на два сообщения ради
+     * кнопок означало два поста там, где владелец ждал один альбом, поэтому
+     * кнопки теперь уходят коротким сообщением сразу после, а картинки остаются
+     * вместе.
      */
     private static function photosMessage(
         string $token,
@@ -701,42 +712,45 @@ final class Telegram
         if (count($pictures) === 1) {
             return self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures[0]['file'], $pictures[0]['link']);
         }
-        // Альбом кнопок не принимает, поэтому первое фото идёт отдельным
-        // сообщением с подписью и кнопками, а остальные — альбомом: порядок
-        // картинок сохраняется и кнопки не теряются.
-        // An album takes no buttons, so the first photo goes as its own message
-        // with the caption and the buttons, and the rest as an album: picture
-        // order is kept and the buttons are not lost.
-        $first = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures[0]['file'], $pictures[0]['link']);
-        if (!$first['ok']) {
-            return $first;
-        }
-        $rest = array_slice($pictures, 1);
-        if ($rest === []) {
-            return $first;
-        }
-        // sendMediaGroup принимает от двух до десяти фотографий: на один
-        // элемент Telegram отвечает ошибкой, и вторая картинка из двух
-        // молча терялась. Оставшаяся одна уходит обычным фото.
-        // sendMediaGroup takes two to ten photos: with a single item Telegram
-        // answers an error, and the second of two pictures was silently lost.
-        // The single remaining one goes as an ordinary photo.
-        if (count($rest) === 1) {
-            $second = self::photoMessage($token, $to, '', $isHtml, $parseMode, $silent, null, $rest[0]['file'], $rest[0]['link']);
-            if ($second['ok']) {
-                $first['detail'] = 'photo sent, second photo sent';
+
+        // Все картинки одним альбомом: подпись на первой, порядок сохраняется.
+        // Every picture in one album: the caption on the first, the order kept.
+        $album = self::album($token, $to, $pictures, $silent, $text, $isHtml, $parseMode);
+        if (!$album['ok']) {
+            // Альбом не приняли — первое фото с подписью и кнопками, остальные
+            // дальше: порядок тот же, но двумя сообщениями. Лучше два сообщения,
+            // чем текст без картинок.
+            // The album was rejected — the first photo with the caption and the
+            // buttons, the rest after it: the same order in two messages. Two
+            // messages beat text without pictures.
+            $first = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures[0]['file'], $pictures[0]['link']);
+            if (!$first['ok']) {
                 return $first;
             }
-            $first['detail'] = 'photo sent, second photo failed (' . $second['detail'] . ')';
+            $rest = array_slice($pictures, 1);
+            $second = count($rest) === 1
+                ? self::photoMessage($token, $to, '', $isHtml, $parseMode, $silent, null, $rest[0]['file'], $rest[0]['link'])
+                : self::album($token, $to, $rest, $silent, '', $isHtml, $parseMode);
+            $first['detail'] = 'photo sent, album failed (' . $album['detail'] . ')'
+                . ($second['ok'] ? '' : ', rest failed (' . $second['detail'] . ')');
             return $first;
         }
-        $album = self::album($token, $to, $rest, $silent);
-        if ($album['ok']) {
-            $album['detail'] = 'album of ' . (count($rest) + 1) . ' photos (' . $album['detail'] . ')';
-            return $album;
+
+        $album['detail'] = 'album of ' . count($pictures) . ' photos (' . $album['detail'] . ')';
+        if ($keyboard !== null) {
+            // Кнопки отдельным сообщением: альбом их не принимает.
+            // The buttons as a follow-up message: an album takes none.
+            $links = self::call($token, 'sendMessage', [
+                'chat_id' => $to,
+                'text' => Lang::t('telegram.links'),
+                'disable_notification' => true,
+                'disable_web_page_preview' => true,
+            ], false, $keyboard);
+            $album['detail'] .= $links['ok']
+                ? ', buttons sent as a follow-up message'
+                : ', buttons failed (' . $links['detail'] . ')';
         }
-        $first['detail'] = 'photo sent, album failed (' . $album['detail'] . ')';
-        return $first;
+        return $album;
     }
 
     /**
@@ -746,20 +760,34 @@ final class Telegram
      * @param list<array{file: string|null, link: string|null}> $pictures
      * @return array{ok: bool, detail: string}
      */
-    private static function album(string $token, string $to, array $pictures, bool $silent): array
-    {
+    private static function album(
+        string $token,
+        string $to,
+        array $pictures,
+        bool $silent,
+        string $caption = '',
+        bool $isHtml = false,
+        string $parseMode = 'HTML'
+    ): array {
         $media = [];
         $fields = ['chat_id' => $to, 'disable_notification' => $silent];
         $multipart = false;
         foreach (array_values($pictures) as $index => $picture) {
-            if ($picture['file'] !== null) {
-                $key = 'file' . $index;
-                $fields[$key] = new CURLFile($picture['file']);
-                $media[] = ['type' => 'photo', 'media' => 'attach://' . $key];
-                $multipart = true;
-                continue;
+            $item = $picture['file'] !== null
+                ? (function () use (&$fields, &$multipart, $picture, $index): array {
+                    $key = 'file' . $index;
+                    $fields[$key] = new CURLFile($picture['file']);
+                    $multipart = true;
+                    return ['type' => 'photo', 'media' => 'attach://' . $key];
+                })()
+                : ['type' => 'photo', 'media' => (string)$picture['link']];
+            // Подпись несёт первая картинка: альбом показывает её под собой.
+            // The first picture carries the caption: an album shows it underneath.
+            if ($index === 0 && trim($caption) !== '') {
+                $item['caption'] = self::limit($caption, 1024, $isHtml);
+                $item['parse_mode'] = $parseMode;
             }
-            $media[] = ['type' => 'photo', 'media' => (string)$picture['link']];
+            $media[] = $item;
         }
         $fields['media'] = (string)json_encode($media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         return self::call($token, 'sendMediaGroup', $fields, $multipart, null);
