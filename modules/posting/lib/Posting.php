@@ -65,6 +65,12 @@ final class Posting
     public const MAX_BUTTONS = 8;
 
     /**
+     * How many pictures one post may carry. Telegram takes ten photos in an album.
+     * Сколько картинок может нести один пост. Telegram принимает десять фото в альбоме.
+     */
+    public const MAX_PICTURES = 10;
+
+    /**
      * Run one publication pass. Returns a one-line report for the cron log.
      * Один проход публикации. Возвращает строку отчёта для журнала cron.
      *
@@ -333,8 +339,14 @@ final class Posting
         // The picture is editable for a single post too: a parish has one poster for the
         // week and another for a trip. An empty value removes the picture, so the key is
         // checked for presence rather than for being non-empty.
-        if (array_key_exists('image', $options)) {
-            $message['image'] = self::picture((string)$options['image']);
+        if (array_key_exists('images', $options)) {
+            $list = self::pictures($options['images']);
+            $message['image'] = $list[0] ?? '';
+            $message['images'] = $list;
+        } elseif (array_key_exists('image', $options)) {
+            $single = self::picture((string)$options['image']);
+            $message['image'] = $single;
+            $message['images'] = $single !== '' ? [$single] : [];
         }
         // Подпись к картинке: она уходит в alt и видна там, где картинка не
         // загрузилась или её читает программа.
@@ -344,6 +356,11 @@ final class Posting
         if ($alt !== '') {
             $message['image_alt'] = mb_substr($alt, 0, 200);
         }
+        // Список картинок всегда есть в сообщении: каналы читают только его, а
+        // одиночная картинка из пресета или настроек становится списком из одной.
+        // The picture list is always present in the message: channels read only
+        // it, and a single picture from a preset or settings becomes a one-item list.
+        $message['images'] = self::pictures($message['images'] ?? ($message['image'] ?? ''));
         return $message;
     }
 
@@ -372,6 +389,46 @@ final class Posting
             return '';
         }
         return is_file(BASE_PATH . '/' . $value) ? $value : '';
+    }
+
+    /**
+     * A list of pictures for one post.
+     * Список картинок одного поста.
+     *
+     * Accepts what the panel sends: a list from the browser, a newline-separated
+     * string or a single value. Every entry goes through picture(), so a local
+     * path must exist and an address must be http(s); duplicates are dropped and
+     * the list is cut at MAX_PICTURES.
+     * Принимает то, что присылает панель: список из браузера, строку с
+     * переводами строк или одно значение. Каждая запись проходит через picture(),
+     * поэтому локальный путь должен существовать, а адрес — быть http(s);
+     * повторы отбрасываются, список обрезается по MAX_PICTURES.
+     *
+     * @return list<string>
+     */
+    public static function pictures(mixed $value): array
+    {
+        $raw = [];
+        if (is_array($value)) {
+            $raw = $value;
+        } elseif (is_string($value)) {
+            $raw = preg_split('~\R~u', $value) ?: [];
+        }
+        $list = [];
+        foreach ($raw as $item) {
+            if (!is_string($item)) {
+                continue;
+            }
+            $path = self::picture($item);
+            if ($path === '' || in_array($path, $list, true)) {
+                continue;
+            }
+            $list[] = $path;
+            if (count($list) >= self::MAX_PICTURES) {
+                break;
+            }
+        }
+        return $list;
     }
 
     /**

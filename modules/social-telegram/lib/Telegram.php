@@ -105,9 +105,7 @@ final class Telegram
         // A picture is either a file inside the site or a ready address: parishes
         // often keep posters on an external host, and Telegram downloads such an
         // address itself.
-        $imageSetting = trim((string)($message['image'] ?? ''));
-        $image = self::imagePath($imageSetting);
-        $imageLink = $image === null ? self::externalImage($imageSetting) : null;
+        $pictures = self::pictureList($message);
 
         // Rich-сообщение (Bot API 10.1+): заголовок, абзацы и списки вместо одной
         // простыни текста. Включается настройкой канала. С картинкой остаёмся на
@@ -126,10 +124,16 @@ final class Telegram
             // than a caption under it: Telegram downloads it by address. Checked by
             // request — only a self-closed <img src="…"/> produces a photo block; <img>
             // without the slash is dropped, and <photo>URL</photo> becomes a plain link.
-            $photoUrl = $image !== null ? self::imageUrl($image) : $imageLink;
+            $photoUrls = [];
+            foreach ($pictures as $picture) {
+                $url = $picture['file'] !== null ? self::imageUrl($picture['file']) : $picture['link'];
+                if (is_string($url) && $url !== '') {
+                    $photoUrls[] = $url;
+                }
+            }
             $richBody = self::richHtml(self::limit($text, 30000, $isHtml));
-            if ($photoUrl !== null) {
-                $richBody = self::withPhoto($richBody, $photoUrl, (string)($message['image_alt'] ?? ''));
+            if ($photoUrls !== []) {
+                $richBody = self::withPhotos($richBody, $photoUrls, (string)($message['image_alt'] ?? ''));
             }
             $rich = self::call($token, 'sendRichMessage', [
                 'chat_id' => $to,
@@ -154,10 +158,14 @@ final class Telegram
             // Rich was rejected. With a picture it goes as a photo with a caption: the
             // file travels with the request instead of being fetched by address — that
             // fetch sometimes answers NO_MEDIA_FOUND on a good file a browser opens.
-            if ($image !== null || $imageLink !== null) {
-                $photo = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $image, $imageLink);
+            if ($pictures !== []) {
+                $photo = self::photosMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures, (string)($message['image_alt'] ?? ''));
                 if ($photo['ok']) {
-                    $photo['detail'] = 'rich failed (' . $rich['detail'] . '), sent as photo';
+                    // Деталь канала сохраняется: по ней видно, ушло одно фото или
+                    // альбом, а причина отказа rich просто дописывается.
+                    // The channel detail is kept: it says whether a single photo or
+                    // an album went out, and the rich failure is only appended.
+                    $photo['detail'] .= ' (rich failed: ' . $rich['detail'] . ')';
                     return $photo;
                 }
             }
@@ -176,8 +184,8 @@ final class Telegram
             return $fallback;
         }
 
-        if ($image !== null || $imageLink !== null) {
-            $photo = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $image, $imageLink);
+        if ($pictures !== []) {
+            $photo = self::photosMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures, (string)($message['image_alt'] ?? ''));
             if ($photo['ok']) {
                 return $photo;
             }
@@ -637,23 +645,129 @@ final class Telegram
         ], $file !== null, $keyboard);
     }
 
-    private static function withPhoto(string $html, string $url, string $alt = ''): string
+    /**
+     * Pictures of one message: files inside the site and http(s) addresses.
+     * Картинки одного сообщения: файлы внутри сайта и адреса http(s).
+     *
+     * A list is the only shape the sender reads. Older callers set a single
+     * "image", so it becomes a one-item list here rather than in every branch.
+     * Список — единственная форма, которую читает отправитель. Старые вызовы
+     * задавали одну картинку "image", поэтому она становится списком из одной
+     * записи здесь, а не в каждой ветке.
+     *
+     * @param array<string, mixed> $message
+     * @return list<array{file: string|null, link: string|null}>
+     */
+    private static function pictureList(array $message): array
     {
-        // Тег обязательно самозакрывающийся: <img src="…"/> API превращает в блок
-        // photo, а <img src="…"> без слеша выбрасывает, и сообщение выходит без
-        // картинки. <photo>URL</photo> не работает вовсе — он становится ссылкой
-        // внутри абзаца, что и было видно в канале.
-        // The tag must be self-closed: the API turns <img src="…"/> into a photo
-        // block and drops <img src="…"> without the slash, so the message comes out
-        // without a picture. <photo>URL</photo> does not work at all — it becomes a
-        // link inside a paragraph, which is what the channel showed.
-        $photo = '<img src="' . htmlspecialchars($url, ENT_QUOTES) . '"'
-            . ($alt !== '' ? ' alt="' . htmlspecialchars($alt, ENT_QUOTES) . '"' : '')
-            . '/>';
-        if (preg_match('~^(<h[1-6]\b.*?</h[1-6]>)~is', $html, $match) === 1) {
-            return $match[1] . $photo . substr($html, strlen($match[1]));
+        $raw = $message['images'] ?? null;
+        if (!is_array($raw)) {
+            $single = trim((string)($message['image'] ?? ''));
+            $raw = $single === '' ? [] : [$single];
         }
-        return $photo . $html;
+        $list = [];
+        foreach ($raw as $value) {
+            if (!is_string($value)) {
+                continue;
+            }
+            $file = self::imagePath($value);
+            $link = $file === null ? self::externalImage($value) : null;
+            if ($file === null && $link === null) {
+                continue;
+            }
+            $list[] = ['file' => $file, 'link' => $link];
+            if (count($list) >= 10) {
+                break;
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * Pictures with a caption: one photo, or an album when there are several.
+     * Картинки с подписью: одно фото или альбом, когда их несколько.
+     */
+    private static function photosMessage(
+        string $token,
+        string $to,
+        string $text,
+        bool $isHtml,
+        string $parseMode,
+        bool $silent,
+        ?array $keyboard,
+        array $pictures,
+        string $alt
+    ): array {
+        if (count($pictures) === 1) {
+            return self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures[0]['file'], $pictures[0]['link']);
+        }
+        // Альбом кнопок не принимает, поэтому первое фото идёт отдельным
+        // сообщением с подписью и кнопками, а остальные — альбомом: порядок
+        // картинок сохраняется и кнопки не теряются.
+        // An album takes no buttons, so the first photo goes as its own message
+        // with the caption and the buttons, and the rest as an album: picture
+        // order is kept and the buttons are not lost.
+        $first = self::photoMessage($token, $to, $text, $isHtml, $parseMode, $silent, $keyboard, $pictures[0]['file'], $pictures[0]['link']);
+        if (!$first['ok']) {
+            return $first;
+        }
+        $rest = array_slice($pictures, 1);
+        if ($rest === []) {
+            return $first;
+        }
+        $album = self::album($token, $to, $rest, $silent);
+        if ($album['ok']) {
+            $album['detail'] = 'album of ' . (count($rest) + 1) . ' photos (' . $album['detail'] . ')';
+            return $album;
+        }
+        $first['detail'] = 'photo sent, album failed (' . $album['detail'] . ')';
+        return $first;
+    }
+
+    /**
+     * An album of the remaining photos; local files travel with the request.
+     * Альбом оставшихся фото; локальные файлы уходят вместе с запросом.
+     *
+     * @param list<array{file: string|null, link: string|null}> $pictures
+     * @return array{ok: bool, detail: string}
+     */
+    private static function album(string $token, string $to, array $pictures, bool $silent): array
+    {
+        $media = [];
+        $fields = ['chat_id' => $to, 'disable_notification' => $silent];
+        $multipart = false;
+        foreach (array_values($pictures) as $index => $picture) {
+            if ($picture['file'] !== null) {
+                $key = 'file' . $index;
+                $fields[$key] = new CURLFile($picture['file']);
+                $media[] = ['type' => 'photo', 'media' => 'attach://' . $key];
+                $multipart = true;
+                continue;
+            }
+            $media[] = ['type' => 'photo', 'media' => (string)$picture['link']];
+        }
+        $fields['media'] = (string)json_encode($media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return self::call($token, 'sendMediaGroup', $fields, $multipart, null);
+    }
+
+    /**
+     * Put every picture in order after the heading.
+     * Ставит все картинки по порядку после заголовка.
+     *
+     * @param list<string> $urls
+     */
+    private static function withPhotos(string $html, array $urls, string $alt = ''): string
+    {
+        $tags = '';
+        foreach ($urls as $url) {
+            $tags .= '<img src="' . htmlspecialchars($url, ENT_QUOTES) . '"'
+                . ($alt !== '' ? ' alt="' . htmlspecialchars($alt, ENT_QUOTES) . '"' : '')
+                . '/>';
+        }
+        if (preg_match('~^(<h[1-6]\b.*?</h[1-6]>)~is', $html, $match) === 1) {
+            return $match[1] . $tags . substr($html, strlen($match[1]));
+        }
+        return $tags . $html;
     }
 
     private static function imagePath(string $path): ?string

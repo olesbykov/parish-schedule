@@ -520,3 +520,108 @@
     border-color: var(--line);
     color: var(--muted);
 }
+
+/* Картинки поста: сетка миниатюр, порядок задаётся стрелками.
+   Post pictures: a grid of thumbnails, the order is set with the arrows. */
+.admin-gallery {
+    margin-top: 14px;
+}
+
+.admin-h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+.admin-thumbs {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.admin-thumb {
+    position: relative;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, .2);
+}
+
+.admin-thumb-main {
+    border-color: var(--primary);
+}
+
+.admin-thumb img {
+    display: block;
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+}
+
+.admin-thumb-bar {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: rgba(0, 0, 0, .35);
+}
+
+.admin-thumb-bar form {
+    margin: 0;
+}
+
+.admin-thumb-btn {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.admin-thumb-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.admin-thumb-drop {
+    margin-left: auto;
+}
+
+.admin-thumb-drop:hover {
+    border-color: #e06c75;
+    color: #e06c75;
+}
+
+.admin-thumb-tag {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--primary);
+    color: var(--on-primary, #111);
+    font-size: 11px;
+}
+
+.admin-spin {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 7px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: admin-spin .7s linear infinite;
+    vertical-align: -1px;
+}
+
+@keyframes admin-spin {
+    to { transform: rotate(360deg); }
+}

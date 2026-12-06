@@ -262,22 +262,43 @@ final class Vk
         // A picture into the chat: a community key can upload it for messages
         // (photos.getMessagesUploadServer), so the file is uploaded and sent as an attachment.
         $imageNote = '';
-        $image = self::imagePath((string)($message['image'] ?? ''));
-        if ($image !== null) {
-            if ($owner === '') {
-                $imageNote = '; picture not attached (community is unknown)';
-            } else {
-                $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
-                if (!empty($upload['ok'])) {
-                    $fields['attachment'] = $upload['attachment'];
-                } else {
-                    // Картинка не приложилась (формат, размер, права) — текст важнее,
-                    // поэтому сообщение всё равно уходит, а причина попадает в отчёт.
-                    // The picture did not attach (format, size, rights) — the text matters
-                    // more, so the message still goes and the reason lands in the report.
-                    $imageNote = '; picture not attached (' . $upload['detail'] . ')';
-                }
+        $attachments = [];
+        // Список картинок — та же форма, что у Telegram: одиночная картинка из
+        // настроек становится списком из одной записи. Вложения склеиваются
+        // запятой, ВК принимает до десяти фото в одном сообщении.
+        // The picture list is the same shape as in Telegram: a single picture from
+        // the settings becomes a one-item list. Attachments are joined by commas,
+        // and VK takes up to ten photos in one message.
+        $raw = $message['images'] ?? null;
+        if (!is_array($raw)) {
+            $raw = trim((string)($message['image'] ?? '')) === '' ? [] : [$message['image']];
+        }
+        foreach ($raw as $value) {
+            if (!is_string($value)) {
+                continue;
             }
+            $image = self::imagePath($value);
+            if ($image === null) {
+                continue;
+            }
+            if ($owner === '') {
+                $imageNote = '; pictures not attached (community is unknown)';
+                break;
+            }
+            $upload = self::uploadMessagePhoto($image, ltrim($owner, '-'), $token);
+            if (!empty($upload['ok'])) {
+                $attachments[] = $upload['attachment'];
+                continue;
+            }
+            // Картинка не приложилась (формат, размер, права) — текст важнее,
+            // поэтому сообщение всё равно уходит, а причина попадает в отчёт.
+            // The picture did not attach (format, size, rights) — the text matters
+            // more, so the message still goes and the reason lands in the report.
+            $imageNote = '; picture not attached (' . $upload['detail'] . ')';
+            break;
+        }
+        if ($attachments !== []) {
+            $fields['attachment'] = implode(',', array_slice($attachments, 0, 10));
         }
 
         $result = self::call('messages.send', $fields, $token);

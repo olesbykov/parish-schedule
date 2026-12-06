@@ -100,7 +100,7 @@ return [
     // Uploading a picture from a device: a separate form, because the preview is
     // sent with GET and cannot take a file.
     'admin.img.label' => 'Загрузить картинку с устройства',
-    'admin.img.hint' => 'JPEG, PNG, WebP или GIF до 5 МБ. Загруженная картинка заменит текущую и удалится после публикации этого поста.',
+    'admin.img.hint' => 'JPEG, PNG, WebP или GIF до 5 МБ. Картинка добавится к списку и удалится после публикации этого поста.',
     'admin.img.upload' => 'Загрузить',
     'admin.img.drop' => 'Удалить картинку',
     'admin.img.nofile' => 'Файл не выбран',
@@ -108,6 +108,16 @@ return [
     'admin.img.stored' => 'Картинка загружена',
     'admin.img.dropped' => 'Картинка удалена',
     'admin.img.notuploaded' => 'Удалить можно только загруженную через панель картинку: файл из настроек принадлежит сайту',
+    'admin.img.title' => 'Картинки поста',
+    'admin.img.none' => 'Картинок пока нет: загрузите файл или добавьте путь.',
+    'admin.img.main' => 'главная',
+    'admin.img.move' => 'Переместить',
+    'admin.img.bypath' => 'Добавить картинку путём или адресом',
+    'admin.img.bypath_hint' => 'Файл внутри сайта или адрес http(s): data/img-posts/poster.jpg',
+    'admin.img.add' => 'Добавить',
+    'admin.img.limit' => 'К одному посту больше картинок добавить нельзя',
+    'admin.img.badpath' => 'Такого файла нет или адрес не http(s)',
+    'admin.img.added' => 'Картинка добавлена',
     'admin.img.cleanup' => 'картинка удалена после публикации',
 
     'admin.send.channel' => 'Куда отправить',

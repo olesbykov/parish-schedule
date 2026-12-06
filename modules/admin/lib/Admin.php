@@ -143,6 +143,14 @@ final class Admin
             case 'drop-image':
                 self::dropImage();
                 return;
+
+            case 'add-image':
+                self::addImage();
+                return;
+
+            case 'move-image':
+                self::moveImage((string)($_POST['dir'] ?? ''));
+                return;
         }
     }
 
@@ -170,35 +178,116 @@ final class Admin
             self::backToPreview();
             return;
         }
-        $previous = trim((string)($_POST['post_image'] ?? ''));
-        if ($previous !== '' && $previous !== $stored['path']) {
-            Posting::removeUpload($previous);
+        $images = self::imageList();
+        // Предел тот же, что у альбома Telegram: одиннадцатую картинку он не
+        // примет, поэтому лишний файл сразу убирается с диска.
+        // The limit is the same as Telegram's album: it takes no eleventh photo,
+        // so a surplus file is removed from the disk at once.
+        if (count($images) >= Posting::MAX_PICTURES) {
+            Posting::removeUpload($stored['path']);
+            self::flash(false, Lang::t('admin.img.limit'));
+            self::backToPreview($images);
+            return;
         }
+        // Загрузка добавляет картинку к списку, а не заменяет его: у поста может
+        // быть афиша, фотография с выезда и снимок зала.
+        // An upload appends to the list rather than replacing it: a post may carry
+        // a poster, a photo from the trip and a picture of the hall.
+        $images[] = $stored['path'];
         Posting::cleanUploads();
         self::flash(true, Lang::t('admin.img.stored') . ': ' . $stored['detail']);
-        self::backToPreview($stored['path']);
+        self::backToPreview($images);
     }
 
     /**
-     * Delete the picture uploaded for this post; a path typed by hand stays.
-     * Удаляет картинку, загруженную для этого поста; путь, вписанный руками, остаётся.
+     * Add a picture by path or address, without uploading a file.
+     * Добавляет картинку путём или адресом, без загрузки файла.
      *
-     * Only an upload is removed: a shared poster from the settings belongs to the
-     * site, not to this one post.
-     * Удаляется только загрузка: общая афиша из настроек принадлежит сайту, а не
-     * этому посту.
+     * An address is taken as is: a parish often keeps posters on an external host.
+     * A local path must exist inside the site, otherwise it is refused instead of
+     * being guessed at.
+     * Адрес принимается как есть: приход часто держит афиши на внешнем хостинге.
+     * Локальный путь должен существовать внутри сайта, иначе он отклоняется, а не
+     * толкуется наугад.
+     */
+    private static function addImage(): void
+    {
+        $images = self::imageList();
+        $added = Posting::pictures((string)($_POST['image_path'] ?? ''));
+        if ($added === []) {
+            self::flash(false, Lang::t('admin.img.badpath'));
+            self::backToPreview($images);
+            return;
+        }
+        foreach ($added as $path) {
+            if (!in_array($path, $images, true) && count($images) < Posting::MAX_PICTURES) {
+                $images[] = $path;
+            }
+        }
+        self::flash(true, Lang::t('admin.img.added'));
+        self::backToPreview($images);
+    }
+
+    /**
+     * Move a picture one place up or down: the first one becomes the main picture.
+     * Двигает картинку на место вверх или вниз: первая становится главной.
+     *
+     * The order matters: Telegram puts the caption and the buttons on the first
+     * photo, and VK attaches them in the same order.
+     * Порядок важен: Telegram ставит подпись и кнопки на первое фото, а ВК
+     * прикладывает их в том же порядке.
+     */
+    private static function moveImage(string $direction): void
+    {
+        $images = self::imageList();
+        $path = trim((string)($_POST['image'] ?? ''));
+        $index = array_search($path, $images, true);
+        if ($index === false) {
+            self::backToPreview($images);
+        }
+        $target = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($target < 0 || $target >= count($images)) {
+            self::backToPreview($images);
+        }
+        [$images[$index], $images[$target]] = [$images[$target], $images[$index]];
+        self::backToPreview($images);
+    }
+
+    /**
+     * Drop one picture from this post; an upload is also removed from the disk.
+     * Убирает одну картинку из этого поста; загруженный файл удаляется с диска.
+     *
+     * A file from the settings is only taken out of the list: it belongs to the
+     * site and every next publication uses it.
+     * Файл из настроек только убирается из списка: он принадлежит сайту, и его
+     * использует каждая следующая публикация.
      */
     private static function dropImage(): void
     {
-        $path = trim((string)($_POST['post_image'] ?? ''));
-        if ($path === '' || !Posting::isUploaded($path)) {
+        $path = trim((string)($_POST['image'] ?? ''));
+        $images = self::imageList();
+        $kept = array_values(array_filter($images, static fn(string $item): bool => $item !== $path));
+        if (count($kept) === count($images)) {
             self::flash(false, Lang::t('admin.img.notuploaded'));
-            self::backToPreview($path);
-            return;
+            self::backToPreview($images);
         }
-        Posting::removeUpload($path);
+        if ($path !== '' && Posting::isUploaded($path)) {
+            Posting::removeUpload($path);
+        }
         self::flash(true, Lang::t('admin.img.dropped'));
-        self::backToPreview('');
+        self::backToPreview($kept);
+    }
+
+    /**
+     * Picture list of the post being edited, as the forms carry it.
+     * Список картинок редактируемого поста в том виде, в каком его несут формы.
+     *
+     * @return list<string>
+     */
+    private static function imageList(): array
+    {
+        $raw = $_POST['post_images'] ?? $_POST['post_image'] ?? '';
+        return Posting::pictures($raw);
     }
 
     /**
@@ -210,9 +299,9 @@ final class Admin
      * Без этого страница вернулась бы пустым предпросмотром, и владелец терял бы
      * выбранное событие и правленые кнопки при каждой загрузке.
      *
-     * @param string|null $image picture to carry over, null keeps the submitted one
+     * @param list<string>|null $images pictures to carry over, null keeps the submitted ones
      */
-    private static function backToPreview(?string $image = null): never
+    private static function backToPreview(?array $images = null): never
     {
         $params = ['p' => 'admin', 'tab' => 'preview'];
         foreach (['kind', 'event', 'hours', 'days', 'buttons', 'post_url', 'post_url_label', 'post_image_alt'] as $key) {
@@ -221,13 +310,11 @@ final class Admin
                 $params[$key] = $value;
             }
         }
-        if ($image === null) {
-            $image = isset($_POST['post_image']) && is_string($_POST['post_image'])
-                ? trim($_POST['post_image'])
-                : '';
+        if ($images === null) {
+            $images = self::imageList();
         }
-        if ($image !== '') {
-            $params['post_image'] = $image;
+        if ($images !== []) {
+            $params['post_images'] = implode("\n", $images);
         }
         self::redirect(Request::url('') . '?' . http_build_query($params));
     }
@@ -454,9 +541,11 @@ final class Admin
         }
         // Картинка идёт с постом ровно в том виде, в каком её показал предпросмотр.
         // The picture goes with the post exactly as the preview showed it.
-        if (isset($_POST['post_image']) && is_string($_POST['post_image'])) {
-            $options['image'] = $_POST['post_image'];
-        }
+        // Список картинок, а не одна: предпросмотр показывает ровно его, и то же
+        // самое уходит в каналы.
+        // The picture list rather than a single one: the preview shows exactly it,
+        // and the same goes to the channels.
+        $options['images'] = self::imageList();
         $postImageAlt = trim((string)($_POST['post_image_alt'] ?? ''));
         if ($postImageAlt !== '') {
             $options['image_alt'] = $postImageAlt;
@@ -648,8 +737,12 @@ final class Admin
         // The picture and its caption are edited for one post like the buttons. The key
         // is checked for presence rather than for being non-empty: a cleared field must
         // remove the picture, or "what you see is what is sent" stops being true.
-        if (isset($_GET['post_image']) && is_string($_GET['post_image'])) {
-            $options['image'] = $_GET['post_image'];
+        // Список правится в панели; пока форма его не прислала, картинку задают
+        // настройки модуля, и перекрывать их пустым списком нельзя.
+        // The list is edited in the panel; until the form sends it, the picture
+        // comes from the module settings and must not be overridden by an empty list.
+        if (isset($_GET['post_images']) && is_string($_GET['post_images'])) {
+            $options['images'] = $_GET['post_images'];
         }
         $postImageAlt = trim((string)($_GET['post_image_alt'] ?? ''));
         if ($postImageAlt !== '') {
@@ -683,16 +776,16 @@ final class Admin
             // The list of post kinds and the current picture: the form is built from
             // them rather than from two variants hard-wired in the template.
             'kinds' => $kinds,
-            'post_image' => $message === null ? '' : (string)($message['image'] ?? ''),
             'post_image_alt' => $message === null ? '' : (string)($message['image_alt'] ?? ''),
+            'images' => $message === null ? [] : (array)($message['images'] ?? []),
             // Кнопка «Удалить картинку» нужна только для загрузки через панель:
             // файл из настроек принадлежит сайту, и удалять его из формы поста
             // нельзя — им пользуются все следующие публикации.
             // The "Delete the picture" button is shown for a panel upload only: a
             // file from the settings belongs to the site and must not be deleted
             // from the post form, as every next publication uses it.
-            'post_image_uploaded' => $message !== null
-                && Posting::isUploaded((string)($message['image'] ?? '')),
+            'post_images' => $message === null ? '' : implode("\n", (array)($message['images'] ?? [])),
+            'max_images' => Posting::MAX_PICTURES,
             'channels' => $channels,
             'channel' => (string)($_GET['channel'] ?? ''),
             'target' => (string)($_GET['target'] ?? 'channel'),

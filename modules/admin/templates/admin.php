@@ -247,17 +247,17 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <label class="field-label" for="post_url"><?= Lang::t('admin.prev.url') ?></label>
                     <input type="url" id="post_url" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
                 </div>
-                <?php // Картинка и её подпись правятся для одного поста: у прихода одна
-                      // афиша на неделю и другая на выезд или на сбор. Очищенное поле
-                      // убирает картинку, поэтому отправка не расходится с предпросмотром.
-                      // The picture and its caption are edited for one post: a parish has
-                      // one poster for the week and another for a trip or an appeal. A
-                      // cleared field removes the picture, so the send matches the preview. ?>
-                <div class="field field-grow">
-                    <label class="field-label" for="post_image"><?= Lang::t('admin.prev.image') ?></label>
-                    <input type="text" id="post_image" name="post_image" placeholder="data/img-posts/poster.jpg" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
-                    <span class="field-hint"><?= Lang::t('admin.prev.image_hint') ?></span>
-                </div>
+                <?php // Картинки поста — список, а не одно поле: у прихода одна афиша
+                      // на неделю, другая на выезд и третья на сбор. Порядок задаёт
+                      // владелец: первая картинка несёт подпись и кнопки, остальные
+                      // идут за ней. Список едет строкой на строку, поэтому он
+                      // переживает загрузку, перемещение и удаление.
+                      // The post pictures are a list rather than one field: a parish has
+                      // one poster for the week, another for a trip and a third for an
+                      // appeal. The owner sets the order: the first picture carries the
+                      // caption and the buttons, the rest follow. The list travels one
+                      // path per line, so it survives an upload, a move and a deletion. ?>
+                <input type="hidden" name="post_images" value="<?= htmlspecialchars((string)($post_images ?? ''), ENT_QUOTES) ?>">
                 <div class="field">
                     <label class="field-label" for="post_image_alt"><?= Lang::t('admin.prev.image_alt') ?></label>
                     <input type="text" id="post_image_alt" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
@@ -266,74 +266,113 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
             </form>
 
             <?php
-            // Картинку можно выбрать на телефоне или на компьютере, а не только
-            // вписать путь руками. Форма предпросмотра отправляется методом GET и
-            // файл принять не может, поэтому загрузка — отдельная форма. Все
-            // параметры поста едут в скрытых полях: после загрузки открывается
-            // тот же пост с новой картинкой, а не пустой предпросмотр.
-            // A picture can be chosen on a phone or a computer rather than typed as
-            // a path. The preview form is a GET one and cannot take a file, so the
-            // upload is a form of its own. Every post parameter travels in hidden
-            // fields: the same post comes back with the new picture rather than an
-            // empty preview.
-            $imageUploaded = !empty($post_image_uploaded);
-            $imageSrc = '';
-            if ((string)($post_image ?? '') !== '') {
-                $imageSrc = preg_match('~^https?://~i', (string)$post_image) === 1
-                    ? (string)$post_image
-                    : Request::url(ltrim((string)$post_image, '/'));
-            }
+            // Параметры поста, которые повторяет каждая мини-форма: загрузка,
+            // добавление по адресу, перемещение и удаление. Без них действие
+            // вернуло бы пустой предпросмотр и потеряло выбранное событие.
+            // The post parameters every small form repeats: upload, add by address,
+            // move and delete. Without them an action would return an empty preview
+            // and lose the chosen event.
+            $pictures = array_values((array)($images ?? []));
+            $carry = [
+                'kind' => (string)$kind,
+                'event' => (string)$selected,
+                'hours' => (string)(int)$hours,
+                'days' => (string)(int)$days,
+                'buttons' => (string)($buttons ?? ''),
+                'post_url' => (string)($post_url ?? ''),
+                'post_url_label' => (string)($post_url_label ?? ''),
+                'post_image_alt' => (string)($post_image_alt ?? ''),
+                'post_images' => (string)($post_images ?? ''),
+            ];
             ?>
-            <form method="post" enctype="multipart/form-data"
-                  action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"
-                  class="admin-form admin-form-row admin-upload">
-                <input type="hidden" name="action" value="upload-image">
-                <input type="hidden" name="csrf" value="<?= $token ?>">
-                <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
-                <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
-                <input type="hidden" name="hours" value="<?= (int)$hours ?>">
-                <input type="hidden" name="days" value="<?= (int)$days ?>">
-                <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
-                <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
-                <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
-                <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
-                <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
-                <div class="field field-grow">
-                    <label class="field-label" for="image_file"><?= Lang::t('admin.img.label') ?></label>
-                    <input type="file" id="image_file" name="image"
-                           accept="image/jpeg,image/png,image/webp,image/gif">
-                    <span class="field-hint"><?= Lang::t('admin.img.hint') ?></span>
-                </div>
-                <button type="submit" class="admin-btn"><?= Lang::t('admin.img.upload') ?></button>
-            </form>
-            <?php if ($imageSrc !== ''): ?>
-                <p class="admin-thumb"><img src="<?= htmlspecialchars($imageSrc, ENT_QUOTES) ?>" alt=""></p>
-            <?php endif; ?>
-            <?php if ($imageUploaded): ?>
-                <?php
-                // Удаление доступно только для загрузки через панель: файл из
-                // настроек модуля принадлежит сайту, и стирать его из формы поста
-                // нельзя — им пользуются все следующие публикации.
-                // Deleting is offered for a panel upload only: a file from the module
-                // settings belongs to the site and must not be wiped from the post
-                // form, as every next publication uses it.
-                ?>
+            <div class="admin-card admin-gallery">
+                <h3 class="admin-h3">
+                    <?= Lang::t('admin.img.title') ?>
+                    <span class="admin-muted"><?= count($pictures) ?> / <?= (int)($max_images ?? 10) ?></span>
+                </h3>
+                <?php if ($pictures === []): ?>
+                    <p class="admin-muted"><?= Lang::t('admin.img.none') ?></p>
+                <?php else: ?>
+                    <ul class="admin-thumbs">
+                        <?php foreach ($pictures as $index => $picture): ?>
+                            <?php
+                            $src = preg_match('~^https?://~i', (string)$picture) === 1
+                                ? (string)$picture
+                                : Request::url(ltrim((string)$picture, '/'));
+                            ?>
+                            <li class="admin-thumb<?= $index === 0 ? ' admin-thumb-main' : '' ?>">
+                                <img src="<?= htmlspecialchars($src, ENT_QUOTES) ?>" alt="">
+                                <div class="admin-thumb-bar">
+                                    <?php foreach (['up' => '↑', 'down' => '↓'] as $dir => $arrow): ?>
+                                        <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>">
+                                            <input type="hidden" name="action" value="move-image">
+                                            <input type="hidden" name="csrf" value="<?= $token ?>">
+                                            <input type="hidden" name="dir" value="<?= $dir ?>">
+                                            <input type="hidden" name="image" value="<?= htmlspecialchars((string)$picture, ENT_QUOTES) ?>">
+                                            <?php foreach ($carry as $field => $value): ?>
+                                                <input type="hidden" name="<?= $field ?>" value="<?= htmlspecialchars($value, ENT_QUOTES) ?>">
+                                            <?php endforeach; ?>
+                                            <button type="submit" class="admin-thumb-btn" aria-label="<?= Lang::t('admin.img.move') ?>"><?= $arrow ?></button>
+                                        </form>
+                                    <?php endforeach; ?>
+                                    <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>">
+                                        <input type="hidden" name="action" value="drop-image">
+                                        <input type="hidden" name="csrf" value="<?= $token ?>">
+                                        <input type="hidden" name="image" value="<?= htmlspecialchars((string)$picture, ENT_QUOTES) ?>">
+                                        <?php foreach ($carry as $field => $value): ?>
+                                            <input type="hidden" name="<?= $field ?>" value="<?= htmlspecialchars($value, ENT_QUOTES) ?>">
+                                        <?php endforeach; ?>
+                                        <button type="submit" class="admin-thumb-btn admin-thumb-drop" aria-label="<?= Lang::t('admin.img.drop') ?>">×</button>
+                                    </form>
+                                </div>
+                                <?php if ($index === 0): ?>
+                                    <span class="admin-thumb-tag"><?= Lang::t('admin.img.main') ?></span>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+
+                <?php // Загрузка идёт сразу при выборе файла: на телефоне лишний шаг
+                      // «выбрать, потом нажать» только мешает, а кружок показывает,
+                      // что запрос действительно пошёл.
+                      // An upload starts as soon as a file is chosen: on a phone the
+                      // extra "choose, then press" step only gets in the way, and the
+                      // spinner shows the request really went out. ?>
+                <form method="post" enctype="multipart/form-data"
+                      action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"
+                      class="admin-form admin-form-row admin-upload" data-upload-form>
+                    <input type="hidden" name="action" value="upload-image">
+                    <input type="hidden" name="csrf" value="<?= $token ?>">
+                    <?php foreach ($carry as $field => $value): ?>
+                        <input type="hidden" name="<?= $field ?>" value="<?= htmlspecialchars($value, ENT_QUOTES) ?>">
+                    <?php endforeach; ?>
+                    <div class="field field-grow">
+                        <label class="field-label" for="image_file"><?= Lang::t('admin.img.label') ?></label>
+                        <input type="file" id="image_file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-input>
+                        <span class="field-hint"><?= Lang::t('admin.img.hint') ?></span>
+                    </div>
+                    <button type="submit" class="admin-btn">
+                        <span class="admin-spin" data-upload-spin hidden></span>
+                        <?= Lang::t('admin.img.upload') ?>
+                    </button>
+                </form>
+
                 <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"
                       class="admin-form admin-form-row">
-                    <input type="hidden" name="action" value="drop-image">
+                    <input type="hidden" name="action" value="add-image">
                     <input type="hidden" name="csrf" value="<?= $token ?>">
-                    <input type="hidden" name="kind" value="<?= htmlspecialchars((string)$kind, ENT_QUOTES) ?>">
-                    <input type="hidden" name="event" value="<?= htmlspecialchars((string)$selected, ENT_QUOTES) ?>">
-                    <input type="hidden" name="hours" value="<?= (int)$hours ?>">
-                    <input type="hidden" name="days" value="<?= (int)$days ?>">
-                    <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
-                    <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
-                    <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
-                    <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
-                    <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
-                    <button type="submit" class="admin-btn admin-btn-quiet"><?= Lang::t('admin.img.drop') ?></button>
+                    <?php foreach ($carry as $field => $value): ?>
+                        <input type="hidden" name="<?= $field ?>" value="<?= htmlspecialchars($value, ENT_QUOTES) ?>">
+                    <?php endforeach; ?>
+                    <div class="field field-grow">
+                        <label class="field-label" for="image_path"><?= Lang::t('admin.img.bypath') ?></label>
+                        <input type="text" id="image_path" name="image_path" placeholder="data/img-posts/poster.jpg">
+                        <span class="field-hint"><?= Lang::t('admin.img.bypath_hint') ?></span>
+                    </div>
+                    <button type="submit" class="admin-btn admin-btn-quiet"><?= Lang::t('admin.img.add') ?></button>
                 </form>
-            <?php endif; ?>
+            </div>
 
             <?php if ($message === null): ?>
                 <p class="admin-muted"><?= Lang::t('admin.prev.noevent') ?></p>
