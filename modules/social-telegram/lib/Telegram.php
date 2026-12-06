@@ -715,6 +715,21 @@ final class Telegram
         if ($rest === []) {
             return $first;
         }
+        // sendMediaGroup принимает от двух до десяти фотографий: на один
+        // элемент Telegram отвечает ошибкой, и вторая картинка из двух
+        // молча терялась. Оставшаяся одна уходит обычным фото.
+        // sendMediaGroup takes two to ten photos: with a single item Telegram
+        // answers an error, and the second of two pictures was silently lost.
+        // The single remaining one goes as an ordinary photo.
+        if (count($rest) === 1) {
+            $second = self::photoMessage($token, $to, '', $isHtml, $parseMode, $silent, null, $rest[0]['file'], $rest[0]['link']);
+            if ($second['ok']) {
+                $first['detail'] = 'photo sent, second photo sent';
+                return $first;
+            }
+            $first['detail'] = 'photo sent, second photo failed (' . $second['detail'] . ')';
+            return $first;
+        }
         $album = self::album($token, $to, $rest, $silent);
         if ($album['ok']) {
             $album['detail'] = 'album of ' . (count($rest) + 1) . ' photos (' . $album['detail'] . ')';

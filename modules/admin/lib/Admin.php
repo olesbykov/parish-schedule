@@ -609,7 +609,14 @@ final class Admin
                     continue;
                 }
                 if (!empty($result['ok'])) {
-                    $notes[] = $id . '/' . $target . ': ok';
+                    // Отчёт канала, а не голое «ok»: «album failed» или «photo
+                    // sent, second photo failed» иначе не видно, и владелец
+                    // считает, что картинка ушла, хотя её нет.
+                    // The channel report rather than a bare "ok": "album failed"
+                    // or "photo sent, second photo failed" is invisible
+                    // otherwise, and the owner thinks the picture went out.
+                    $detail = trim((string)($result['detail'] ?? ''));
+                    $notes[] = $id . '/' . $target . ': ' . ($detail !== '' ? $detail : 'ok');
                     $sent++;
                 } else {
                     $notes[] = $id . '/' . $target . ': ' . (string)($result['detail'] ?? 'failed');

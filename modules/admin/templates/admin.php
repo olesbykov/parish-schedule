@@ -405,10 +405,22 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                       // файла замечали до отправки, а не после.
                       // The picture that goes with the post: the path is shown so a typo in
                       // a file name is noticed before sending, not after. ?>
-                <?php if ((string)($message['image'] ?? '') !== ''): ?>
-                    <p class="admin-muted"><?= Lang::t('admin.prev.image') ?>:
-                        <code><?= htmlspecialchars((string)$message['image'], ENT_QUOTES) ?></code>
-                    </p>
+                <?php
+                // Все картинки, которые уйдут с постом, а не только первая: раньше
+                // здесь стоял один путь, и при двух картинках владелец видел одну
+                // строку и не понимал, уйдёт вторая или нет.
+                // Every picture that goes with the post, not just the first: the
+                // block used to show a single path, so with two pictures the owner
+                // saw one line and could not tell whether the second went out.
+                $sentPictures = array_values((array)($message['images'] ?? []));
+                ?>
+                <?php if ($sentPictures !== []): ?>
+                    <p class="admin-muted"><?= Lang::t('admin.prev.image') ?>:</p>
+                    <ul class="admin-muted">
+                        <?php foreach ($sentPictures as $sentPicture): ?>
+                            <li><code><?= htmlspecialchars((string)$sentPicture, ENT_QUOTES) ?></code></li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
 
                 <form method="post" action="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>" class="admin-form admin-form-row" data-send-form
@@ -428,7 +440,15 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <input type="hidden" name="buttons" value="<?= htmlspecialchars((string)($buttons ?? ''), ENT_QUOTES) ?>">
                     <input type="hidden" name="post_url" value="<?= htmlspecialchars((string)($post_url ?? ''), ENT_QUOTES) ?>">
                     <input type="hidden" name="post_url_label" value="<?= htmlspecialchars((string)($post_url_label ?? ''), ENT_QUOTES) ?>">
-                    <input type="hidden" name="post_image" value="<?= htmlspecialchars((string)($post_image ?? ''), ENT_QUOTES) ?>">
+                    <?php // Список картинок, а не одна: отправка обязана унести ровно
+                          // то, что показал предпросмотр. Поле post_images, потому что
+                          // именно его читает imageList(); прежнее post_image осталось от
+                          // одиночной картинки и всегда приходило пустым.
+                          // The picture list rather than one: a send must carry exactly
+                          // what the preview showed. The field is post_images because
+                          // that is what imageList() reads; the old post_image came from
+                          // the single-picture version and was always empty. ?>
+                    <input type="hidden" name="post_images" value="<?= htmlspecialchars((string)($post_images ?? ''), ENT_QUOTES) ?>">
                     <input type="hidden" name="post_image_alt" value="<?= htmlspecialchars((string)($post_image_alt ?? ''), ENT_QUOTES) ?>">
                     <?php // Куда отправлять: раньше кнопка всегда отправляла в Telegram,
                           // хотя стояла на странице всего постинга, и в ВК не уходило
