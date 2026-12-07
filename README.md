@@ -202,6 +202,8 @@ text and the network change independently.
 | `contacts` | address, phone, mail, map and social links in the footer (`footer.top`); an empty field falls back to the `CONTACT_*` constants, so an existing site needs no migration |
 | `clergy` | the people of the parish under the schedule (`below_schedule`): name, role, photo, a note and an optional contact link |
 | `rector-word` | a short greeting above the schedule (`above_schedule`): heading, paragraphs, signature and an optional photo; an empty text hides the block entirely |
+| `pages` | any address the parish invents (`?p=<slug>`), kept in the database and edited in the panel; `*` answers only for addresses no other module owns |
+| `news` | dated announcements with their own addresses: the list at `?p=news`, one item at `?p=news/<slug>`, a panel tab, three newest under the schedule and a menu item that appears once there is something to show; an edit is visible at once because the data stamp enters the cache key |
 
 Reminders go out through `cron.php`, never during a page view; the HTTP form of
 that address is closed with `CRON_KEY`. Setup, templates, buttons, error codes
@@ -372,6 +374,8 @@ composer install
 | `contacts` | адрес, телефон, почта, карта и соцсети в подвале (`footer.top`); пустое поле берёт значение из констант `CONTACT_*`, поэтому существующему сайту миграция не нужна |
 | `clergy` | люди прихода под расписанием (`below_schedule`): имя, сан или должность, фотография, примечание и необязательная ссылка для связи |
 | `rector-word` | короткое приветствие над расписанием (`above_schedule`): заголовок, абзацы, подпись и необязательная фотография; пустой текст скрывает блок целиком |
+| `pages` | любой адрес, который придумает приход (`?p=<slug>`), хранится в базе и правится в панели; `*` отвечает только за адреса, которых нет у других модулей |
+| `news` | объявления с датой и своими адресами: список `?p=news`, новость `?p=news/<slug>`, вкладка в панели, три свежие под расписанием и пункт меню, который появляется, когда есть что показать; правка видна сразу, потому что отпечаток данных входит в ключ кеша |
 
 Напоминания уходят через `cron.php`, а не во время просмотра страницы; адрес по
 HTTP закрыт ключом `CRON_KEY`. Настройка, шаблоны, кнопки, коды ошибок и путь
