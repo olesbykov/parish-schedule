@@ -1,0 +1,92 @@
+/*
+ * Clergy cards under the schedule.
+ * Карточки служителей под расписанием.
+ *
+ * Colours come from the theme variables, so a parish that changes its palette
+ * changes these cards too without touching this file.
+ * Цвета берутся из переменных темы: приход, сменивший палитру, меняет и эти
+ * карточки, не трогая файл.
+ */
+.clergy {
+    margin-top: 48px;
+}
+
+.clergy-title {
+    font-size: 26px;
+    margin: 0 0 10px;
+    color: var(--text);
+}
+
+.clergy-intro {
+    margin: 0 0 22px;
+    color: var(--muted);
+    max-width: 62ch;
+}
+
+.clergy-grid {
+    display: grid;
+    /* minmax(0, 1fr) не даёт длинному имени распереть карточку на телефоне.
+       minmax(0, 1fr) keeps a long name from widening the card on a phone. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+}
+
+.clergy-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.clergy-photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    background: var(--body);
+}
+
+.clergy-name {
+    font-size: 18px;
+    margin: 0 0 4px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.clergy-role {
+    margin: 0 0 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--primary);
+}
+
+.clergy-note {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.clergy-contact {
+    display: inline-block;
+    color: var(--secondary);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.clergy-contact:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+    .clergy-title {
+        font-size: 22px;
+    }
+
+    .clergy-grid {
+        grid-template-columns: 1fr;
+    }
+}

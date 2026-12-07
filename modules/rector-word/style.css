@@ -1,0 +1,77 @@
+/*
+ * Rector's word above the schedule.
+ * Слово настоятеля над расписанием.
+ *
+ * A quiet card: the schedule below stays the main thing on the page.
+ * Тихая карточка: расписание под ней остаётся главным на странице.
+ */
+.rector {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    margin-bottom: 28px;
+    min-width: 0;
+}
+
+/* Фотография сбоку, когда места хватает: текст рядом, а не под картинкой.
+   The photo goes to the side when there is room: the text sits beside it. */
+@media (min-width: 720px) {
+    .rector:has(.rector-photo) {
+        grid-template-columns: 1fr 180px;
+    }
+}
+
+.rector-text {
+    min-width: 0;
+}
+
+.rector-title {
+    font-size: 22px;
+    margin: 0 0 10px;
+    color: var(--text);
+}
+
+.rector-paragraph {
+    margin: 0 0 10px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.rector-signature {
+    margin: 12px 0 10px;
+    color: var(--text);
+    font-style: italic;
+}
+
+.rector-link {
+    display: inline-block;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+}
+
+.rector-link:hover {
+    text-decoration: underline;
+}
+
+.rector-photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 14px;
+    background: var(--body);
+}
+
+@media (max-width: 560px) {
+    .rector {
+        padding: 16px;
+    }
+
+    .rector-title {
+        font-size: 19px;
+    }
+}

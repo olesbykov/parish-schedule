@@ -192,6 +192,9 @@ text and the network change independently.
 | `social-telegram` | delivers a ready message to a channel and a parish chat |
 | `social-vk` | publishes the same message on a community wall and in the community chat; a community key posts text to the wall and pictures into the chat, because VK silently drops a wall attachment it cannot serve. **Pictures on VK are still unreliable:** check the community itself, not only the panel report |
 | `social-rss` | writes the schedule as a feed for services that import one (VK among them) |
+| `contacts` | address, phone, mail, map and social links in the footer (`footer.top`); an empty field falls back to the `CONTACT_*` constants, so an existing site needs no migration |
+| `clergy` | the people of the parish under the schedule (`below_schedule`): name, role, photo, a note and an optional contact link |
+| `rector-word` | a short greeting above the schedule (`above_schedule`): heading, paragraphs, signature and an optional photo; an empty text hides the block entirely |
 
 Reminders go out through `cron.php`, never during a page view; the HTTP form of
 that address is closed with `CRON_KEY`. Setup, templates, buttons, error codes
@@ -334,6 +337,9 @@ composer install
 | `social-telegram` | доставляет готовое сообщение в канал и в приходской чат |
 | `social-vk` | публикует то же сообщение на стене сообщества и в его беседе; ключ сообщества умеет текст на стену и картинки в беседу, а картинку к стене прикрепить не может — ВК молча выбрасывает вложение. **С картинками в ВК пока возможны проблемы:** проверяйте само сообщество, а не только отчёт панели |
 | `social-rss` | пишет расписание лентой для сервисов, которые её импортируют (в том числе ВКонтакте) |
+| `contacts` | адрес, телефон, почта, карта и соцсети в подвале (`footer.top`); пустое поле берёт значение из констант `CONTACT_*`, поэтому существующему сайту миграция не нужна |
+| `clergy` | люди прихода под расписанием (`below_schedule`): имя, сан или должность, фотография, примечание и необязательная ссылка для связи |
+| `rector-word` | короткое приветствие над расписанием (`above_schedule`): заголовок, абзацы, подпись и необязательная фотография; пустой текст скрывает блок целиком |
 
 Напоминания уходят через `cron.php`, а не во время просмотра страницы; адрес по
 HTTP закрыт ключом `CRON_KEY`. Настройка, шаблоны, кнопки, коды ошибок и путь

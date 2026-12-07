@@ -83,21 +83,11 @@ $showFooter = $show_footer ?? true;
 // Контакты нужны и подвалу, и странице события. Собираем их в одном месте:
 // пустые значения просто не выводятся, поэтому приход без телефона или карты
 // получает подвал без пустых строк.
-// Contacts are needed by the footer and by the event page. They are collected
-// once: empty values are simply not printed, so a parish without a phone or a map
-// gets a footer with no blank rows.
-$contactAddress = Config::contactAddress();
-$contactPhone = Config::contactPhone();
-$contactEmail = Config::contactEmail();
-$contactMap = Config::mapLink();
-$socialLinks = Config::socialLinks();
-// Буквы и скобки в tel: недопустимы, остаются только цифры; плюс возвращается
-// отдельно, чтобы код страны читался как +7, а не 7.
-// Letters and brackets are not allowed in tel:, only digits remain; the plus is
-// put back separately so a country code reads as +7 rather than 7.
-$contactPhoneHref = $contactPhone === ''
-    ? ''
-    : 'tel:+' . preg_replace('~[^0-9]~', '', $contactPhone);
+// Контакты рисует модуль contacts в зоне footer.top. Тема о них больше не
+// знает: удалили модуль — в подвале просто нет блока контактов.
+// The contacts are drawn by the contacts module in the footer.top zone. The
+// theme no longer knows about them: remove the module and the footer simply
+// has no contacts block.
 // Пункт меню с адресом вида "?p=donations" строится от корня сайта: на глубокой
 // странице относительный адрес увёл бы на чужой путь. С якорями (#month) то же
 // самое: сам якорь существует только на странице расписания, а на странице
@@ -236,40 +226,6 @@ $themeStyle = Config::themeStyle();
             <?php endforeach; ?>
             <?= $modules->zone('nav.footer') ?>
         </nav>
-    <?php endif; ?>
-    <?php if ($contactAddress !== '' || $contactPhone !== '' || $contactEmail !== '' || $socialLinks !== []): ?>
-    <div class="footcontacts">
-        <?php if ($contactAddress !== '' || $contactPhone !== '' || $contactEmail !== ''): ?>
-        <div class="footcontacts-block">
-            <span class="footcontacts-title"><?= h(Lang::t('footer.contacts')) ?></span>
-            <?php if ($contactAddress !== ''): ?>
-                <?php // Адрес — ссылка на карту, если карта настроена: читателю проще нажать, чем копировать ?>
-                <?php // The address links to the map when a map is set: a reader would rather tap than copy ?>
-                <?php if ($contactMap !== ''): ?>
-                    <a href="<?= h($contactMap) ?>" target="_blank" rel="noopener noreferrer"><?= h($contactAddress) ?></a>
-                <?php else: ?>
-                    <span><?= h($contactAddress) ?></span>
-                <?php endif; ?>
-            <?php endif; ?>
-            <?php if ($contactPhone !== ''): ?>
-                <a href="<?= h($contactPhoneHref) ?>"><?= h($contactPhone) ?></a>
-            <?php endif; ?>
-            <?php if ($contactEmail !== ''): ?>
-                <a href="mailto:<?= h($contactEmail) ?>"><?= h($contactEmail) ?></a>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
-        <?php if ($socialLinks !== []): ?>
-        <div class="footcontacts-block">
-            <span class="footcontacts-title"><?= h(Lang::t('footer.social')) ?></span>
-            <div class="footsocial">
-                <?php foreach ($socialLinks as $link): ?>
-                    <a href="<?= h($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= h($link['label']) ?></a>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <?php endif; ?>
-    </div>
     <?php endif; ?>
     <div class="footnote">© <?= $year ?> · <?= h($siteName) ?></div>
 </footer>

@@ -1,0 +1,62 @@
+/*
+ * Contacts block in the footer.
+ * Блок контактов в подвале.
+ *
+ * Everything the module draws is styled here: the theme keeps no rules about
+ * contacts, so removing the module removes its look together with its markup.
+ * Всё, что рисует модуль, оформлено здесь: в теме нет правил про контакты,
+ * поэтому удаление модуля уносит и разметку, и оформление.
+ */
+.contacts {
+    display: flex;
+    gap: 30px 56px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.contacts-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    /* Без min-width: 0 длинный адрес распирает подвал и страница едет вбок.
+       Without min-width: 0 a long address stretches the footer and the page
+       scrolls sideways. */
+    min-width: 0;
+}
+
+.contacts-title {
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.contacts-block a,
+.contacts-block span {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.contacts-block a:hover {
+    color: var(--primary);
+}
+
+.contacts-social {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.contacts-social a {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    color: var(--muted);
+}
+
+.contacts-social a:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}

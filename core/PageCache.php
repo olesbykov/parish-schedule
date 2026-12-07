@@ -121,8 +121,19 @@ final class PageCache
     }
 
     /**
-     * Newest modification time among everything that changes the HTML.
-     * Самое свежее время правки среди всего, что меняет HTML.
+     * A fingerprint of every file that changes the HTML.
+     * Отпечаток всех файлов, которые меняют HTML.
+     *
+     * A fingerprint of the whole list, not the newest modification time: with the
+     * newest time only, removing a module whose files were older than some other
+     * file changed nothing, and the page kept showing a block of a module that no
+     * longer existed until the lifetime ran out. The list itself is small (a few
+     * dozen files), so hashing names with their times is cheap.
+     * Отпечаток всего списка, а не самое свежее время правки: со свежим временем
+     * удаление модуля, чьи файлы были старше другого файла, ничего не меняло, и
+     * страница продолжала показывать блок несуществующего модуля, пока не истечёт
+     * срок жизни. Список небольшой (десятки файлов), поэтому хеш имён с временами
+     * стоит дёшево.
      *
      * Without the core and theme files here, an edit to a template would show up
      * only after the lifetime expired — the same trap that once left an old
@@ -131,7 +142,7 @@ final class PageCache
      * времени жизни — та же ловушка, из-за которой на тестовом сайте однажды
      * остался старый макет, хотя в конфиге уже были новые настройки.
      */
-    private function stamp(): int
+    private function stamp(): string
     {
         static $stamp = null;
         if ($stamp !== null) {
@@ -150,17 +161,26 @@ final class PageCache
             BASE_PATH . '/modules/*/style.css',
             Config::path('cache') . '/calendar.ics',
         ];
-        $max = 0;
+        $parts = [];
         foreach ($patterns as $pattern) {
             $files = str_contains($pattern, '*') ? (glob($pattern) ?: []) : [$pattern];
             foreach ($files as $file) {
                 $mtime = @filemtime($file);
-                if ($mtime !== false && $mtime > $max) {
-                    $max = $mtime;
+                if ($mtime === false) {
+                    continue;
                 }
+                // Путь относительно корня: абсолютный путь сервера не должен
+                // влиять на ключ, иначе перенос сайта сбрасывает весь кеш.
+                // A path relative to the root: an absolute server path must not
+                // reach the key, otherwise moving the site drops the whole cache.
+                $parts[] = str_replace(BASE_PATH . '/', '', $file) . ':' . $mtime;
             }
         }
-        return $stamp = $max;
+        // Сортировка делает ключ независимым от порядка glob между файловыми
+        // системами.
+        // Sorting makes the key independent of the glob order across file systems.
+        sort($parts);
+        return $stamp = sha1(implode('|', $parts));
     }
 
     /**
