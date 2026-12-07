@@ -19,7 +19,12 @@
  */
 declare(strict_types=1);
 ?>
-<div class="contacts">
+<?php // id="contacts" — якорь для меню: подвал далеко от начала длинного
+// расписания, и ссылка из шапки должна вести прямо сюда.
+// id="contacts" is the menu anchor: the footer is far from the top of a long
+// schedule, and the header link must land right here.
+?>
+<div class="contacts" id="contacts">
     <?php if ($address !== '' || $phone !== '' || $email !== ''): ?>
         <div class="contacts-block">
             <span class="contacts-title"><?= h((string)$title) ?></span>

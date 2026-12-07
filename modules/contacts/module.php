@@ -95,6 +95,16 @@ return [
         ],
     ],
 
+    // Пункт меню только при настроенных контактах: пустая ссылка хуже её
+    // отсутствия. Подвал есть на каждой странице, поэтому якорь работает везде.
+    // A menu item only when contacts are configured: an empty link is worse than
+    // none. The footer sits on every page, so the anchor works everywhere.
+    'menu' => static function (array $ctx): array {
+        return Contacts::data((array)($ctx['settings'] ?? [])) === [] ? [] : [
+            ['href' => '#contacts', 'label' => Lang::t('contacts.menu')],
+        ];
+    },
+
     'zones' => [
         // Стили подключаются только когда есть что показывать: сайт без
         // контактов не скачивает лишний файл.

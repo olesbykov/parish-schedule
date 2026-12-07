@@ -120,6 +120,18 @@ return [
         ],
     ],
 
+    // Пункт меню появляется только вместе с блоком: у прихода без настроенных
+    // служителей ссылка вела бы в пустоту. Зона below_schedule выводится на
+    // странице расписания, поэтому адрес — якорь #clergy.
+    // The menu item appears together with the block: with no clergy configured the
+    // link would lead nowhere. The below_schedule zone is rendered on the schedule
+    // page, hence the anchor address #clergy.
+    'menu' => static function (array $ctx): array {
+        return Clergy::people((array)($ctx['settings'] ?? [])) === [] ? [] : [
+            ['href' => '#clergy', 'label' => Lang::t('clergy.menu')],
+        ];
+    },
+
     'zones' => [
         'head.assets' => static function (array $ctx): string {
             if (Clergy::people($ctx['settings']) === []) {

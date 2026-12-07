@@ -10,6 +10,7 @@ return [
 
     'nav.schedule' => 'Schedule',
     'nav.filters' => 'Filters',
+    'nav.menu' => 'Menu',
     'nav.home' => 'Home',
 
     'hero.today' => 'Today',

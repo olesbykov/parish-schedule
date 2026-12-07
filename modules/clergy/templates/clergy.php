@@ -9,7 +9,12 @@
  */
 declare(strict_types=1);
 ?>
-<section class="clergy">
+<?php // id="clergy" — якорь для меню: расписание бывает на год вперёд, и без него
+// до блока служителей не долистать. Пункт меню объявлен в манифесте модуля.
+// id="clergy" is the menu anchor: a schedule may span a year, and without it
+// the clergy block cannot be reached. The menu item is declared in the manifest.
+?>
+<section class="clergy" id="clergy">
     <h2 class="clergy-title"><?= h($title) ?></h2>
     <?php if ($intro !== ''): ?>
         <p class="clergy-intro"><?= nl2br(h($intro)) ?></p>

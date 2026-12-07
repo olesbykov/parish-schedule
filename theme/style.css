@@ -68,6 +68,39 @@ a { color: inherit; text-decoration: none; }
 .topnav { display: flex; gap: 22px; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
 .topnav a:hover { color: var(--primary); }
 
+/* Бургер: на широком экране его нет, меню обычное. Стили кнопки описаны здесь,
+   а поведение на узком экране — в медиазапросе ниже, чтобы не дублировать.
+   The burger is absent on a wide screen, where the menu is a normal row. The
+   button look lives here and the narrow-screen behaviour in the media query
+   below, so the two do not repeat. */
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+}
+.nav-toggle-bar {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: var(--primary);
+    transition: transform .2s ease, opacity .2s ease;
+}
+/* Открытое состояние: верхняя и нижняя полоски складываются в крестик, средняя
+   исчезает. Так видно, что повторное нажатие закроет меню.
+   Open state: the top and bottom bars fold into a cross and the middle one goes.
+   That way a second tap visibly closes the menu. */
+.nav-toggle.is-open .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.is-open .nav-toggle-bar:nth-child(2) { opacity: 0; }
+.nav-toggle.is-open .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
 /* First screen */
 .hero { min-height: 100svh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 100px 25px 70px; position: relative; overflow: hidden; }
 .hero:before { content: ""; position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, var(--primary-soft), transparent 65%); top: 20%; left: 50%; transform: translate(-50%, -50%); }
@@ -235,6 +268,30 @@ a { color: inherit; text-decoration: none; }
     .topbar { padding: 15px 18px; }
     .brand { font-size: 17px; }
     .topnav { gap: 12px; font-size: 13px; }
+    /* На телефоне меню уходит в бургер: список из пяти-шести пунктов занимал
+       две строки и наезжал на содержимое. Свёрнутое состояние включается только
+       при работающем скрипте (.js) — без JS меню остаётся видимым, иначе до
+       него было бы не добраться.
+       On a phone the menu folds into the burger: five or six items took two rows
+       and crowded the content. The collapsed state needs a working script (.js)
+       — without JS the menu stays visible, or nothing could reach it. */
+    .js .nav-toggle { display: flex; }
+    .js .topnav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: 8px 18px 14px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, .18);
+    }
+    .js .topnav.is-open { display: flex; }
+    .js .topnav a { padding: 11px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
+    .js .topnav a:last-child { border-bottom: none; }
     .hero { padding-top: 90px; }
     .wrap { padding: 0 17px 50px; }
     .wrap.page { padding: 90px 17px 40px; }

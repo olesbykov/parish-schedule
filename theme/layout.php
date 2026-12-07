@@ -24,7 +24,14 @@ $wrap = (bool)($wrap ?? false);
 // Файлы темы подключаются с меткой времени: правка стилей видна сразу, без сброса кеша браузера.
 // Theme files are linked with a timestamp: a style edit shows up at once, with no browser cache reset.
 $styleVersion = (int)@filemtime(BASE_PATH . '/theme/style.css');
-$scriptVersion = (int)@filemtime(BASE_PATH . '/theme/tooltip.js');
+// Скриптов два, и метка общая: берём самый свежий, иначе правка одного из них
+// залипнет в кеше браузера до изменения другого.
+// There are two scripts and one shared timestamp: the newest wins, otherwise an
+// edit to one of them sticks in the browser cache until the other changes.
+$scriptVersion = max(
+    (int)@filemtime(BASE_PATH . '/theme/tooltip.js'),
+    (int)@filemtime(BASE_PATH . '/theme/nav.js')
+);
 
 // Логотип или название словами — настройка темы, а не модуль: меняется только внешний вид.
 // A logo or a text brand — a theme setting, not a module: it changes the appearance only.
@@ -128,6 +135,14 @@ $themeColor = Config::themeColor();
 $favicons = Config::favicons();
 ?>
 <meta name="theme-color" content="<?= h($themeColor) ?>">
+<?php // Класс js ставится до отрисовки: на узком экране меню свёрнуто только
+// тогда, когда скрипт точно загрузится. Без JS меню остаётся обычным списком,
+// а не пропадает совсем.
+// The js class is set before paint: on a narrow screen the menu collapses only
+// when the script is certain to load. Without JS the menu stays a plain list
+// instead of vanishing.
+?>
+<script>document.documentElement.className += ' js';</script>
 <?php foreach ($favicons as $favicon): ?>
 <link rel="<?= h($favicon['rel']) ?>" href="<?= h(Request::url($favicon['href'])) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
 <?php endforeach; ?>
@@ -201,7 +216,21 @@ $themeStyle = Config::themeStyle();
     </a>
     <?= $modules->zone('header.brand') ?>
     <?php if ($showNav): ?>
-    <nav class="topnav">
+    <?php // Бургер виден только на узком экране и только с работающим скриптом:
+    // без JS кнопка не нужна, меню остаётся обычным списком. Класс js ставит
+    // строка в <head>, поэтому свёрнутое меню не мигает до загрузки скрипта.
+    // The burger shows on a narrow screen and only with a working script:
+    // without JS the button is pointless and the menu stays a plain list. The js
+    // class is set by the line in <head>, so the collapsed menu does not flash
+    // before the script loads.
+    ?>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="topnav"
+            aria-label="<?= h(Lang::t('nav.menu')) ?>">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+    </button>
+    <nav class="topnav" id="topnav">
         <?php foreach ($navItems as $item): ?>
             <a href="<?= h($menuHref($item['href'])) ?>"><?= h($item['label']) ?></a>
         <?php endforeach; ?>
@@ -231,6 +260,7 @@ $themeStyle = Config::themeStyle();
 </footer>
 <?php endif; ?>
 <script src="<?= h(Request::url('theme/tooltip.js')) ?>?v=<?= $scriptVersion ?>" defer></script>
+<script src="<?= h(Request::url('theme/nav.js')) ?>?v=<?= $scriptVersion ?>" defer></script>
 <?= $modules->zone('body.end') ?>
 </body>
 </html>

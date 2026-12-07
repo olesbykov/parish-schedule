@@ -12,5 +12,6 @@ declare(strict_types=1);
 
 return [
     'contacts.title' => 'Связаться с нами',
+    'contacts.menu' => 'Контакты',
     'contacts.social' => 'Мы в соцсетях',
 ];

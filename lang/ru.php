@@ -13,6 +13,7 @@ return [
     // Navigation
     'nav.schedule' => 'Расписание',
     'nav.filters' => 'Фильтры',
+    'nav.menu' => 'Меню',
     'nav.home' => 'На главную',
 
     // First screen
