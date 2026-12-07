@@ -74,6 +74,17 @@ final class Admin
             $data += self::preview($ctx);
         }
 
+        // Настройки сайта: ядро описывает поля и их умолчания, панель их рисует.
+        // Имён констант панель не знает — иначе каждая новая настройка движка
+        // требовала бы правки админки.
+        // Site settings: the core describes the fields and their defaults, the panel
+        // draws them. The panel knows no constant names — otherwise every new engine
+        // setting would need a panel edit.
+        if ($tab === 'site') {
+            $data['site_groups'] = self::siteForm();
+            $data['site_config_path'] = 'config.php';
+        }
+
         // Вкладки модулей: панель спрашивает у ядра список и отдаёт тело тому
         // модулю, чья вкладка открыта. Так «Страницы» или «Новости» появляются в
         // панели сами, а удаление папки убирает вкладку.
@@ -139,6 +150,22 @@ final class Admin
 
             case 'clear-cache':
                 self::clearCache(isset($_POST['warm']));
+                return;
+
+            // Настройки сайта: часовой пояс, язык, первый день недели, периоды
+            // показа и источник календаря. Панель только собирает POST и пишет
+            // итог — проверка и запись живут в ядре, потому что config.php
+            // принадлежит движку, а не админке.
+            // Site settings: time zone, language, first day of the week, display
+            // periods and the calendar source. The panel only collects the POST and
+            // reports the result — validation and writing live in the core, because
+            // config.php belongs to the engine, not to the panel.
+            case 'save-site':
+                self::saveSite();
+                return;
+
+            case 'upload-calendar':
+                self::uploadCalendar();
                 return;
 
             // Картинку к посту можно выбрать на телефоне или на компьютере, а не
@@ -460,6 +487,60 @@ final class Admin
         self::flash($result['ok'], $result['ok']
             ? Lang::t('admin.saved', ['module' => $id])
             : $result['detail']);
+    }
+
+    /**
+     * Save the site settings: the core validates and writes config.php.
+     * Сохраняет настройки сайта: проверку и запись config.php делает ядро.
+     */
+    private static function saveSite(): void
+    {
+        $submitted = $_POST['settings'] ?? [];
+        $result = SiteSettings::save(is_array($submitted) ? $submitted : []);
+        self::flash($result['ok'], $result['detail']);
+    }
+
+    /**
+     * Accept an uploaded .ics and switch the site to it.
+     * Принимает загруженный .ics и переключает сайт на него.
+     *
+     * A parish that keeps its calendar in Google or Yandex has an address; a parish
+     * that has none exports a file once and uploads it. Both are one setting, so the
+     * upload writes CALENDAR_FILE and clears the address — one source at a time.
+     * У прихода с календарём в Google или Яндексе есть адрес; у прихода без него
+     * есть один раз выгруженный файл. Это одна настройка, поэтому загрузка пишет
+     * CALENDAR_FILE и очищает адрес — источник всегда один.
+     */
+    private static function uploadCalendar(): void
+    {
+        $result = SiteSettings::storeCalendar($_FILES['ics'] ?? null);
+        self::flash($result['ok'], $result['detail']);
+    }
+
+    /**
+     * The settings form, one block per group.
+     * Форма настроек, по блоку на группу.
+     *
+     * The fields come from the core as a schema, the same shape a module declares, so
+     * the panel reuses one renderer and one set of styles for both.
+     * Поля приходят из ядра схемой, той же формы, что объявляет модуль, поэтому
+     * панель переиспользует и рендерер, и стили.
+     *
+     * @return list<array{id: string, label: string, hint: string, html: string}>
+     */
+    private static function siteForm(): array
+    {
+        $values = SiteSettings::values();
+        $groups = [];
+        foreach (SiteSettings::groups() as $id => $group) {
+            $groups[] = [
+                'id' => (string)$id,
+                'label' => Lang::pick((array)($group['label'] ?? [])),
+                'hint' => Lang::pick((array)($group['hint'] ?? [])),
+                'html' => Schema::render((array)($group['fields'] ?? []), $values),
+            ];
+        }
+        return $groups;
     }
 
     /**
@@ -959,7 +1040,7 @@ final class Admin
             return 'overview';
         }
         $tab = strtolower(trim($tab));
-        if (in_array($tab, ['overview', 'module', 'preview'], true)) {
+        if (in_array($tab, ['overview', 'module', 'preview', 'site'], true)) {
             return $tab;
         }
         // Вкладку модуля панель не знает заранее: её id приходит из манифеста,

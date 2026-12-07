@@ -63,6 +63,8 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
            href="<?= htmlspecialchars($base, ENT_QUOTES) ?>"><?= Lang::t('admin.tab.overview') ?></a>
         <a class="admin-tab<?= $tab === 'preview' ? ' is-on' : '' ?>"
            href="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"><?= Lang::t('admin.tab.preview') ?></a>
+        <a class="admin-tab<?= $tab === 'site' ? ' is-on' : '' ?>"
+           href="<?= htmlspecialchars($base . '&tab=site', ENT_QUOTES) ?>"><?= Lang::t('admin.tab.settings') ?></a>
         <?php
         // Вкладки модулей: список приходит от ядра, панель не знает их имён.
         // Module tabs: the list comes from the core, the panel knows no names.
@@ -483,6 +485,55 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.prev.send') ?></button>
                 </form>
             <?php endif; ?>
+        </div>
+    <?php elseif ($tab === 'site'): ?>
+        <?php
+        // Настройки сайта: группы приходят из ядра, панель только рисует карточки
+        // и подписи. Ни одного имени константы здесь нет — иначе добавление
+        // настройки в движок требовало бы правки шаблона.
+        // Site settings: the groups come from the core, the panel only draws the cards
+        // and labels. Not a single constant name here — otherwise adding an engine
+        // setting would demand a template edit.
+        ?>
+        <form method="post" action="<?= htmlspecialchars($base . '&tab=site', ENT_QUOTES) ?>" class="admin-form">
+            <input type="hidden" name="action" value="save-site">
+            <input type="hidden" name="csrf" value="<?= $token ?>">
+            <?php foreach ((array)($site_groups ?? []) as $group): ?>
+                <div class="admin-card">
+                    <h2 class="admin-h2"><?= htmlspecialchars((string)$group['label'], ENT_QUOTES) ?></h2>
+                    <?php if ((string)$group['hint'] !== ''): ?>
+                        <p class="admin-muted"><?= htmlspecialchars((string)$group['hint'], ENT_QUOTES) ?></p>
+                    <?php endif; ?>
+                    <?= $group['html'] ?>
+                </div>
+            <?php endforeach; ?>
+            <div class="admin-card">
+                <div class="admin-actions">
+                    <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.set.save') ?></button>
+                    <a class="admin-btn" href="<?= htmlspecialchars($base, ENT_QUOTES) ?>"><?= Lang::t('admin.cancel') ?></a>
+                </div>
+                <p class="admin-muted">
+                    <?= Lang::t('admin.site.path') ?>: <code><?= htmlspecialchars((string)($site_config_path ?? ''), ENT_QUOTES) ?></code>
+                </p>
+            </div>
+        </form>
+
+        <div class="admin-card">
+            <h2 class="admin-h2"><?= Lang::t('admin.cal.upload_title') ?></h2>
+            <p class="admin-muted"><?= Lang::t('admin.cal.upload_hint') ?></p>
+            <form method="post" enctype="multipart/form-data"
+                  action="<?= htmlspecialchars($base . '&tab=site', ENT_QUOTES) ?>" class="admin-form">
+                <input type="hidden" name="action" value="upload-calendar">
+                <input type="hidden" name="csrf" value="<?= $token ?>">
+                <div class="field">
+                    <label class="field-label" for="ics"><?= Lang::t('admin.cal.file') ?></label>
+                    <input type="file" id="ics" name="ics" accept=".ics,text/calendar">
+                    <span class="field-hint"><?= Lang::t('admin.cal.file_hint') ?></span>
+                </div>
+                <div class="admin-actions">
+                    <button type="submit" class="admin-btn"><?= Lang::t('admin.cal.upload') ?></button>
+                </div>
+            </form>
         </div>
     <?php elseif (isset($module_body)):
         // Вкладка модуля: тело готовит сам модуль, панель только оборачивает его

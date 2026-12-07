@@ -3,9 +3,11 @@
 A small website that shows a parish event schedule built from a public iCalendar
 (`.ics`) feed.
 
-No database, no admin panel, nothing to log into. The site reads the calendar the
+No database and no login are required to run it: both are optional, and a parish
+that only wants the schedule never creates either. The site reads the calendar the
 parish already maintains — a public Google Calendar, Nextcloud, Yandex, a file
-uploaded by hand — and renders it as a schedule and a month grid.
+uploaded by hand — and renders it as a schedule and a month grid. The optional
+control panel edits the site settings and every module from a browser.
 
 [Русская версия ниже](#русская-версия).
 
@@ -88,6 +90,10 @@ error_page 404 /404.php;
 | `index.php` | front controller: request → page or 404 |
 | `core/bootstrap.php` | autoload, config, language, modules, error handling |
 | `core/Config.php` | reads `config.php`, derives theme colours from `THEME_COLORS` |
+| `core/ConfigFile.php` | replaces one constant in `config.php`, keeping the rest of the file |
+| `core/SiteSettings.php` | the site settings schema the panel draws, and their validation |
+| `core/Text.php` | the small text format (headings, lists, quotes, links) used by pages and news |
+| `core/Slug.php` | an address segment from a title, Cyrillic included |
 | `core/Db.php` | optional database: one lazy connection, table prefix, module migrations |
 | `core/Calendar.php` | downloads and caches the `.ics`, expands recurring events |
 | `core/Schedule.php` | normalises events, computes the display period, groups by day |
@@ -209,6 +215,14 @@ declares, so a new module gets a working form without a line of panel code, and 
 panel cannot drift from what the installer asks. It also previews a message built by
 the real posting code, sends one test post and runs the publication job on demand.
 
+The same panel owns the site settings themselves — time zone, interface language,
+the first day of the week, how many months the grid shows and whether empty months
+are skipped. The calendar can be replaced there too: paste the `.ics` address or
+upload the exported file. The panel does not know those constants: the core describes
+the fields and writes `config.php` itself, so a new engine setting needs no panel
+change. Writing is in place — one constant is replaced, and colours, contacts and
+icons already in the file stay untouched.
+
 Sign-in, field types, message styling, rich Telegram messages and the VK application
 walkthrough are in [`docs/admin.md`](docs/admin.md).
 
@@ -226,12 +240,21 @@ footer back when a parish wants them.
 
 ## Security
 
-There is no admin panel and no database, so there is no login to steal and no
-stored content to inject. The remaining surfaces are the request parameters and
-the calendar data, both of which are filtered:
+A parish that runs only the schedule has no login and no database, so there is
+nothing to steal and no stored content to inject. Everything is optional and closed
+by default: the panel is a module that can be removed, and the database layer stays
+idle while `DB_DSN` is empty. When the panel is installed, the password is stored as
+a hash and every action needs a session token. The surfaces that are always present
+are the request parameters, the calendar data and the site settings form, all of
+which are filtered:
 
 - `view` and `type[]` are matched against a fixed list
 - calendar links are checked for `http`/`https` before they reach `href`
+- the calendar source is one of two: an `http(s)` address or a file inside the site
+  (a path with `..` or a drive letter is refused), and an uploaded `.ics` is accepted
+  by its `BEGIN:VCALENDAR` line, not by its extension
+- site settings are validated per field, and `config.php` is written through a
+  syntax check, a backup and a rename — a broken config never goes live
 - every value printed into the markup is escaped
 - `cache/`, `logs/`, `config.php` and `docs/` are closed in `.htaccess`
 - module output is caught per zone: a broken module logs the error and renders
@@ -247,8 +270,9 @@ compatible; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 ## Русская версия
 
 Сайт расписания общины, собранный из публичного календаря iCalendar (`.ics`).
-Без базы данных и без админки: нечего ломать и некуда входить. Приход
-редактирует события в своём календаре, сайт показывает их через кеш.
+База данных и вход не нужны: и то, и другое необязательно, и приход, которому
+нужно только расписание, не создаёт ни того, ни другого. Необязательная панель
+управления правит настройки сайта и все модули из браузера.
 
 ### Установка
 
@@ -373,6 +397,13 @@ HTTP закрыт ключом `CRON_KEY`. Настройка, шаблоны, �
 строки кода панели, а панель не может разойтись с установщиком. Там же —
 предпросмотр сообщения, собранного настоящим кодом постинга, отправка пробного
 поста и запуск публикации по кнопке.
+
+В той же панели — настройки самого сайта: часовой пояс, язык интерфейса, первый
+день недели, сколько месяцев показывает сетка и пропускать ли пустые. Там же
+меняется источник календаря: можно вставить адрес `.ics` или загрузить выгруженный
+файл. Панель не знает этих констант: поля описывает ядро, оно же и пишет
+`config.php`. Запись точечная — заменяется одна строка, а цвета, контакты и
+значки, уже лежащие в файле, остаются как были.
 
 Вход, типы полей, оформление сообщений, rich-сообщения Telegram и пошаговая
 настройка приложения ВКонтакте — в [`docs/admin.md`](docs/admin.md).

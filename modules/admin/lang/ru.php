@@ -132,4 +132,40 @@ return [
     'admin.send.notarget' => 'Ни один канал не принимает выбранную цель.',
 
     'admin.posting.report' => 'Отчёт',
+
+    // Настройки сайта: то, что раньше приходилось править в config.php руками.
+    // Site settings: what used to be edited in config.php by hand.
+    'admin.tab.settings' => 'Настройки сайта',
+    'admin.site.path' => 'Файл настроек',
+    'admin.site.nothing' => 'Изменений нет — файл настроек остался прежним.',
+    'admin.site.changed' => 'Сохранено: {list}',
+    'admin.site.err.missing' => 'Файла config.php нет: сайт не настроен.',
+    'admin.site.err.readonly' => 'config.php недоступен для записи — проверьте права файла.',
+    'admin.site.err.empty' => 'config.php пуст или не читается.',
+    'admin.site.err.tmp' => 'Не удалось создать временный файл рядом с config.php.',
+    'admin.site.err.syntax' => 'Получился синтаксически неверный файл: запись отменена, старый config.php цел.',
+    'admin.site.err.backup' => 'Не удалось сохранить резервную копию config.php.',
+    'admin.site.err.rename' => 'Не удалось заменить config.php.',
+    'admin.site.err.unknown' => 'Не удалось записать config.php.',
+
+    'admin.cal.upload_title' => 'Заменить календарь файлом',
+    'admin.cal.upload_hint' => 'Подходит выгрузка из Google, Яндекс или iCloud в формате .ics. Файл ляжет в папку данных сайта, а поле «Файл внутри сайта» заполнится само; адрес календаря будет очищен, потому что источник нужен один.',
+    'admin.cal.file' => 'Файл .ics',
+    'admin.cal.file_hint' => 'До 5 МБ. Содержимое проверяется: файл без строки BEGIN:VCALENDAR не принимается.',
+    'admin.cal.upload' => 'Загрузить и переключить сайт',
+    'admin.cal.nofile' => 'Файл не выбран или не загрузился — попробуйте ещё раз.',
+    'admin.cal.size' => 'Файл пустой или больше 5 МБ: такой .ics приход не выгружает.',
+    'admin.cal.notics' => 'Это не файл календаря: в нём нет строки BEGIN:VCALENDAR.',
+    'admin.cal.nowrite' => 'Не удалось сохранить файл в папке данных сайта — проверьте права.',
+    'admin.cal.stored' => 'Календарь заменён: событий в файле — {n}, размер {size}. Сайт уже читает новый источник.',
+
+    'admin.err.number' => 'Поле «{field}» принимает только число.',
+    'admin.err.range' => 'Поле «{field}» принимает значение от {min} до {max}.',
+    'admin.err.option' => 'Поле «{field}»: такого варианта нет в списке.',
+    'admin.err.name' => 'Название общины не может быть пустым и длиннее 120 символов.',
+    'admin.err.url' => 'Адрес календаря должен начинаться с http:// или https://.',
+    'admin.err.path' => 'Путь к файлу указывается от корня сайта, без «..» и без буквы диска.',
+    'admin.err.nofile' => 'Файл «{path}» не найден внутри сайта.',
+    'admin.err.twosources' => 'Заполнен и адрес, и файл. Оставьте что-то одно: иначе непонятно, откуда брать календарь.',
+    'admin.err.nosource' => 'Не указан источник календаря: нужен адрес .ics или файл внутри сайта.',
 ];

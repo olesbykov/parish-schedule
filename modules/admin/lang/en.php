@@ -128,4 +128,40 @@ return [
     'admin.send.notarget' => 'No channel accepts the selected target.',
 
     'admin.posting.report' => 'Report',
+
+    // Site settings: what used to be edited in config.php by hand.
+    // Настройки сайта: то, что раньше приходилось править в config.php руками.
+    'admin.tab.settings' => 'Site settings',
+    'admin.site.path' => 'Settings file',
+    'admin.site.nothing' => 'Nothing changed — the settings file was left as it was.',
+    'admin.site.changed' => 'Saved: {list}',
+    'admin.site.err.missing' => 'config.php is missing: the site is not configured.',
+    'admin.site.err.readonly' => 'config.php is not writable — check the file permissions.',
+    'admin.site.err.empty' => 'config.php is empty or unreadable.',
+    'admin.site.err.tmp' => 'Could not create a temporary file next to config.php.',
+    'admin.site.err.syntax' => 'The result had a syntax error: the write was cancelled, the old config.php is intact.',
+    'admin.site.err.backup' => 'Could not keep a backup copy of config.php.',
+    'admin.site.err.rename' => 'Could not replace config.php.',
+    'admin.site.err.unknown' => 'Could not write config.php.',
+
+    'admin.cal.upload_title' => 'Replace the calendar with a file',
+    'admin.cal.upload_hint' => 'An export from Google, Yandex or iCloud in .ics format works. The file goes into the site data folder and the "A file inside the site" field is filled in; the calendar address is cleared, because one source is enough.',
+    'admin.cal.file' => '.ics file',
+    'admin.cal.file_hint' => 'Up to 5 MB. The contents are checked: a file without BEGIN:VCALENDAR is refused.',
+    'admin.cal.upload' => 'Upload and switch the site',
+    'admin.cal.nofile' => 'No file was chosen or the upload failed — try again.',
+    'admin.cal.size' => 'The file is empty or larger than 5 MB: no parish exports a calendar that big.',
+    'admin.cal.notics' => 'This is not a calendar file: it has no BEGIN:VCALENDAR line.',
+    'admin.cal.nowrite' => 'Could not save the file in the site data folder — check the permissions.',
+    'admin.cal.stored' => 'Calendar replaced: {n} events in the file, {size}. The site already reads the new source.',
+
+    'admin.err.number' => 'The "{field}" field takes a number only.',
+    'admin.err.range' => 'The "{field}" field takes a value from {min} to {max}.',
+    'admin.err.option' => 'The "{field}" field: no such option in the list.',
+    'admin.err.name' => 'The parish name cannot be empty or longer than 120 characters.',
+    'admin.err.url' => 'The calendar address must start with http:// or https://.',
+    'admin.err.path' => 'A file path is given from the site root, without ".." and without a drive letter.',
+    'admin.err.nofile' => 'The file "{path}" was not found inside the site.',
+    'admin.err.twosources' => 'Both an address and a file are filled in. Leave one: otherwise it is unclear where the calendar comes from.',
+    'admin.err.nosource' => 'No calendar source: an .ics address or a file inside the site is needed.',
 ];
