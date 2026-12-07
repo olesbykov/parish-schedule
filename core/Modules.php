@@ -125,7 +125,30 @@ final class Modules
             // file and `*` for pages from the database. The star is the only way to
             // serve a page the manifest does not list: its address is known to the
             // data, not to the code.
-            $page = $manifest['pages'][$slug] ?? $manifest['pages']['*'] ?? null;
+            // Приоритет адресов: точное совпадение, затем префикс `news/*`, затем
+            // звёздочка на всё остальное. Так статья `?p=news/x` не достанется
+            // модулю страниц только потому, что он объявил `*`.
+            // Address priority: an exact match, then the `news/*` prefix, then the
+            // catch-all. That way an article at `?p=news/x` does not fall to the pages
+            // module just because it declared `*`.
+            $declared = (array)($manifest['pages'] ?? []);
+            $page = $declared[$slug] ?? null;
+            if (!is_array($page)) {
+                foreach ($declared as $key => $candidate) {
+                    if (
+                        is_string($key)
+                        && str_ends_with($key, '/*')
+                        && str_starts_with($slug, substr($key, 0, -1))
+                        && is_array($candidate)
+                    ) {
+                        $page = $candidate;
+                        break;
+                    }
+                }
+            }
+            if (!is_array($page)) {
+                $page = $declared['*'] ?? null;
+            }
             if (!is_array($page) || !is_callable($page['render'] ?? null)) {
                 continue;
             }

@@ -56,8 +56,14 @@ final class Request
         if (!is_string($page)) {
             return null;
         }
-        $page = strtolower(trim($page));
-        return preg_match('~^[a-z0-9_-]{1,32}$~', $page) === 1 ? $page : null;
+        // Адрес страницы — один или два сегмента: `?p=news` и `?p=news/nazvanie`.
+        // Второй сегмент нужен модулям со списком и отдельной записью; больше двух
+        // не бывает, и вложенность глубже не появится от того, что её разрешить.
+        // A page address is one or two segments: `?p=news` and `?p=news/title`.
+        // The second segment serves modules with a list and a single entry; two is
+        // the limit, and deeper nesting does not appear just because it is allowed.
+        $page = strtolower(trim($page, "/ \t\n\r\0\x0B"));
+        return preg_match('~^[a-z0-9_-]{1,32}(?:/[a-z0-9_-]{1,64})?$~', $page) === 1 ? $page : null;
     }
 
     /**

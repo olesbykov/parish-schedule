@@ -258,18 +258,7 @@ final class Pages
      */
     public static function slug(string $value): string
     {
-        $value = trim(mb_strtolower($value));
-        $map = [
-            'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd', 'е' => 'e',
-            'ё' => 'e', 'ж' => 'zh', 'з' => 'z', 'и' => 'i', 'й' => 'y', 'к' => 'k',
-            'л' => 'l', 'м' => 'm', 'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r',
-            'с' => 's', 'т' => 't', 'у' => 'u', 'ф' => 'f', 'х' => 'h', 'ц' => 'ts',
-            'ч' => 'ch', 'ш' => 'sh', 'щ' => 'sch', 'ъ' => '', 'ы' => 'y', 'ь' => '',
-            'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
-        ];
-        $value = strtr($value, $map);
-        $value = (string)preg_replace('~[^a-z0-9]+~', '-', $value);
-        return trim($value, '-');
+        return Slug::make($value, 64);
     }
 
     /**
@@ -284,103 +273,17 @@ final class Pages
      * знать, что такое script, а панель не может проверить вставленную разметку.
      * Поэтому формат — крошечное подмножество markdown, каждое значение сначала
      * экранируется, и на страницу попадают только теги, собранные здесь.
+    /**
+     * Render the stored text to safe HTML.
+     * Превращает сохранённый текст в безопасный HTML.
+     *
+     * The format itself lives in the core: pages, news and publications write the same
+     * kind of text, and three copies of a renderer would drift apart.
+     * Сам формат живёт в ядре: страницы, новости и публикации пишут одинаковый текст, а
+     * три копии рендера разошлись бы.
      */
     public static function renderText(string $text): string
     {
-        $text = str_replace(["\r\n", "\r"], "\n", trim($text));
-        if ($text === '') {
-            return '';
-        }
-        $blocks = preg_split("~\n{2,}~", $text) ?: [];
-        $html = '';
-        foreach ($blocks as $block) {
-            $block = trim($block);
-            if ($block === '') {
-                continue;
-            }
-            $lines = explode("\n", $block);
-            $first = $lines[0];
-
-            if (preg_match('~^###\s+(.+)$~u', $first, $m) === 1) {
-                $html .= '<h3>' . self::inline($m[1]) . '</h3>';
-                $rest = array_slice($lines, 1);
-                $html .= self::paragraph($rest);
-                continue;
-            }
-            if (preg_match('~^##\s+(.+)$~u', $first, $m) === 1) {
-                $html .= '<h2>' . self::inline($m[1]) . '</h2>';
-                $html .= self::paragraph(array_slice($lines, 1));
-                continue;
-            }
-            if (preg_match('~^#\s+(.+)$~u', $first, $m) === 1) {
-                $html .= '<h2>' . self::inline($m[1]) . '</h2>';
-                $html .= self::paragraph(array_slice($lines, 1));
-                continue;
-            }
-            if (preg_match('~^>\s?~u', $first) === 1) {
-                $quote = [];
-                foreach ($lines as $line) {
-                    $quote[] = preg_replace('~^>\s?~u', '', $line);
-                }
-                $html .= '<blockquote>' . self::paragraph($quote) . '</blockquote>';
-                continue;
-            }
-            if (preg_match('~^[-*]\s+~u', $first) === 1) {
-                $html .= '<ul>';
-                foreach ($lines as $line) {
-                    if (preg_match('~^[-*]\s+(.+)$~u', $line, $m) === 1) {
-                        $html .= '<li>' . self::inline($m[1]) . '</li>';
-                    }
-                }
-                $html .= '</ul>';
-                continue;
-            }
-            if (preg_match('~^\d+\.\s+~u', $first) === 1) {
-                $html .= '<ol>';
-                foreach ($lines as $line) {
-                    if (preg_match('~^\d+\.\s+(.+)$~u', $line, $m) === 1) {
-                        $html .= '<li>' . self::inline($m[1]) . '</li>';
-                    }
-                }
-                $html .= '</ol>';
-                continue;
-            }
-            $html .= self::paragraph($lines);
-        }
-        return $html;
-    }
-
-    /**
-     * @param list<string> $lines
-     */
-    private static function paragraph(array $lines): string
-    {
-        $lines = array_values(array_filter($lines, static fn(string $line): bool => trim($line) !== ''));
-        if ($lines === []) {
-            return '';
-        }
-        return '<p>' . implode('<br>', array_map([self::class, 'inline'], $lines)) . '</p>';
-    }
-
-    /**
-     * Inline markup: bold, italic, code and links. Everything is escaped first.
-     * Строчная разметка: жирный, курсив, код и ссылки. Всё сначала экранируется.
-     */
-    private static function inline(string $line): string
-    {
-        $safe = h($line);
-        // Ссылка: [текст](https://адрес). Допустимы только http и https — иначе
-        // javascript: стал бы кликабельным.
-        // A link: [text](https://address). Only http and https are allowed — otherwise
-        // javascript: would become clickable.
-        $safe = (string)preg_replace_callback(
-            '~\[([^\]]{1,200})\]\((https?://[^\s)]{1,500})\)~u',
-            static fn(array $m): string => '<a href="' . $m[2] . '" rel="noopener noreferrer nofollow">'
-                . $m[1] . '</a>',
-            $safe
-        );
-        $safe = (string)preg_replace('~\*\*([^*]{1,300})\*\*~u', '<strong>$1</strong>', $safe);
-        $safe = (string)preg_replace('~(?<!\*)\*([^*\n]{1,300})\*(?!\*)~u', '<em>$1</em>', $safe);
-        return (string)preg_replace('~`([^`]{1,200})`~u', '<code>$1</code>', $safe);
+        return Text::toHtml($text);
     }
 }
