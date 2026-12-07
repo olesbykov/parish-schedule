@@ -63,6 +63,13 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
            href="<?= htmlspecialchars($base, ENT_QUOTES) ?>"><?= Lang::t('admin.tab.overview') ?></a>
         <a class="admin-tab<?= $tab === 'preview' ? ' is-on' : '' ?>"
            href="<?= htmlspecialchars($base . '&tab=preview', ENT_QUOTES) ?>"><?= Lang::t('admin.tab.preview') ?></a>
+        <?php
+        // Вкладки модулей: список приходит от ядра, панель не знает их имён.
+        // Module tabs: the list comes from the core, the panel knows no names.
+        foreach (($admin_tabs ?? []) as $tabId => $tabTitle): ?>
+            <a class="admin-tab<?= $tab === $tabId ? ' is-on' : '' ?>"
+               href="<?= htmlspecialchars($base . '&tab=' . urlencode((string)$tabId), ENT_QUOTES) ?>"><?= htmlspecialchars((string)$tabTitle, ENT_QUOTES) ?></a>
+        <?php endforeach; ?>
         <a class="admin-tab" href="<?= htmlspecialchars(Request::url('/'), ENT_QUOTES) ?>"><?= Lang::t('admin.tab.site') ?> ↗</a>
     </nav>
 
@@ -182,7 +189,7 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
             </form>
         </div>
 
-    <?php else: ?>
+    <?php elseif ($tab === 'preview'): ?>
         <div class="admin-card">
             <h2 class="admin-h2"><?= Lang::t('admin.prev.title') ?></h2>
             <form method="get" action="<?= htmlspecialchars(Request::url(''), ENT_QUOTES) ?>" class="admin-form admin-form-row" data-preview-form>
@@ -476,6 +483,15 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.prev.send') ?></button>
                 </form>
             <?php endif; ?>
+        </div>
+    <?php elseif (isset($module_body)):
+        // Вкладка модуля: тело готовит сам модуль, панель только оборачивает его
+        // в карточку. Здесь не должно быть ни одного имени модуля.
+        // A module tab: the module produces the body, the panel only wraps it in a
+        // card. No module name belongs here.
+        ?>
+        <div class="admin-card admin-module-tab">
+            <?= $module_body ?>
         </div>
     <?php endif; ?>
 </div>

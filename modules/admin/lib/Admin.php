@@ -74,6 +74,18 @@ final class Admin
             $data += self::preview($ctx);
         }
 
+        // Вкладки модулей: панель спрашивает у ядра список и отдаёт тело тому
+        // модулю, чья вкладка открыта. Так «Страницы» или «Новости» появляются в
+        // панели сами, а удаление папки убирает вкладку.
+        // Module tabs: the panel asks the core for the list and gives the body to the
+        // module whose tab is open. That is how "Pages" or "News" appear on their own,
+        // and removing a folder removes its tab.
+        $adminTabs = Modules::instance()->adminTabs();
+        $data['admin_tabs'] = $adminTabs;
+        if ($tab !== '' && isset($adminTabs[$tab]) && !isset($data['manifest'])) {
+            $data['module_body'] = Modules::instance()->adminPage($tab, ['csrf' => Auth::csrf()]) ?? '';
+        }
+
         return View::module('admin', 'admin', $data);
     }
 
@@ -152,6 +164,14 @@ final class Admin
                 self::moveImage((string)($_POST['dir'] ?? ''));
                 return;
         }
+
+        // Действие вида "<модуль>:<что>" принадлежит модулю: панель не растёт
+        // отдельным case-ом на каждую установленную папку. Модуль сам решает, что
+        // делать, и сам пишет итог во всплывающее сообщение.
+        // An action named "<module>:<what>" belongs to the module: the panel does
+        // not grow a case per installed folder. The module decides what to do and
+        // writes the result into the flash message itself.
+        Modules::instance()->adminAction($action, $ctx);
     }
 
     /**
@@ -935,7 +955,18 @@ final class Admin
     public static function tab(): string
     {
         $tab = $_GET['tab'] ?? 'overview';
-        return is_string($tab) && in_array($tab, ['overview', 'module', 'preview'], true) ? $tab : 'overview';
+        if (!is_string($tab)) {
+            return 'overview';
+        }
+        $tab = strtolower(trim($tab));
+        if (in_array($tab, ['overview', 'module', 'preview'], true)) {
+            return $tab;
+        }
+        // Вкладку модуля панель не знает заранее: её id приходит из манифеста,
+        // поэтому проверяется только форма — тот же slug, что и у страницы.
+        // The panel does not know a module tab in advance: its id comes from the
+        // manifest, so only the shape is checked — the same slug as a page.
+        return preg_match('~^[a-z0-9_-]{1,32}$~', $tab) === 1 ? $tab : 'overview';
     }
 
     public static function moduleId(): string

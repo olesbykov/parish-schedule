@@ -119,7 +119,13 @@ if ($slug !== null) {
     }
     $html = View::render('layout', [
         'title' => $page['title'] . ' · ' . Config::siteName(),
-        'description' => $page['title'] . ' · ' . Config::siteName(),
+        // Своё описание страницы важнее склейки заголовка с названием сайта: его
+        // пишет человек и его читают в поиске и в карточке ссылки.
+        // A page's own description beats title plus site name: a person writes it and
+        // it is read in a search result and in a link card.
+        'description' => (string)($page['description'] ?? '') !== ''
+            ? $page['description']
+            : $page['title'] . ' · ' . Config::siteName(),
         'body' => $page['body'],
         // Модуль отдаёт только тело, обёртку страницы даёт оболочка.
         // The module returns the body only; the shell supplies the page wrapper.

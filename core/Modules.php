@@ -117,19 +117,54 @@ final class Modules
     public function page(string $slug): ?array
     {
         foreach ($this->manifests as $id => $manifest) {
-            $page = $manifest['pages'][$slug] ?? null;
+            // Точное совпадение важнее общего: модуль вправе держать и `?p=about`
+            // как файл, и `*` для страниц из базы. Звёздочка — единственный способ
+            // отдать страницу, которой нет в манифесте: её адрес известен только
+            // данным, а не коду.
+            // An exact match beats the catch-all: a module may own `?p=about` as a
+            // file and `*` for pages from the database. The star is the only way to
+            // serve a page the manifest does not list: its address is known to the
+            // data, not to the code.
+            $page = $manifest['pages'][$slug] ?? $manifest['pages']['*'] ?? null;
             if (!is_array($page) || !is_callable($page['render'] ?? null)) {
+                continue;
+            }
+            $context = $this->moduleContext($manifest) + ['slug' => $slug];
+            // Страница из данных существует не всегда: «*» отвечает за любой адрес,
+            // и модуль должен уметь сказать «такого у меня нет», не отдавая пустую
+            // страницу с кодом 200. Проверка идёт до рендера и до кеша.
+            // A data page does not always exist: "*" answers for any address, and a
+            // module must be able to say "not mine" instead of serving an empty page
+            // with code 200. The check runs before rendering and before the cache.
+            if (isset($page['exists']) && is_callable($page['exists']) && !$page['exists']($context)) {
                 continue;
             }
             $body = $this->render(
                 $manifest,
                 'page:' . $slug,
-                fn(): string => (string)$page['render']($this->moduleContext($manifest))
+                fn(): string => (string)$page['render']($context),
+                // Отпечаток данных объявляет сама страница: у страницы из базы он
+                // свой, у статической его нет.
+                // The data stamp is declared by the page itself: a database page has
+                // one, a static page has none.
+                is_callable($page['vary'] ?? null) ? $page['vary'] : null
             );
             $title = $page['title'] ?? $manifest['name'] ?? $id;
+            if (is_callable($title)) {
+                $title = $title($context);
+            }
+            // Описание для поисковика и карточки ссылки: у страницы из базы оно
+            // своё, у остальных берётся из самого текста на месте.
+            // The description for a search engine and a link card: a database page
+            // brings its own, the others derive it from the body.
+            $description = $page['description'] ?? null;
+            if (is_callable($description)) {
+                $description = $description($context);
+            }
             return [
                 'title' => is_array($title) ? Lang::pick($title) : (string)$title,
                 'body' => $body,
+                'description' => is_array($description) ? Lang::pick($description) : (string)($description ?? ''),
                 'module' => (string)$id,
                 // Страница с живыми данными (форма, вход, персональный вывод) объявляет
                 // no_cache: иначе первый же посетитель закешировал бы чужую сессию.
@@ -139,6 +174,76 @@ final class Modules
             ];
         }
         return null;
+    }
+
+    /**
+     * Tabs a module adds to the control panel: id => title.
+     * Вкладки, которые модуль добавляет в панель управления: id => заголовок.
+     *
+     * The panel itself knows no module names: it asks this list and renders what it
+     * got. A module without an "admin" key adds no tab, and removing its folder
+     * removes the tab with it.
+     * Панель не знает имён модулей: она спрашивает этот список и рисует то, что
+     * получила. Модуль без ключа "admin" вкладку не добавляет, а удаление его папки
+     * убирает вкладку вместе с ним.
+     *
+     * @return array<string, string>
+     */
+    public function adminTabs(): array
+    {
+        $tabs = [];
+        foreach ($this->manifests as $id => $manifest) {
+            $admin = $manifest['admin'] ?? null;
+            if (!is_array($admin) || !is_callable($admin['render'] ?? null)) {
+                continue;
+            }
+            $title = $admin['title'] ?? $manifest['name'] ?? $id;
+            $tabs[(string)$id] = is_array($title) ? Lang::pick($title) : (string)$title;
+        }
+        return $tabs;
+    }
+
+    /**
+     * Body of a module's panel tab, or null when the module has none.
+     * Тело вкладки модуля в панели или null, когда вкладки нет.
+     */
+    public function adminPage(string $id, array $context = []): ?string
+    {
+        $manifest = $this->manifests[$id] ?? null;
+        if ($manifest === null) {
+            return null;
+        }
+        $admin = $manifest['admin'] ?? null;
+        if (!is_array($admin) || !is_callable($admin['render'] ?? null)) {
+            return null;
+        }
+        return (string)$admin['render']($this->moduleContext($manifest) + $context);
+    }
+
+    /**
+     * Hand a panel action to the module that owns it, or report that nobody does.
+     * Передаёт действие панели модулю-владельцу или сообщает, что владельца нет.
+     *
+     * The action name is "<module>:<what>". The panel stays a dispatcher and never
+     * grows a case per module; a module that is not installed simply has no handler,
+     * and the panel shows the login screen or the overview as usual.
+     * Имя действия — "<модуль>:<что>". Панель остаётся диспетчером и не растёт
+     * case-ом на каждый модуль; у неустановленного модуля обработчика просто нет, и
+     * панель показывает обычный экран.
+     */
+    public function adminAction(string $action, array $context = []): bool
+    {
+        $id = str_contains($action, ':') ? substr($action, 0, (int)strpos($action, ':')) : '';
+        $manifest = $id !== '' ? ($this->manifests[$id] ?? null) : null;
+        if ($manifest === null) {
+            return false;
+        }
+        $admin = $manifest['admin'] ?? null;
+        if (!is_array($admin) || !is_callable($admin['action'] ?? null)) {
+            return false;
+        }
+        ($admin['action'])($action, $this->moduleContext($manifest) + $context);
+        return true;
     }
 
     /**
@@ -271,7 +376,20 @@ final class Modules
     {
         $items = [];
         foreach ($this->manifests as $manifest) {
-            foreach ((array)($manifest['menu'] ?? []) as $item) {
+            // Меню может быть функцией: у страниц из базы пункты известны только
+            // данным, а не манифесту.
+            // The menu may be a function: for pages from the database the items are
+            // known to the data, not to the manifest.
+            $declared = $manifest['menu'] ?? [];
+            if (is_callable($declared)) {
+                try {
+                    $declared = $declared($this->moduleContext($manifest));
+                } catch (Throwable $e) {
+                    $this->log((string)($manifest['id'] ?? '?') . ': menu failed: ' . $e->getMessage());
+                    $declared = [];
+                }
+            }
+            foreach ((array)$declared as $item) {
                 if (!is_array($item) || !isset($item['href'])) {
                     continue;
                 }
@@ -419,7 +537,7 @@ final class Modules
      * Render one fragment through the cache, catching any module failure.
      * Рендер одного фрагмента через кеш с перехватом любого сбоя модуля.
      */
-    private function render(array $manifest, string $name, callable $producer): string
+    private function render(array $manifest, string $name, callable $producer, ?callable $vary = null): string
     {
         $ttl = (int)($manifest['ttl'] ?? 0);
         // Версия модуля и время правки его настроек входят в ключ: обновили код или
@@ -436,6 +554,26 @@ final class Modules
             // fragment: otherwise the style.css link would keep its old mtime and the change
             // would never reach the browser.
             . '@' . $this->dirStamp((string)($manifest['dir'] ?? ''));
+        // Данные, которых нет ни в одном файле, тоже стареют: строка в базе
+        // меняется без правки кода, и без отпечатка данных фрагмент показывал бы
+        // вчерашний текст до истечения ttl. Модуль объявляет отпечаток сам — ядро
+        // не знает ни таблиц, ни полей.
+        // Data that lives in no file grows stale too: a row changes without a code
+        // edit, and without a data stamp the fragment would show yesterday's text
+        // until the ttl expired. The module declares the stamp itself — the core
+        // knows neither tables nor columns.
+        if ($vary !== null) {
+            try {
+                $extra .= '@vary:' . (string)$vary($this->moduleContext($manifest));
+            } catch (Throwable $e) {
+                // Не смогли получить отпечаток — считаем данные изменившимися:
+                // лишний рендер дешевле устаревшей страницы.
+                // No stamp — treat the data as changed: an extra render is cheaper
+                // than a stale page.
+                $this->log($manifest['id'] . ' vary failed in ' . $name . ': ' . $e->getMessage());
+                $extra .= '@vary:' . uniqid('', true);
+            }
+        }
         try {
             return $this->cache->remember($name . ':' . $manifest['id'], $ttl, $producer, $extra);
         } catch (Throwable $e) {

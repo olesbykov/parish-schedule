@@ -88,6 +88,7 @@ error_page 404 /404.php;
 | `index.php` | front controller: request → page or 404 |
 | `core/bootstrap.php` | autoload, config, language, modules, error handling |
 | `core/Config.php` | reads `config.php`, derives theme colours from `THEME_COLORS` |
+| `core/Db.php` | optional database: one lazy connection, table prefix, module migrations |
 | `core/Calendar.php` | downloads and caches the `.ics`, expands recurring events |
 | `core/Schedule.php` | normalises events, computes the display period, groups by day |
 | `core/Modules.php` | loads module manifests, renders zones and pages, owns the cache |
@@ -268,6 +269,13 @@ composer install
 только те значения, которые отличаются от умолчаний. Цвета задаются в
 `THEME_COLORS`: оттенки для плашек и разделителей вычисляются из `primary` и
 `secondary`, а цвет текста поверх `primary` подбирается по контрасту.
+
+База данных необязательна: расписание, донаты и публикация работают на файлах.
+Она нужна модулям, у которых данные растут, — например «Страницам». Пустой
+`DB_DSN` означает «базы нет»: сайт работает как обычно, а такой модуль честно
+выключается вместо ошибки на странице. На общем хостинге база обычно доступна
+только с `localhost`; префикс таблиц `DB_PREFIX` позволяет держать несколько
+копий движка в одной базе.
 
 Значки сайта кладутся в `FAVICON_DIR` (по умолчанию `data/favicon/`) под
 фиксированными именами: `favicon.ico`, `favicon-96x96.png`,

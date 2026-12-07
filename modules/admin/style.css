@@ -625,3 +625,55 @@
 @keyframes admin-spin {
     to { transform: rotate(360deg); }
 }
+
+/* --- Pages tab: list header, editor textarea, destructive action --- */
+/* --- Вкладка страниц: шапка списка, поле текста, опасное действие --- */
+
+.admin-pages-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-pages-head .admin-h2 {
+    margin: 0;
+}
+
+.admin-textarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.admin-textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.admin-btn-danger {
+    border-color: #b4453d;
+    color: #e2706a;
+}
+
+.admin-btn-danger:hover {
+    border-color: #e2706a;
+    background: rgba(226, 112, 106, .12);
+}
+
+/* Таблица страниц на телефоне прокручивается, а не ломает панель. */
+/* The pages table scrolls on a phone instead of breaking the panel. */
+.admin-module-tab {
+    overflow-x: auto;
+}

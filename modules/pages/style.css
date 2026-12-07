@@ -1,0 +1,95 @@
+/*
+ * Pages module: the text of one page. Colours come from the theme variables, so a
+ * parish that changes its palette gets a matching page without touching this file.
+ * Модуль страниц: текст одной страницы. Цвета берутся из переменных темы, поэтому
+ * приход, сменив палитру, получает подходящую страницу, не правя этот файл.
+ */
+
+.page-text {
+    /* Длинное слово или адрес не должны растягивать страницу на телефоне. */
+    /* A long word or address must not stretch the page on a phone. */
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.page-text-title {
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: clamp(24px, 5vw, 34px);
+    line-height: 1.2;
+}
+
+.page-text-body {
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.page-text-body > *:first-child {
+    margin-top: 0;
+}
+
+.page-text-body > *:last-child {
+    margin-bottom: 0;
+}
+
+.page-text-body h2 {
+    margin: 30px 0 12px;
+    color: var(--secondary);
+    font-size: clamp(20px, 3.5vw, 26px);
+    line-height: 1.25;
+}
+
+.page-text-body h3 {
+    margin: 24px 0 10px;
+    color: var(--text);
+    font-size: clamp(18px, 3vw, 21px);
+}
+
+.page-text-body p {
+    margin: 0 0 14px;
+}
+
+.page-text-body ul,
+.page-text-body ol {
+    margin: 0 0 16px;
+    padding-left: 22px;
+}
+
+.page-text-body li {
+    margin: 0 0 6px;
+}
+
+.page-text-body a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+
+.page-text-body blockquote {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--secondary);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 0 10px 10px 0;
+}
+
+.page-text-body code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: .92em;
+    overflow-wrap: anywhere;
+}
+
+.page-text-body strong {
+    color: var(--text);
+}
+
+@media (max-width: 560px) {
+    .page-text-body {
+        font-size: 16px;
+    }
+}

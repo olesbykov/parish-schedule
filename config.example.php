@@ -346,7 +346,33 @@ const THEME_COLORS = [
 const POSTER_MAX_KB = 5120;
 
 /* ------------------------------------------------------------------ *
- * 7. Troubleshooting
+ * 7. Database (optional)
+ * ------------------------------------------------------------------ */
+
+// База нужна только модулям, у которых данные растут: страницы, новости, люди.
+// Расписание, донаты и публикация работают без неё. Пустой DB_DSN выключает слой
+// базы целиком: модуль, которому нужно хранилище, честно сообщит об этом и не
+// тронет страницу.
+// The database is needed only by modules whose data grows: pages, news, people.
+// The schedule, donations and publishing work without it. An empty DB_DSN turns
+// the database layer off: a module that needs storage says so and leaves the page
+// alone.
+//
+// На общем хостинге база обычно доступна только с localhost, поэтому внешний
+// адрес в DSN работать не будет — это нормально, движок живёт на том же сервере.
+// On shared hosting the database is usually reachable from localhost only, so an
+// external address in the DSN will not work — which is fine, the engine lives on
+// the same server.
+const DB_DSN = '';
+// Пример: 'mysql:host=localhost;port=3306;dbname=parish;charset=utf8mb4'
+const DB_USER = '';
+const DB_PASSWORD = '';
+// Префикс таблиц: на одном хостинге может жить несколько копий движка в одной базе.
+// The table prefix: one database may hold several copies of the engine.
+const DB_PREFIX = 'ps_';
+
+/* ------------------------------------------------------------------ *
+ * 8. Troubleshooting
  * ------------------------------------------------------------------ */
 
 // Показывать ошибки PHP на странице. На рабочем сайте должно быть false.
