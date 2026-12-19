@@ -22,28 +22,30 @@
  * только --primary и --secondary.
  */
 :root {
-    --bg: #f2e8d2;
-    --nav: #eae0c8;
-    --surface: #e6dbc0;
-    --text: #232c36;
+    /* Базовая палитра движка — тёплая схема, проверенная на tt.stannamsk.ru:
+       сливочный фон, сине-серый основной и терракотовый дополнительный цвет. */
+    --bg: #fff7e8;
+    --nav: #f2d9a6;
+    --surface: #fffcf6;
+    --text: #354052;
     /* Два фирменных цвета прихода: основной и дополнительный. Имена не привязаны к
        конкретному оттенку — у другого прихода дополнительный может быть синим или красным. */
     /* The two brand colours of a parish: primary and secondary. The names carry no
        particular hue — another parish may have a blue or red secondary one. */
-    --primary: #2f5d8a;
-    --secondary: #7a2533;
-    --muted: #6c6350;
-    --dim: #91856c;
-    --line: rgba(122, 37, 51, .15);
-    --card: rgba(47, 93, 138, .05);
+    --primary: #56798c;
+    --secondary: #b95f43;
+    --muted: #6b625a;
+    --dim: #8b8175;
+    --line: rgba(185, 95, 67, .15);
+    --card: rgba(86, 121, 140, .05);
     --danger: #8a2a2a;
     /* Текст поверх primary: вычисляется по контрасту, чтобы читался на любом цвете */
     --on-primary: #ffffff;
-    --primary-soft: rgba(47, 93, 138, .12);
-    --primary-faint: rgba(47, 93, 138, .07);
-    --primary-line: rgba(47, 93, 138, .25);
-    --secondary-soft: rgba(122, 37, 51, .12);
-    --secondary-line: rgba(122, 37, 51, .15);
+    --primary-soft: rgba(86, 121, 140, .12);
+    --primary-faint: rgba(86, 121, 140, .07);
+    --primary-line: rgba(86, 121, 140, .25);
+    --secondary-soft: rgba(185, 95, 67, .16);
+    --secondary-line: rgba(185, 95, 67, .15);
     --font-body: "Ubuntu Sans", system-ui, sans-serif;
     --font-title: "Roboto Condensed", system-ui, sans-serif;
     --radius: 10px;
@@ -158,9 +160,9 @@ a { color: inherit; text-decoration: none; }
 .cal-cell:nth-child(7n) { border-right: 0; }
 .cal-day { font-family: var(--font-title); color: var(--muted); }
 .cal-today .cal-day { color: var(--primary); font-weight: 700; }
-.cal-past { opacity: .28; background: rgba(35, 44, 54, .05); }
+.cal-past { opacity: .28; background: var(--card); }
 .cal-past .cal-day { color: var(--dim); }
-.cal-empty { background: rgba(35, 44, 54, .03); }
+.cal-empty { background: var(--surface); }
 
 /* Event chip */
 .cal-event { position: relative; display: block; text-decoration: none; font-size: 12px; padding: 6px 7px; margin-top: 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); }
@@ -177,7 +179,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Tooltip: position:fixed lifts it out of the grid, so neither the calendar overflow nor
    the mobile horizontal scroll clips it. The script sets the coordinates and the side. */
-.cal-event::after { content: attr(data-tip); display: none; position: fixed; left: var(--tip-left, 0); top: var(--tip-top, 0); z-index: 120; width: 250px; max-height: 70vh; padding: 10px 12px; background: #232c36; color: #f2e8d2; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; box-shadow: 0 10px 28px rgba(35, 44, 54, .28); pointer-events: none; overflow: hidden; }
+.cal-event::after { content: attr(data-tip); display: none; position: fixed; left: var(--tip-left, 0); top: var(--tip-top, 0); z-index: 120; width: 250px; max-height: 70vh; padding: 10px 12px; background: var(--text); color: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; box-shadow: 0 10px 28px rgba(53, 64, 82, .28); pointer-events: none; overflow: hidden; }
 .cal-event.tip-open::after { display: block; }
 
 /* Module pages (a module renders only this part) */
@@ -287,7 +289,7 @@ a { color: inherit; text-decoration: none; }
         padding: 8px 18px 14px;
         background: var(--bg);
         border-bottom: 1px solid var(--line);
-        box-shadow: 0 12px 24px rgba(35, 44, 54, .14);
+        box-shadow: 0 12px 24px rgba(53, 64, 82, .14);
     }
     .js .topnav.is-open { display: flex; }
     .js .topnav a { padding: 11px 0; font-size: 15px; border-bottom: 1px solid var(--line); }

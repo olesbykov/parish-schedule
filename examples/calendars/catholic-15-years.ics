@@ -1,0 +1,3016 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Churchy//Parish Calendar Examples//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Католический приход Святого Семейства — расписание богослужений
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VTIMEZONE
+TZID:Europe/Moscow
+BEGIN:STANDARD
+DTSTART:19991031T020000
+TZOFFSETFROM:+0400
+TZOFFSETTO:+0300
+TZNAME:MSK
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:daily-mass@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261201T070000
+DTEND;TZID=Europe/Moscow:20261201T074500
+SUMMARY:Богослужение — Святая Месса
+LOCATION:Главный храм
+DESCRIPTION:Ежедневная месса по будням (понедельник–суббота) в 07:00.
+RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:confession-saturday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261205T170000
+DTEND;TZID=Europe/Moscow:20261205T174500
+SUMMARY:Исповедь
+LOCATION:Храм\, исповедальня
+DESCRIPTION:Таинство покаяния перед воскресными мессами.
+RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:sunday-mass-09@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T090000
+DTEND;TZID=Europe/Moscow:20261206T100000
+SUMMARY:Богослужение — Воскресная месса (семейная)
+LOCATION:Главный храм
+DESCRIPTION:Воскресная месса. В католической Церкви воскресная месса обязательна.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:sunday-mass-11@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T110000
+DTEND;TZID=Europe/Moscow:20261206T120000
+SUMMARY:Богослужение — Воскресная месса (торжественная)
+LOCATION:Главный храм
+DESCRIPTION:Воскресная месса. В католической Церкви воскресная месса обязательна.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:sunday-mass-18@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T180000
+DTEND;TZID=Europe/Moscow:20261206T190000
+SUMMARY:Богослужение — Воскресная месса (вечерняя)
+LOCATION:Главный храм
+DESCRIPTION:Воскресная месса. В католической Церкви воскресная месса обязательна.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:catholic-sunday-school@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T153000
+DTEND;TZID=Europe/Moscow:20261206T163000
+SUMMARY:Воскресная школа
+LOCATION:Приходской дом
+DESCRIPTION:Занятие для детей после дневной мессы.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:sunday-vespers@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T160000
+DTEND;TZID=Europe/Moscow:20261206T170000
+SUMMARY:Богослужение — Вечерня
+LOCATION:Главный храм
+DESCRIPTION:Вечерня перед началом новой недели.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-nicholas-catholic@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T080000
+DTEND;TZID=Europe/Moscow:20261206T090000
+SUMMARY:Богослужение — Святой Николай Мирликийский
+LOCATION:Главный храм
+DESCRIPTION:Память святого Николая\, епископа Мирликийского.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:immaculate-conception@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261208T190000
+DTEND;TZID=Europe/Moscow:20261208T200000
+SUMMARY:Богослужение — Непорочное зачатие Пресвятой Богородицы
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:christmas-eve-mass@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261224T220000
+DTEND;TZID=Europe/Moscow:20261224T230000
+SUMMARY:Богослужение — Рождественская месса в сочельник
+LOCATION:Главный храм
+DESCRIPTION:Рождественская месса в ночь на Рождество Христово.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:christmas-mass@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261225T100000
+DTEND;TZID=Europe/Moscow:20261225T110000
+SUMMARY:Богослужение — Рождество Христово
+LOCATION:Главный храм
+DESCRIPTION:Торжество Рождества Христова. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-stephen@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261226T080000
+DTEND;TZID=Europe/Moscow:20261226T090000
+SUMMARY:Богослужение — Святой Стефан Первомученик
+LOCATION:Главный храм
+DESCRIPTION:Память святого первомученика Стефана.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261227T110000
+DTEND;TZID=Europe/Moscow:20261227T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:feast-mary-mother@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270101T190000
+DTEND;TZID=Europe/Moscow:20270101T200000
+SUMMARY:Богослужение — Пресвятая Богородица Мария\, Матерь Божия
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:feast-epiphany@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T190000
+DTEND;TZID=Europe/Moscow:20270106T200000
+SUMMARY:Богослужение — Богоявление (Эпифания)
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270210T070000
+DTEND;TZID=Europe/Moscow:20270210T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270210T190000
+DTEND;TZID=Europe/Moscow:20270210T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270212T180000
+DTEND;TZID=Europe/Moscow:20270212T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270219T180000
+DTEND;TZID=Europe/Moscow:20270219T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270226T180000
+DTEND;TZID=Europe/Moscow:20270226T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270305T180000
+DTEND;TZID=Europe/Moscow:20270305T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270312T180000
+DTEND;TZID=Europe/Moscow:20270312T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:feast-joseph@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270319T190000
+DTEND;TZID=Europe/Moscow:20270319T200000
+SUMMARY:Богослужение — Святой Иосиф Обручник
+LOCATION:Главный храм
+DESCRIPTION:Торжество в честь покровителя Святого Семейства.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270319T180000
+DTEND;TZID=Europe/Moscow:20270319T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270321T100000
+DTEND;TZID=Europe/Moscow:20270321T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270325T183000
+DTEND;TZID=Europe/Moscow:20270325T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270326T150000
+DTEND;TZID=Europe/Moscow:20270326T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270327T220000
+DTEND;TZID=Europe/Moscow:20270327T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270328T100000
+DTEND;TZID=Europe/Moscow:20270328T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270404T150000
+DTEND;TZID=Europe/Moscow:20270404T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-george@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270423T080000
+DTEND;TZID=Europe/Moscow:20270423T090000
+SUMMARY:Богослужение — Святой Георгий Победоносец
+LOCATION:Главный храм
+DESCRIPTION:Память святого великомученика Георгия.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270506T190000
+DTEND;TZID=Europe/Moscow:20270506T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:our-lady-fatima@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270513T190000
+DTEND;TZID=Europe/Moscow:20270513T200000
+SUMMARY:Богослужение — Пресвятая Богородица Фатимская
+LOCATION:Главный храм
+DESCRIPTION:Память явления Пресвятой Богородицы в Фатиме.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270516T100000
+DTEND;TZID=Europe/Moscow:20270516T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270527T190000
+DTEND;TZID=Europe/Moscow:20270527T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270604T190000
+DTEND;TZID=Europe/Moscow:20270604T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-anthony@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270613T080000
+DTEND;TZID=Europe/Moscow:20270613T090000
+SUMMARY:Богослужение — Святой Антоний Падуанский
+LOCATION:Главный храм
+DESCRIPTION:Память святого Антония\, покровителя бедных.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:nativity-john@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270624T190000
+DTEND;TZID=Europe/Moscow:20270624T200000
+SUMMARY:Богослужение — Рождество Иоанна Предтечи
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:saints-peter-paul@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270629T190000
+DTEND;TZID=Europe/Moscow:20270629T200000
+SUMMARY:Богослужение — Святые апостолы Пётр и Павел
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:assumption@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270815T190000
+DTEND;TZID=Europe/Moscow:20270815T200000
+SUMMARY:Богослужение — Успение Пресвятой Богородицы
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:nativity-mary@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270908T080000
+DTEND;TZID=Europe/Moscow:20270908T090000
+SUMMARY:Богослужение — Рождество Пресвятой Богородицы
+LOCATION:Главный храм
+DESCRIPTION:Праздник в честь Пресвятой Богородицы.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:exaltation-cross@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270914T190000
+DTEND;TZID=Europe/Moscow:20270914T200000
+SUMMARY:Богослужение — Воздвижение Креста Господня
+LOCATION:Главный храм
+DESCRIPTION:Праздник Креста Господня.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-teresa@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271001T080000
+DTEND;TZID=Europe/Moscow:20271001T090000
+SUMMARY:Богослужение — Святая Тереза Авильская
+LOCATION:Главный храм
+DESCRIPTION:Память святой Терезы\, учителя Церкви.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-francis@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271004T080000
+DTEND;TZID=Europe/Moscow:20271004T090000
+SUMMARY:Богослужение — Святой Франциск Ассизский
+LOCATION:Главный храм
+DESCRIPTION:Память святого Франциска\, покровителя экологии и бедных.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:our-lady-rosary@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271007T190000
+DTEND;TZID=Europe/Moscow:20271007T200000
+SUMMARY:Богослужение — Пресвятая Богородица Розария
+LOCATION:Главный храм
+DESCRIPTION:Память Пресвятой Богородицы Розария.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:all-saints@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271101T190000
+DTEND;TZID=Europe/Moscow:20271101T200000
+SUMMARY:Богослужение — Все святые
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:all-souls@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271102T190000
+DTEND;TZID=Europe/Moscow:20271102T200000
+SUMMARY:Богослужение — Поминовение усопших
+LOCATION:Главный храм
+DESCRIPTION:Заупокойная месса о всех усопших.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271128T180000
+DTEND;TZID=Europe/Moscow:20271128T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:saint-andrew@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271130T080000
+DTEND;TZID=Europe/Moscow:20271130T090000
+SUMMARY:Богослужение — Святой Андрей Первозванный
+LOCATION:Главный храм
+DESCRIPTION:Память святого апостола Андрея Первозванного.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20271226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271226T110000
+DTEND;TZID=Europe/Moscow:20271226T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20280301-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280301T070000
+DTEND;TZID=Europe/Moscow:20280301T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20280301-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280301T190000
+DTEND;TZID=Europe/Moscow:20280301T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20280303-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280303T180000
+DTEND;TZID=Europe/Moscow:20280303T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20280310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280310T180000
+DTEND;TZID=Europe/Moscow:20280310T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20280317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280317T180000
+DTEND;TZID=Europe/Moscow:20280317T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20280324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280324T180000
+DTEND;TZID=Europe/Moscow:20280324T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20280331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280331T180000
+DTEND;TZID=Europe/Moscow:20280331T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20280407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280407T180000
+DTEND;TZID=Europe/Moscow:20280407T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20280409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280409T100000
+DTEND;TZID=Europe/Moscow:20280409T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20280413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280413T183000
+DTEND;TZID=Europe/Moscow:20280413T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20280414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280414T150000
+DTEND;TZID=Europe/Moscow:20280414T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20280415-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280415T220000
+DTEND;TZID=Europe/Moscow:20280415T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20280416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280416T100000
+DTEND;TZID=Europe/Moscow:20280416T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20280423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280423T150000
+DTEND;TZID=Europe/Moscow:20280423T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20280525-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280525T190000
+DTEND;TZID=Europe/Moscow:20280525T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20280604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280604T100000
+DTEND;TZID=Europe/Moscow:20280604T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20280615-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280615T190000
+DTEND;TZID=Europe/Moscow:20280615T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20280623-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280623T190000
+DTEND;TZID=Europe/Moscow:20280623T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20281203-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20281203T180000
+DTEND;TZID=Europe/Moscow:20281203T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20281231-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20281231T110000
+DTEND;TZID=Europe/Moscow:20281231T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20290214-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290214T070000
+DTEND;TZID=Europe/Moscow:20290214T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20290214-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290214T190000
+DTEND;TZID=Europe/Moscow:20290214T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20290216-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290216T180000
+DTEND;TZID=Europe/Moscow:20290216T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20290223-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290223T180000
+DTEND;TZID=Europe/Moscow:20290223T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20290302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290302T180000
+DTEND;TZID=Europe/Moscow:20290302T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20290309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290309T180000
+DTEND;TZID=Europe/Moscow:20290309T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20290316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290316T180000
+DTEND;TZID=Europe/Moscow:20290316T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20290323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290323T180000
+DTEND;TZID=Europe/Moscow:20290323T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20290325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290325T100000
+DTEND;TZID=Europe/Moscow:20290325T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20290329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290329T183000
+DTEND;TZID=Europe/Moscow:20290329T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20290330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290330T150000
+DTEND;TZID=Europe/Moscow:20290330T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20290331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290331T220000
+DTEND;TZID=Europe/Moscow:20290331T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20290401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290401T100000
+DTEND;TZID=Europe/Moscow:20290401T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20290408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290408T150000
+DTEND;TZID=Europe/Moscow:20290408T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20290510-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290510T190000
+DTEND;TZID=Europe/Moscow:20290510T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20290520-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290520T100000
+DTEND;TZID=Europe/Moscow:20290520T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20290531-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290531T190000
+DTEND;TZID=Europe/Moscow:20290531T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20290608-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290608T190000
+DTEND;TZID=Europe/Moscow:20290608T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20291202-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20291202T180000
+DTEND;TZID=Europe/Moscow:20291202T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20291230-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20291230T110000
+DTEND;TZID=Europe/Moscow:20291230T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20300306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300306T070000
+DTEND;TZID=Europe/Moscow:20300306T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20300306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300306T190000
+DTEND;TZID=Europe/Moscow:20300306T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20300308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300308T180000
+DTEND;TZID=Europe/Moscow:20300308T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20300315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300315T180000
+DTEND;TZID=Europe/Moscow:20300315T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20300322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300322T180000
+DTEND;TZID=Europe/Moscow:20300322T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20300329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300329T180000
+DTEND;TZID=Europe/Moscow:20300329T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20300405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300405T180000
+DTEND;TZID=Europe/Moscow:20300405T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20300412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300412T180000
+DTEND;TZID=Europe/Moscow:20300412T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20300414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300414T100000
+DTEND;TZID=Europe/Moscow:20300414T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20300418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300418T183000
+DTEND;TZID=Europe/Moscow:20300418T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20300419-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300419T150000
+DTEND;TZID=Europe/Moscow:20300419T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20300420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300420T220000
+DTEND;TZID=Europe/Moscow:20300420T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20300421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300421T100000
+DTEND;TZID=Europe/Moscow:20300421T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20300428-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300428T150000
+DTEND;TZID=Europe/Moscow:20300428T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20300530-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300530T190000
+DTEND;TZID=Europe/Moscow:20300530T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20300609-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300609T100000
+DTEND;TZID=Europe/Moscow:20300609T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20300620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300620T190000
+DTEND;TZID=Europe/Moscow:20300620T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20300628-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300628T190000
+DTEND;TZID=Europe/Moscow:20300628T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20301201-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20301201T180000
+DTEND;TZID=Europe/Moscow:20301201T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20301229-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20301229T110000
+DTEND;TZID=Europe/Moscow:20301229T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20310226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310226T070000
+DTEND;TZID=Europe/Moscow:20310226T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20310226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310226T190000
+DTEND;TZID=Europe/Moscow:20310226T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20310228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310228T180000
+DTEND;TZID=Europe/Moscow:20310228T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20310307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310307T180000
+DTEND;TZID=Europe/Moscow:20310307T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20310314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310314T180000
+DTEND;TZID=Europe/Moscow:20310314T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20310321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310321T180000
+DTEND;TZID=Europe/Moscow:20310321T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20310328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310328T180000
+DTEND;TZID=Europe/Moscow:20310328T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20310404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310404T180000
+DTEND;TZID=Europe/Moscow:20310404T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20310406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310406T100000
+DTEND;TZID=Europe/Moscow:20310406T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20310410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310410T183000
+DTEND;TZID=Europe/Moscow:20310410T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20310411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310411T150000
+DTEND;TZID=Europe/Moscow:20310411T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20310412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310412T220000
+DTEND;TZID=Europe/Moscow:20310412T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20310413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310413T100000
+DTEND;TZID=Europe/Moscow:20310413T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20310420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310420T150000
+DTEND;TZID=Europe/Moscow:20310420T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20310522-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310522T190000
+DTEND;TZID=Europe/Moscow:20310522T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20310601-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310601T100000
+DTEND;TZID=Europe/Moscow:20310601T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20310612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310612T190000
+DTEND;TZID=Europe/Moscow:20310612T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20310620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310620T190000
+DTEND;TZID=Europe/Moscow:20310620T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20311130-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20311130T180000
+DTEND;TZID=Europe/Moscow:20311130T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20311228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20311228T110000
+DTEND;TZID=Europe/Moscow:20311228T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20320211-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320211T070000
+DTEND;TZID=Europe/Moscow:20320211T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20320211-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320211T190000
+DTEND;TZID=Europe/Moscow:20320211T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20320213-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320213T180000
+DTEND;TZID=Europe/Moscow:20320213T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20320220-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320220T180000
+DTEND;TZID=Europe/Moscow:20320220T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20320227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320227T180000
+DTEND;TZID=Europe/Moscow:20320227T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20320305-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320305T180000
+DTEND;TZID=Europe/Moscow:20320305T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20320312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320312T180000
+DTEND;TZID=Europe/Moscow:20320312T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20320319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320319T180000
+DTEND;TZID=Europe/Moscow:20320319T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20320321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320321T100000
+DTEND;TZID=Europe/Moscow:20320321T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20320325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320325T183000
+DTEND;TZID=Europe/Moscow:20320325T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20320326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320326T150000
+DTEND;TZID=Europe/Moscow:20320326T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20320327-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320327T220000
+DTEND;TZID=Europe/Moscow:20320327T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20320328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320328T100000
+DTEND;TZID=Europe/Moscow:20320328T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20320404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320404T150000
+DTEND;TZID=Europe/Moscow:20320404T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20320506-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320506T190000
+DTEND;TZID=Europe/Moscow:20320506T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20320516-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320516T100000
+DTEND;TZID=Europe/Moscow:20320516T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20320527-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320527T190000
+DTEND;TZID=Europe/Moscow:20320527T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20320604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320604T190000
+DTEND;TZID=Europe/Moscow:20320604T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20321128-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20321128T180000
+DTEND;TZID=Europe/Moscow:20321128T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20321226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20321226T110000
+DTEND;TZID=Europe/Moscow:20321226T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20330302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330302T070000
+DTEND;TZID=Europe/Moscow:20330302T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20330302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330302T190000
+DTEND;TZID=Europe/Moscow:20330302T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20330304-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330304T180000
+DTEND;TZID=Europe/Moscow:20330304T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20330311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330311T180000
+DTEND;TZID=Europe/Moscow:20330311T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20330318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330318T180000
+DTEND;TZID=Europe/Moscow:20330318T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20330325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330325T180000
+DTEND;TZID=Europe/Moscow:20330325T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20330401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330401T180000
+DTEND;TZID=Europe/Moscow:20330401T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20330408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330408T180000
+DTEND;TZID=Europe/Moscow:20330408T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20330410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330410T100000
+DTEND;TZID=Europe/Moscow:20330410T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20330414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330414T183000
+DTEND;TZID=Europe/Moscow:20330414T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20330415-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330415T150000
+DTEND;TZID=Europe/Moscow:20330415T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20330416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330416T220000
+DTEND;TZID=Europe/Moscow:20330416T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20330417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330417T100000
+DTEND;TZID=Europe/Moscow:20330417T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20330424-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330424T150000
+DTEND;TZID=Europe/Moscow:20330424T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20330526-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330526T190000
+DTEND;TZID=Europe/Moscow:20330526T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20330605-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330605T100000
+DTEND;TZID=Europe/Moscow:20330605T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20330616-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330616T190000
+DTEND;TZID=Europe/Moscow:20330616T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20330624-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330624T190000
+DTEND;TZID=Europe/Moscow:20330624T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20331127-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20331127T180000
+DTEND;TZID=Europe/Moscow:20331127T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20331230-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20331230T110000
+DTEND;TZID=Europe/Moscow:20331230T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20340222-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340222T070000
+DTEND;TZID=Europe/Moscow:20340222T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20340222-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340222T190000
+DTEND;TZID=Europe/Moscow:20340222T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20340224-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340224T180000
+DTEND;TZID=Europe/Moscow:20340224T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20340303-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340303T180000
+DTEND;TZID=Europe/Moscow:20340303T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20340310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340310T180000
+DTEND;TZID=Europe/Moscow:20340310T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20340317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340317T180000
+DTEND;TZID=Europe/Moscow:20340317T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20340324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340324T180000
+DTEND;TZID=Europe/Moscow:20340324T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20340331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340331T180000
+DTEND;TZID=Europe/Moscow:20340331T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20340402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340402T100000
+DTEND;TZID=Europe/Moscow:20340402T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20340406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340406T183000
+DTEND;TZID=Europe/Moscow:20340406T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20340407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340407T150000
+DTEND;TZID=Europe/Moscow:20340407T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20340408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340408T220000
+DTEND;TZID=Europe/Moscow:20340408T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20340409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340409T100000
+DTEND;TZID=Europe/Moscow:20340409T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20340416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340416T150000
+DTEND;TZID=Europe/Moscow:20340416T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20340518-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340518T190000
+DTEND;TZID=Europe/Moscow:20340518T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20340528-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340528T100000
+DTEND;TZID=Europe/Moscow:20340528T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20340608-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340608T190000
+DTEND;TZID=Europe/Moscow:20340608T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20340616-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340616T190000
+DTEND;TZID=Europe/Moscow:20340616T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20341203-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20341203T180000
+DTEND;TZID=Europe/Moscow:20341203T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20341231-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20341231T110000
+DTEND;TZID=Europe/Moscow:20341231T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20350207-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350207T070000
+DTEND;TZID=Europe/Moscow:20350207T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20350207-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350207T190000
+DTEND;TZID=Europe/Moscow:20350207T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20350209-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350209T180000
+DTEND;TZID=Europe/Moscow:20350209T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20350216-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350216T180000
+DTEND;TZID=Europe/Moscow:20350216T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20350223-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350223T180000
+DTEND;TZID=Europe/Moscow:20350223T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20350302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350302T180000
+DTEND;TZID=Europe/Moscow:20350302T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20350309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350309T180000
+DTEND;TZID=Europe/Moscow:20350309T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20350316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350316T180000
+DTEND;TZID=Europe/Moscow:20350316T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20350318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350318T100000
+DTEND;TZID=Europe/Moscow:20350318T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20350322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350322T183000
+DTEND;TZID=Europe/Moscow:20350322T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20350323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350323T150000
+DTEND;TZID=Europe/Moscow:20350323T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20350324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350324T220000
+DTEND;TZID=Europe/Moscow:20350324T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20350325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350325T100000
+DTEND;TZID=Europe/Moscow:20350325T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20350401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350401T150000
+DTEND;TZID=Europe/Moscow:20350401T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20350503-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350503T190000
+DTEND;TZID=Europe/Moscow:20350503T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20350513-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350513T100000
+DTEND;TZID=Europe/Moscow:20350513T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20350524-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350524T190000
+DTEND;TZID=Europe/Moscow:20350524T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20350601-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350601T190000
+DTEND;TZID=Europe/Moscow:20350601T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20351202-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20351202T180000
+DTEND;TZID=Europe/Moscow:20351202T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20351230-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20351230T110000
+DTEND;TZID=Europe/Moscow:20351230T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20360227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360227T070000
+DTEND;TZID=Europe/Moscow:20360227T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20360227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360227T190000
+DTEND;TZID=Europe/Moscow:20360227T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20360229-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360229T180000
+DTEND;TZID=Europe/Moscow:20360229T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20360307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360307T180000
+DTEND;TZID=Europe/Moscow:20360307T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20360314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360314T180000
+DTEND;TZID=Europe/Moscow:20360314T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20360321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360321T180000
+DTEND;TZID=Europe/Moscow:20360321T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20360328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360328T180000
+DTEND;TZID=Europe/Moscow:20360328T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20360404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360404T180000
+DTEND;TZID=Europe/Moscow:20360404T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20360406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360406T100000
+DTEND;TZID=Europe/Moscow:20360406T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20360410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360410T183000
+DTEND;TZID=Europe/Moscow:20360410T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20360411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360411T150000
+DTEND;TZID=Europe/Moscow:20360411T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20360412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360412T220000
+DTEND;TZID=Europe/Moscow:20360412T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20360413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360413T100000
+DTEND;TZID=Europe/Moscow:20360413T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20360420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360420T150000
+DTEND;TZID=Europe/Moscow:20360420T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20360522-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360522T190000
+DTEND;TZID=Europe/Moscow:20360522T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20360601-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360601T100000
+DTEND;TZID=Europe/Moscow:20360601T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20360612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360612T190000
+DTEND;TZID=Europe/Moscow:20360612T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20360620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360620T190000
+DTEND;TZID=Europe/Moscow:20360620T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20361130-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20361130T180000
+DTEND;TZID=Europe/Moscow:20361130T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20361228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20361228T110000
+DTEND;TZID=Europe/Moscow:20361228T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20370218-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370218T070000
+DTEND;TZID=Europe/Moscow:20370218T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20370218-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370218T190000
+DTEND;TZID=Europe/Moscow:20370218T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20370220-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370220T180000
+DTEND;TZID=Europe/Moscow:20370220T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20370227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370227T180000
+DTEND;TZID=Europe/Moscow:20370227T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20370306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370306T180000
+DTEND;TZID=Europe/Moscow:20370306T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20370313-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370313T180000
+DTEND;TZID=Europe/Moscow:20370313T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20370320-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370320T180000
+DTEND;TZID=Europe/Moscow:20370320T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20370327-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370327T180000
+DTEND;TZID=Europe/Moscow:20370327T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20370329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370329T100000
+DTEND;TZID=Europe/Moscow:20370329T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20370402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370402T183000
+DTEND;TZID=Europe/Moscow:20370402T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20370403-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370403T150000
+DTEND;TZID=Europe/Moscow:20370403T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20370404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370404T220000
+DTEND;TZID=Europe/Moscow:20370404T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20370405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370405T100000
+DTEND;TZID=Europe/Moscow:20370405T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20370412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370412T150000
+DTEND;TZID=Europe/Moscow:20370412T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20370514-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370514T190000
+DTEND;TZID=Europe/Moscow:20370514T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20370524-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370524T100000
+DTEND;TZID=Europe/Moscow:20370524T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20370604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370604T190000
+DTEND;TZID=Europe/Moscow:20370604T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20370612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370612T190000
+DTEND;TZID=Europe/Moscow:20370612T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20371129-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20371129T180000
+DTEND;TZID=Europe/Moscow:20371129T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20371227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20371227T110000
+DTEND;TZID=Europe/Moscow:20371227T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20380310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380310T070000
+DTEND;TZID=Europe/Moscow:20380310T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20380310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380310T190000
+DTEND;TZID=Europe/Moscow:20380310T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20380312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380312T180000
+DTEND;TZID=Europe/Moscow:20380312T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20380319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380319T180000
+DTEND;TZID=Europe/Moscow:20380319T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20380326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380326T180000
+DTEND;TZID=Europe/Moscow:20380326T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20380402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380402T180000
+DTEND;TZID=Europe/Moscow:20380402T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20380409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380409T180000
+DTEND;TZID=Europe/Moscow:20380409T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20380416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380416T180000
+DTEND;TZID=Europe/Moscow:20380416T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20380418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380418T100000
+DTEND;TZID=Europe/Moscow:20380418T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20380422-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380422T183000
+DTEND;TZID=Europe/Moscow:20380422T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20380423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380423T150000
+DTEND;TZID=Europe/Moscow:20380423T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20380424-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380424T220000
+DTEND;TZID=Europe/Moscow:20380424T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20380425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380425T100000
+DTEND;TZID=Europe/Moscow:20380425T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20380502-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380502T150000
+DTEND;TZID=Europe/Moscow:20380502T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20380603-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380603T190000
+DTEND;TZID=Europe/Moscow:20380603T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20380613-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380613T100000
+DTEND;TZID=Europe/Moscow:20380613T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20380624-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380624T190000
+DTEND;TZID=Europe/Moscow:20380624T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20380702-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380702T190000
+DTEND;TZID=Europe/Moscow:20380702T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20381128-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20381128T180000
+DTEND;TZID=Europe/Moscow:20381128T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20381226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20381226T110000
+DTEND;TZID=Europe/Moscow:20381226T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20390223-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390223T070000
+DTEND;TZID=Europe/Moscow:20390223T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20390223-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390223T190000
+DTEND;TZID=Europe/Moscow:20390223T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20390225-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390225T180000
+DTEND;TZID=Europe/Moscow:20390225T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20390304-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390304T180000
+DTEND;TZID=Europe/Moscow:20390304T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20390311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390311T180000
+DTEND;TZID=Europe/Moscow:20390311T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20390318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390318T180000
+DTEND;TZID=Europe/Moscow:20390318T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20390325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390325T180000
+DTEND;TZID=Europe/Moscow:20390325T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20390401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390401T180000
+DTEND;TZID=Europe/Moscow:20390401T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20390403-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390403T100000
+DTEND;TZID=Europe/Moscow:20390403T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20390407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390407T183000
+DTEND;TZID=Europe/Moscow:20390407T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20390408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390408T150000
+DTEND;TZID=Europe/Moscow:20390408T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20390409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390409T220000
+DTEND;TZID=Europe/Moscow:20390409T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20390410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390410T100000
+DTEND;TZID=Europe/Moscow:20390410T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20390417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390417T150000
+DTEND;TZID=Europe/Moscow:20390417T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20390519-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390519T190000
+DTEND;TZID=Europe/Moscow:20390519T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20390529-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390529T100000
+DTEND;TZID=Europe/Moscow:20390529T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20390609-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390609T190000
+DTEND;TZID=Europe/Moscow:20390609T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20390617-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390617T190000
+DTEND;TZID=Europe/Moscow:20390617T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20391127-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20391127T180000
+DTEND;TZID=Europe/Moscow:20391127T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20391230-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20391230T110000
+DTEND;TZID=Europe/Moscow:20391230T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20400215-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400215T070000
+DTEND;TZID=Europe/Moscow:20400215T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20400215-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400215T190000
+DTEND;TZID=Europe/Moscow:20400215T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20400217-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400217T180000
+DTEND;TZID=Europe/Moscow:20400217T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20400224-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400224T180000
+DTEND;TZID=Europe/Moscow:20400224T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20400302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400302T180000
+DTEND;TZID=Europe/Moscow:20400302T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20400309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400309T180000
+DTEND;TZID=Europe/Moscow:20400309T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20400316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400316T180000
+DTEND;TZID=Europe/Moscow:20400316T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20400323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400323T180000
+DTEND;TZID=Europe/Moscow:20400323T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20400325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400325T100000
+DTEND;TZID=Europe/Moscow:20400325T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20400329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400329T183000
+DTEND;TZID=Europe/Moscow:20400329T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20400330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400330T150000
+DTEND;TZID=Europe/Moscow:20400330T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20400331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400331T220000
+DTEND;TZID=Europe/Moscow:20400331T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20400401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400401T100000
+DTEND;TZID=Europe/Moscow:20400401T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20400408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400408T150000
+DTEND;TZID=Europe/Moscow:20400408T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20400510-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400510T190000
+DTEND;TZID=Europe/Moscow:20400510T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20400520-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400520T100000
+DTEND;TZID=Europe/Moscow:20400520T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20400531-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400531T190000
+DTEND;TZID=Europe/Moscow:20400531T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20400608-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400608T190000
+DTEND;TZID=Europe/Moscow:20400608T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20401202-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20401202T180000
+DTEND;TZID=Europe/Moscow:20401202T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20401230-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20401230T110000
+DTEND;TZID=Europe/Moscow:20401230T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-07-20410306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410306T070000
+DTEND;TZID=Europe/Moscow:20410306T080000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:ash-wednesday-19-20410306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410306T190000
+DTEND;TZID=Europe/Moscow:20410306T200000
+SUMMARY:Богослужение — Пепельная среда
+LOCATION:Главный храм
+DESCRIPTION:Начало Великого поста. Строгий пост и воздержание.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-0-20410308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410308T180000
+DTEND;TZID=Europe/Moscow:20410308T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-1-20410315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410315T180000
+DTEND;TZID=Europe/Moscow:20410315T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-2-20410322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410322T180000
+DTEND;TZID=Europe/Moscow:20410322T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-3-20410329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410329T180000
+DTEND;TZID=Europe/Moscow:20410329T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-4-20410405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410405T180000
+DTEND;TZID=Europe/Moscow:20410405T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:lent-friday-5-20410412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410412T180000
+DTEND;TZID=Europe/Moscow:20410412T190000
+SUMMARY:Богослужение — Крестный путь
+LOCATION:Главный храм
+DESCRIPTION:Пятница Великого поста: воздержание от мяса и пост\, крестный путь.
+END:VEVENT
+BEGIN:VEVENT
+UID:palm-sunday-20410414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410414T100000
+DTEND;TZID=Europe/Moscow:20410414T110000
+SUMMARY:Богослужение — Пальмовое воскресенье
+LOCATION:Главный храм
+DESCRIPTION:Вход Господень в Иерусалим. Освящение пальмовых ветвей.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-thursday-20410418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410418T183000
+DTEND;TZID=Europe/Moscow:20410418T193000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Главный храм
+DESCRIPTION:Воспоминание Тайной Вечери.
+END:VEVENT
+BEGIN:VEVENT
+UID:good-friday-20410419-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410419T150000
+DTEND;TZID=Europe/Moscow:20410419T170000
+SUMMARY:Богослужение — Великая пятница
+LOCATION:Главный храм
+DESCRIPTION:Страсти Господни. Строгий пост и воздержание\; месса не совершается\, служится Литургия Слова.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-vigil-20410420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410420T220000
+DTEND;TZID=Europe/Moscow:20410420T233000
+SUMMARY:Богослужение — Пасхальная вигилия
+LOCATION:Главный храм
+DESCRIPTION:Навечерие Пасхи\, благословение огня и воды.
+END:VEVENT
+BEGIN:VEVENT
+UID:easter-sunday-20410421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410421T100000
+DTEND;TZID=Europe/Moscow:20410421T110000
+SUMMARY:Богослужение — Пасха. Воскресение Христово
+LOCATION:Главный храм
+DESCRIPTION:Праздник праздников. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:divine-mercy-20410428-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410428T150000
+DTEND;TZID=Europe/Moscow:20410428T160000
+SUMMARY:Богослужение — Воскресенье Божиего милосердия
+LOCATION:Главный храм
+DESCRIPTION:Октава Пасхи\; в 15:00 — коронка к Божиему милосердию.
+END:VEVENT
+BEGIN:VEVENT
+UID:ascension-20410530-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410530T190000
+DTEND;TZID=Europe/Moscow:20410530T200000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:pentecost-20410609-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410609T100000
+DTEND;TZID=Europe/Moscow:20410609T110000
+SUMMARY:Богослужение — Пятидесятница
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Сошествие Святого Духа. Месса обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:corpus-christi-20410620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410620T190000
+DTEND;TZID=Europe/Moscow:20410620T200000
+SUMMARY:Богослужение — Праздник Тела и Крови Христовых
+LOCATION:Главный храм
+DESCRIPTION:Торжество. Месса и процессия вокруг храма.
+END:VEVENT
+BEGIN:VEVENT
+UID:sacred-heart-20410628-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410628T190000
+DTEND;TZID=Europe/Moscow:20410628T200000
+SUMMARY:Богослужение — Пресвятое Сердце Иисуса
+LOCATION:Главный храм
+DESCRIPTION:Торжество Пресвятого Сердца Иисуса.
+END:VEVENT
+BEGIN:VEVENT
+UID:advent-start-20411201-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20411201T180000
+DTEND;TZID=Europe/Moscow:20411201T190000
+SUMMARY:Богослужение — Первое воскресенье Адвента
+LOCATION:Главный храм
+DESCRIPTION:Начало Адвента — времени ожидания Рождества Христова.
+END:VEVENT
+BEGIN:VEVENT
+UID:holy-family-20411229-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20411229T110000
+DTEND;TZID=Europe/Moscow:20411229T120000
+SUMMARY:Богослужение — Святое Семейство
+LOCATION:Главный храм
+DESCRIPTION:Праздник Святого Семейства\, покровителей прихода.
+END:VEVENT
+END:VCALENDAR

@@ -870,7 +870,7 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
 <meta name="robots" content="noindex">
 <title>Установка · Parish Schedule</title>
 <style>
-    :root { --bg:#f2e8d2; --card:#e6dbc0; --text:#232c36; --primary:#2f5d8a; --secondary:#7a2533; --muted:#6c6350; --line:rgba(122,37,51,.15); --bad:#8a2a2a; --good:#2f5d8a; }
+    :root { --bg:#fff7e8; --card:#fffcf6; --text:#354052; --primary:#56798c; --secondary:#b95f43; --muted:#6b625a; --line:rgba(185,95,67,.15); --bad:#8a2a2a; --good:#56798c; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; padding:40px 20px 80px; }
     main { max-width:760px; margin:0 auto; }
@@ -884,23 +884,23 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
     .bad { color:var(--bad); }
     .hint { color:var(--muted); font-size:13px; display:block; }
     form { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; margin-top:10px; }
-    label { display:block; margin:14px 0 6px; font-size:14px; color:#ccc; }
-    input[type=text], input[type=url], input[type=number], select, input[type=file] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid #333; background:#141414; color:var(--text); font:inherit; }
+    label { display:block; margin:14px 0 6px; font-size:14px; color:var(--muted); }
+    input[type=text], input[type=url], input[type=number], select, input[type=file] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--text); font:inherit; }
     .row { display:flex; gap:14px; flex-wrap:wrap; }
     .row > div { flex:1 1 200px; }
-    .check { display:flex; gap:8px; align-items:center; margin-top:14px; font-size:14px; color:#ccc; }
+    .check { display:flex; gap:8px; align-items:center; margin-top:14px; font-size:14px; color:var(--muted); }
     .check input { width:auto; }
-    button { margin-top:22px; padding:12px 20px; border:0; border-radius:10px; background:var(--primary); color:#222; font-weight:700; font:inherit; cursor:pointer; }
-    .errors { background:#3a1a1d; border:1px solid #6d2b31; border-radius:10px; padding:14px 18px; margin:18px 0; color:#ffd7d7; }
+    button { margin-top:22px; padding:12px 20px; border:0; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; font:inherit; cursor:pointer; }
+    .errors { background:#fff1f1; border:1px solid #d9a3a3; border-radius:10px; padding:14px 18px; margin:18px 0; color:#7a1f1f; }
     .errors li { border:0; padding:4px 0; }
     .note { color:var(--muted); font-size:13px; margin-top:14px; }
-    .done { background:#17321f; border:1px solid #2c6b3f; border-radius:12px; padding:22px; }
+    .done { background:#f3f8f1; border:1px solid #a9c3a2; border-radius:12px; padding:22px; }
     .done a { color:var(--primary); }
-    code { background:#111; padding:2px 6px; border-radius:5px; font-size:13px; }
+    code { background:rgba(86,121,140,.08); padding:2px 6px; border-radius:5px; font-size:13px; }
     /* Цвета: квадрат выбора рядом с галочкой «изменить». */
     .colors { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px 18px; margin-top:8px; }
-    .color { display:flex; align-items:center; gap:8px; font-size:14px; color:#ccc; }
-    .color input[type=color] { width:38px; height:30px; padding:0; border:1px solid #333; border-radius:6px; background:#141414; }
+    .color { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+    .color input[type=color] { width:38px; height:30px; padding:0; border:1px solid var(--line); border-radius:6px; background:#fff; }
     .color input[type=checkbox] { width:auto; }
     .color label { margin:0; flex:1; cursor:pointer; }
     /* Модули: рамка вокруг настроек одного модуля. */
@@ -908,7 +908,7 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
     fieldset.module legend { padding:0 8px; color:var(--secondary); font-size:15px; }
     .field { margin:10px 0; }
     .list { margin:14px 0; }
-    .list-row { border:1px dashed #3a3a3a; border-radius:8px; padding:10px 12px 2px; margin:8px 0; }
+    .list-row { border:1px dashed var(--line); border-radius:8px; padding:10px 12px 2px; margin:8px 0; }
     .list-row .field { margin:6px 0; }
     button.link { background:none; border:0; color:var(--primary); font:inherit; font-size:14px; padding:0; cursor:pointer; text-decoration:underline; }
 </style>

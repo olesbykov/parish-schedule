@@ -1,0 +1,3585 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Churchy//Parish Calendar Examples//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Храм Покрова Пресвятой Богородицы — расписание богослужений
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VTIMEZONE
+TZID:Europe/Moscow
+BEGIN:STANDARD
+DTSTART:19991031T020000
+TZOFFSETFROM:+0400
+TZOFFSETTO:+0300
+TZNAME:MSK
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:orth-entry@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261204T083000
+DTEND;TZID=Europe/Moscow:20261204T103000
+SUMMARY:Богослужение — Введение во храм Пресвятой Богородицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sat-liturgy@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261205T080000
+DTEND;TZID=Europe/Moscow:20261205T103000
+SUMMARY:Богослужение — Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Субботняя литургия. В приходе литургия служится не каждый день: по субботам\, воскресеньям\, праздникам и в Великий пост.
+RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sat-confession@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261205T160000
+DTEND;TZID=Europe/Moscow:20261205T164000
+SUMMARY:Исповедь
+LOCATION:Храм
+DESCRIPTION:Исповедь перед воскресной литургией.
+RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sat-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261205T170000
+DTEND;TZID=Europe/Moscow:20261205T190000
+SUMMARY:Богослужение — Всенощное бдение
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение перед воскресным днём.
+RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sun-liturgy@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T080000
+DTEND;TZID=Europe/Moscow:20261206T103000
+SUMMARY:Богослужение — Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Воскресная литургия. Воскресный день — служба обязательна для прихожан.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sunday-school@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261206T103000
+DTEND;TZID=Europe/Moscow:20261206T120000
+SUMMARY:Воскресная школа
+LOCATION:Приходской дом
+DESCRIPTION:Занятие для детей после литургии.
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-andrew@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261213T080000
+DTEND;TZID=Europe/Moscow:20261213T090000
+SUMMARY:Богослужение — Апостол Андрей Первозванный
+LOCATION:Храм
+DESCRIPTION:Память святого апостола Андрея Первозванного.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-nicholas-dec@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20261219T080000
+DTEND;TZID=Europe/Moscow:20261219T090000
+SUMMARY:Богослужение — Святитель Николай Чудотворец
+LOCATION:Храм
+DESCRIPTION:День памяти святителя и чудотворца Николая\, архиепископа Мирликийского.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-christmas-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270106T170000
+DTEND;TZID=Europe/Moscow:20270106T190000
+SUMMARY:Богослужение — Рождественское всенощное бдение
+LOCATION:Храм
+DESCRIPTION:Навечерие Рождества Христова.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-christmas@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270107T083000
+DTEND;TZID=Europe/Moscow:20270107T103000
+SUMMARY:Богослужение — Рождество Христово
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-seraphim-jan@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270115T080000
+DTEND;TZID=Europe/Moscow:20270115T090000
+SUMMARY:Богослужение — Преподобный Серафим Саровский
+LOCATION:Храм
+DESCRIPTION:Память преподобного Серафима Саровского.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-theophany-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270118T170000
+DTEND;TZID=Europe/Moscow:20270118T190000
+SUMMARY:Богослужение — Крещенское всенощное бдение
+LOCATION:Храм
+DESCRIPTION:Навечерие Богоявления.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-theophany@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270119T083000
+DTEND;TZID=Europe/Moscow:20270119T103000
+SUMMARY:Богослужение — Святое Богоявление. Крещение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Великое освящение воды. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-john-baptist-cathedral@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270120T080000
+DTEND;TZID=Europe/Moscow:20270120T090000
+SUMMARY:Богослужение — Собор Иоанна Предтечи
+LOCATION:Храм
+DESCRIPTION:Собор честного славного Пророка\, Предтечи и Крестителя Господня Иоанна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-xenia@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270206T080000
+DTEND;TZID=Europe/Moscow:20270206T090000
+SUMMARY:Богослужение — Блаженная Ксения Петербургская
+LOCATION:Храм
+DESCRIPTION:Память блаженной Ксении Петербургской.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presentation@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270215T083000
+DTEND;TZID=Europe/Moscow:20270215T103000
+SUMMARY:Богослужение — Сретение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270317T080000
+DTEND;TZID=Europe/Moscow:20270317T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270319T080000
+DTEND;TZID=Europe/Moscow:20270319T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20270324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270324T080000
+DTEND;TZID=Europe/Moscow:20270324T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20270326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270326T080000
+DTEND;TZID=Europe/Moscow:20270326T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20270331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270331T080000
+DTEND;TZID=Europe/Moscow:20270331T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20270402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270402T080000
+DTEND;TZID=Europe/Moscow:20270402T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-annunciation@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270407T083000
+DTEND;TZID=Europe/Moscow:20270407T103000
+SUMMARY:Богослужение — Благовещение Пресвятой Богородицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20270407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270407T080000
+DTEND;TZID=Europe/Moscow:20270407T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20270409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270409T080000
+DTEND;TZID=Europe/Moscow:20270409T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20270414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270414T080000
+DTEND;TZID=Europe/Moscow:20270414T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20270416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270416T080000
+DTEND;TZID=Europe/Moscow:20270416T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20270421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270421T080000
+DTEND;TZID=Europe/Moscow:20270421T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20270423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270423T080000
+DTEND;TZID=Europe/Moscow:20270423T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270424T170000
+DTEND;TZID=Europe/Moscow:20270424T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270425T080000
+DTEND;TZID=Europe/Moscow:20270425T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270429T080000
+DTEND;TZID=Europe/Moscow:20270429T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270430T140000
+DTEND;TZID=Europe/Moscow:20270430T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270501T080000
+DTEND;TZID=Europe/Moscow:20270501T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270502T000000
+DTEND;TZID=Europe/Moscow:20270502T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-george@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270506T080000
+DTEND;TZID=Europe/Moscow:20270506T090000
+SUMMARY:Богослужение — Великомученик Георгий Победоносец
+LOCATION:Храм
+DESCRIPTION:Память святого великомученика Георгия Победоносца.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270511T090000
+DTEND;TZID=Europe/Moscow:20270511T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-nicholas-may@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270522T080000
+DTEND;TZID=Europe/Moscow:20270522T090000
+SUMMARY:Богослужение — Святитель Николай\, перенесение мощей
+LOCATION:Храм
+DESCRIPTION:Перенесение мощей святителя и чудотворца Николая.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270610T083000
+DTEND;TZID=Europe/Moscow:20270610T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270619T170000
+DTEND;TZID=Europe/Moscow:20270619T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270620T080000
+DTEND;TZID=Europe/Moscow:20270620T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270628
+DTEND;VALUE=DATE:20270629
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-john-baptist-nativity@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270707T080000
+DTEND;TZID=Europe/Moscow:20270707T090000
+SUMMARY:Богослужение — Рождество Иоанна Предтечи
+LOCATION:Храм
+DESCRIPTION:Рождество честного славного Пророка\, Предтечи и Крестителя Господня Иоанна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-peter-fevronia@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270708T080000
+DTEND;TZID=Europe/Moscow:20270708T090000
+SUMMARY:Богослужение — Святые Петр и Феврония Муромские
+LOCATION:Храм
+DESCRIPTION:Память святых благоверных князей Петра и Февронии.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-peter-paul@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270712T080000
+DTEND;TZID=Europe/Moscow:20270712T090000
+SUMMARY:Богослужение — Первоверховные апостолы Пётр и Павел
+LOCATION:Храм
+DESCRIPTION:Славные и всехвальные первоверховные апостолы Пётр и Павел. Завершение Петрова поста.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-vladimir@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270728T080000
+DTEND;TZID=Europe/Moscow:20270728T090000
+SUMMARY:Богослужение — Равноапостольный князь Владимир
+LOCATION:Храм
+DESCRIPTION:Крещение Руси. Память равноапостольного великого князя Владимира.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-seraphim-aug@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270801T080000
+DTEND;TZID=Europe/Moscow:20270801T090000
+SUMMARY:Богослужение — Преподобный Серафим Саровский (обретение мощей)
+LOCATION:Храм
+DESCRIPTION:Обретение мощей преподобного Серафима Саровского.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-dormition-fast-start@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270814
+DTEND;VALUE=DATE:20270815
+SUMMARY:Начало Успенского поста
+DESCRIPTION:Успенский пост (14–27 августа).
+RRULE:FREQ=YEARLY;UNTIL=20411231
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-transfiguration@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270819T083000
+DTEND;TZID=Europe/Moscow:20270819T103000
+SUMMARY:Богослужение — Преображение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение плодов. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-dormition@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270828T083000
+DTEND;TZID=Europe/Moscow:20270828T103000
+SUMMARY:Богослужение — Успение Пресвятой Богородицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-beheading@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270911T080000
+DTEND;TZID=Europe/Moscow:20270911T090000
+SUMMARY:Богослужение — Усекновение главы Иоанна Предтечи
+LOCATION:Храм
+DESCRIPTION:Усекновение главы Пророка\, Предтечи и Крестителя Господня Иоанна. Строгий пост.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-nativity-mary@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270921T083000
+DTEND;TZID=Europe/Moscow:20270921T103000
+SUMMARY:Богослужение — Рождество Пресвятой Богородицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-exaltation@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20270927T083000
+DTEND;TZID=Europe/Moscow:20270927T103000
+SUMMARY:Богослужение — Воздвижение Креста Господня
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Строгий пост. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-sergius@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271008T080000
+DTEND;TZID=Europe/Moscow:20271008T090000
+SUMMARY:Богослужение — Преподобный Сергий Радонежский
+LOCATION:Храм
+DESCRIPTION:Преставление преподобного Сергия\, игумена Радонежского.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-intercession-vigil@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271013T170000
+DTEND;TZID=Europe/Moscow:20271013T190000
+SUMMARY:Богослужение — Всенощное бдение на Покров
+LOCATION:Храм
+DESCRIPTION:Всенощное бдение престольного праздника.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-intercession@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271014T083000
+DTEND;TZID=Europe/Moscow:20271014T103000
+SUMMARY:Богослужение — Покров Пресвятой Богородицы (престольный праздник)
+LOCATION:Храм
+DESCRIPTION:Престольный праздник храма. Праздничная литургия — служба обязательна.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-luke@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271031T080000
+DTEND;TZID=Europe/Moscow:20271031T090000
+SUMMARY:Богослужение — Апостол и евангелист Лука
+LOCATION:Храм
+DESCRIPTION:Память святого апостола и евангелиста Луки.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-kazan@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20271104T080000
+DTEND;TZID=Europe/Moscow:20271104T090000
+SUMMARY:Богослужение — Казанская икона Божией Матери
+LOCATION:Храм
+DESCRIPTION:Празднование Казанской иконе Божией Матери.
+RRULE:FREQ=YEARLY;UNTIL=20411231T235959
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-nativity-fast-start@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20271128
+DTEND;VALUE=DATE:20271129
+SUMMARY:Начало Рождественского поста
+DESCRIPTION:Рождественский пост (28 ноября — 6 января).
+RRULE:FREQ=YEARLY;UNTIL=20411231
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20280228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20280228
+DTEND;VALUE=DATE:20280229
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280301-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280301T080000
+DTEND;TZID=Europe/Moscow:20280301T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280303-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280303T080000
+DTEND;TZID=Europe/Moscow:20280303T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280308T080000
+DTEND;TZID=Europe/Moscow:20280308T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280310T080000
+DTEND;TZID=Europe/Moscow:20280310T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280315T080000
+DTEND;TZID=Europe/Moscow:20280315T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280317T080000
+DTEND;TZID=Europe/Moscow:20280317T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280322T080000
+DTEND;TZID=Europe/Moscow:20280322T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280324T080000
+DTEND;TZID=Europe/Moscow:20280324T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280329T080000
+DTEND;TZID=Europe/Moscow:20280329T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280331T080000
+DTEND;TZID=Europe/Moscow:20280331T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20280405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280405T080000
+DTEND;TZID=Europe/Moscow:20280405T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20280407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280407T080000
+DTEND;TZID=Europe/Moscow:20280407T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20280408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280408T170000
+DTEND;TZID=Europe/Moscow:20280408T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20280409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280409T080000
+DTEND;TZID=Europe/Moscow:20280409T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20280413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280413T080000
+DTEND;TZID=Europe/Moscow:20280413T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20280414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280414T140000
+DTEND;TZID=Europe/Moscow:20280414T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20280415-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280415T080000
+DTEND;TZID=Europe/Moscow:20280415T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20280416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280416T000000
+DTEND;TZID=Europe/Moscow:20280416T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20280425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280425T090000
+DTEND;TZID=Europe/Moscow:20280425T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20280525-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280525T083000
+DTEND;TZID=Europe/Moscow:20280525T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20280603-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280603T170000
+DTEND;TZID=Europe/Moscow:20280603T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20280604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20280604T080000
+DTEND;TZID=Europe/Moscow:20280604T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20280612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20280612
+DTEND;VALUE=DATE:20280613
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20290219-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20290219
+DTEND;VALUE=DATE:20290220
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290221-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290221T080000
+DTEND;TZID=Europe/Moscow:20290221T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290223-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290223T080000
+DTEND;TZID=Europe/Moscow:20290223T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290228T080000
+DTEND;TZID=Europe/Moscow:20290228T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290302T080000
+DTEND;TZID=Europe/Moscow:20290302T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290307T080000
+DTEND;TZID=Europe/Moscow:20290307T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290309T080000
+DTEND;TZID=Europe/Moscow:20290309T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290314T080000
+DTEND;TZID=Europe/Moscow:20290314T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290316T080000
+DTEND;TZID=Europe/Moscow:20290316T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290321T080000
+DTEND;TZID=Europe/Moscow:20290321T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290323T080000
+DTEND;TZID=Europe/Moscow:20290323T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20290328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290328T080000
+DTEND;TZID=Europe/Moscow:20290328T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20290330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290330T080000
+DTEND;TZID=Europe/Moscow:20290330T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20290331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290331T170000
+DTEND;TZID=Europe/Moscow:20290331T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20290401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290401T080000
+DTEND;TZID=Europe/Moscow:20290401T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20290405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290405T080000
+DTEND;TZID=Europe/Moscow:20290405T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20290406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290406T140000
+DTEND;TZID=Europe/Moscow:20290406T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20290407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290407T080000
+DTEND;TZID=Europe/Moscow:20290407T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20290408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290408T000000
+DTEND;TZID=Europe/Moscow:20290408T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20290417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290417T090000
+DTEND;TZID=Europe/Moscow:20290417T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20290517-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290517T083000
+DTEND;TZID=Europe/Moscow:20290517T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20290526-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290526T170000
+DTEND;TZID=Europe/Moscow:20290526T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20290527-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20290527T080000
+DTEND;TZID=Europe/Moscow:20290527T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20290604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20290604
+DTEND;VALUE=DATE:20290605
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20300311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20300311
+DTEND;VALUE=DATE:20300312
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300313-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300313T080000
+DTEND;TZID=Europe/Moscow:20300313T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300315T080000
+DTEND;TZID=Europe/Moscow:20300315T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300320-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300320T080000
+DTEND;TZID=Europe/Moscow:20300320T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300322T080000
+DTEND;TZID=Europe/Moscow:20300322T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300327-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300327T080000
+DTEND;TZID=Europe/Moscow:20300327T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300329T080000
+DTEND;TZID=Europe/Moscow:20300329T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300403-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300403T080000
+DTEND;TZID=Europe/Moscow:20300403T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300405T080000
+DTEND;TZID=Europe/Moscow:20300405T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300410T080000
+DTEND;TZID=Europe/Moscow:20300410T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300412T080000
+DTEND;TZID=Europe/Moscow:20300412T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20300417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300417T080000
+DTEND;TZID=Europe/Moscow:20300417T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20300419-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300419T080000
+DTEND;TZID=Europe/Moscow:20300419T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20300420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300420T170000
+DTEND;TZID=Europe/Moscow:20300420T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20300421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300421T080000
+DTEND;TZID=Europe/Moscow:20300421T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20300425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300425T080000
+DTEND;TZID=Europe/Moscow:20300425T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20300426-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300426T140000
+DTEND;TZID=Europe/Moscow:20300426T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20300427-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300427T080000
+DTEND;TZID=Europe/Moscow:20300427T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20300428-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300428T000000
+DTEND;TZID=Europe/Moscow:20300428T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20300507-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300507T090000
+DTEND;TZID=Europe/Moscow:20300507T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20300606-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300606T083000
+DTEND;TZID=Europe/Moscow:20300606T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20300615-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300615T170000
+DTEND;TZID=Europe/Moscow:20300615T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20300616-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20300616T080000
+DTEND;TZID=Europe/Moscow:20300616T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20300624-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20300624
+DTEND;VALUE=DATE:20300625
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20310224-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20310224
+DTEND;VALUE=DATE:20310225
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310226-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310226T080000
+DTEND;TZID=Europe/Moscow:20310226T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310228T080000
+DTEND;TZID=Europe/Moscow:20310228T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310305-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310305T080000
+DTEND;TZID=Europe/Moscow:20310305T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310307T080000
+DTEND;TZID=Europe/Moscow:20310307T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310312T080000
+DTEND;TZID=Europe/Moscow:20310312T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310314T080000
+DTEND;TZID=Europe/Moscow:20310314T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310319T080000
+DTEND;TZID=Europe/Moscow:20310319T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310321T080000
+DTEND;TZID=Europe/Moscow:20310321T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310326T080000
+DTEND;TZID=Europe/Moscow:20310326T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310328T080000
+DTEND;TZID=Europe/Moscow:20310328T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20310402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310402T080000
+DTEND;TZID=Europe/Moscow:20310402T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20310404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310404T080000
+DTEND;TZID=Europe/Moscow:20310404T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20310405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310405T170000
+DTEND;TZID=Europe/Moscow:20310405T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20310406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310406T080000
+DTEND;TZID=Europe/Moscow:20310406T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20310410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310410T080000
+DTEND;TZID=Europe/Moscow:20310410T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20310411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310411T140000
+DTEND;TZID=Europe/Moscow:20310411T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20310412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310412T080000
+DTEND;TZID=Europe/Moscow:20310412T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20310413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310413T000000
+DTEND;TZID=Europe/Moscow:20310413T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20310422-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310422T090000
+DTEND;TZID=Europe/Moscow:20310422T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20310522-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310522T083000
+DTEND;TZID=Europe/Moscow:20310522T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20310531-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310531T170000
+DTEND;TZID=Europe/Moscow:20310531T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20310601-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20310601T080000
+DTEND;TZID=Europe/Moscow:20310601T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20310609-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20310609
+DTEND;VALUE=DATE:20310610
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20320315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20320315
+DTEND;VALUE=DATE:20320316
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320317T080000
+DTEND;TZID=Europe/Moscow:20320317T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320319T080000
+DTEND;TZID=Europe/Moscow:20320319T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320324T080000
+DTEND;TZID=Europe/Moscow:20320324T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320326T080000
+DTEND;TZID=Europe/Moscow:20320326T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320331T080000
+DTEND;TZID=Europe/Moscow:20320331T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320402T080000
+DTEND;TZID=Europe/Moscow:20320402T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320407T080000
+DTEND;TZID=Europe/Moscow:20320407T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320409T080000
+DTEND;TZID=Europe/Moscow:20320409T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320414T080000
+DTEND;TZID=Europe/Moscow:20320414T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320416T080000
+DTEND;TZID=Europe/Moscow:20320416T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20320421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320421T080000
+DTEND;TZID=Europe/Moscow:20320421T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20320423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320423T080000
+DTEND;TZID=Europe/Moscow:20320423T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20320424-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320424T170000
+DTEND;TZID=Europe/Moscow:20320424T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20320425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320425T080000
+DTEND;TZID=Europe/Moscow:20320425T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20320429-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320429T080000
+DTEND;TZID=Europe/Moscow:20320429T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20320430-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320430T140000
+DTEND;TZID=Europe/Moscow:20320430T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20320501-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320501T080000
+DTEND;TZID=Europe/Moscow:20320501T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20320502-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320502T000000
+DTEND;TZID=Europe/Moscow:20320502T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20320511-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320511T090000
+DTEND;TZID=Europe/Moscow:20320511T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20320610-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320610T083000
+DTEND;TZID=Europe/Moscow:20320610T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20320619-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320619T170000
+DTEND;TZID=Europe/Moscow:20320619T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20320620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20320620T080000
+DTEND;TZID=Europe/Moscow:20320620T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20320628-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20320628
+DTEND;VALUE=DATE:20320629
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20330307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20330307
+DTEND;VALUE=DATE:20330308
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330309T080000
+DTEND;TZID=Europe/Moscow:20330309T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330311T080000
+DTEND;TZID=Europe/Moscow:20330311T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330316T080000
+DTEND;TZID=Europe/Moscow:20330316T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330318T080000
+DTEND;TZID=Europe/Moscow:20330318T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330323T080000
+DTEND;TZID=Europe/Moscow:20330323T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330325T080000
+DTEND;TZID=Europe/Moscow:20330325T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330330T080000
+DTEND;TZID=Europe/Moscow:20330330T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330401T080000
+DTEND;TZID=Europe/Moscow:20330401T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330406T080000
+DTEND;TZID=Europe/Moscow:20330406T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330408T080000
+DTEND;TZID=Europe/Moscow:20330408T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20330413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330413T080000
+DTEND;TZID=Europe/Moscow:20330413T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20330415-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330415T080000
+DTEND;TZID=Europe/Moscow:20330415T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20330416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330416T170000
+DTEND;TZID=Europe/Moscow:20330416T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20330417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330417T080000
+DTEND;TZID=Europe/Moscow:20330417T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20330421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330421T080000
+DTEND;TZID=Europe/Moscow:20330421T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20330422-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330422T140000
+DTEND;TZID=Europe/Moscow:20330422T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20330423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330423T080000
+DTEND;TZID=Europe/Moscow:20330423T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20330424-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330424T000000
+DTEND;TZID=Europe/Moscow:20330424T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20330503-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330503T090000
+DTEND;TZID=Europe/Moscow:20330503T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20330602-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330602T083000
+DTEND;TZID=Europe/Moscow:20330602T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20330611-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330611T170000
+DTEND;TZID=Europe/Moscow:20330611T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20330612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20330612T080000
+DTEND;TZID=Europe/Moscow:20330612T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20330620-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20330620
+DTEND;VALUE=DATE:20330621
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20340220-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20340220
+DTEND;VALUE=DATE:20340221
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340222-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340222T080000
+DTEND;TZID=Europe/Moscow:20340222T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340224-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340224T080000
+DTEND;TZID=Europe/Moscow:20340224T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340301-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340301T080000
+DTEND;TZID=Europe/Moscow:20340301T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340303-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340303T080000
+DTEND;TZID=Europe/Moscow:20340303T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340308T080000
+DTEND;TZID=Europe/Moscow:20340308T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340310T080000
+DTEND;TZID=Europe/Moscow:20340310T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340315T080000
+DTEND;TZID=Europe/Moscow:20340315T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340317T080000
+DTEND;TZID=Europe/Moscow:20340317T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340322T080000
+DTEND;TZID=Europe/Moscow:20340322T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340324T080000
+DTEND;TZID=Europe/Moscow:20340324T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20340329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340329T080000
+DTEND;TZID=Europe/Moscow:20340329T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20340331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340331T080000
+DTEND;TZID=Europe/Moscow:20340331T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20340401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340401T170000
+DTEND;TZID=Europe/Moscow:20340401T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20340402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340402T080000
+DTEND;TZID=Europe/Moscow:20340402T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20340406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340406T080000
+DTEND;TZID=Europe/Moscow:20340406T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20340407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340407T140000
+DTEND;TZID=Europe/Moscow:20340407T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20340408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340408T080000
+DTEND;TZID=Europe/Moscow:20340408T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20340409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340409T000000
+DTEND;TZID=Europe/Moscow:20340409T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20340418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340418T090000
+DTEND;TZID=Europe/Moscow:20340418T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20340518-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340518T083000
+DTEND;TZID=Europe/Moscow:20340518T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20340527-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340527T170000
+DTEND;TZID=Europe/Moscow:20340527T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20340528-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20340528T080000
+DTEND;TZID=Europe/Moscow:20340528T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20340605-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20340605
+DTEND;VALUE=DATE:20340606
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20350312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20350312
+DTEND;VALUE=DATE:20350313
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350314T080000
+DTEND;TZID=Europe/Moscow:20350314T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350316T080000
+DTEND;TZID=Europe/Moscow:20350316T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350321T080000
+DTEND;TZID=Europe/Moscow:20350321T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350323T080000
+DTEND;TZID=Europe/Moscow:20350323T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350328T080000
+DTEND;TZID=Europe/Moscow:20350328T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350330T080000
+DTEND;TZID=Europe/Moscow:20350330T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350404T080000
+DTEND;TZID=Europe/Moscow:20350404T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350406T080000
+DTEND;TZID=Europe/Moscow:20350406T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350411T080000
+DTEND;TZID=Europe/Moscow:20350411T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350413T080000
+DTEND;TZID=Europe/Moscow:20350413T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20350418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350418T080000
+DTEND;TZID=Europe/Moscow:20350418T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20350420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350420T080000
+DTEND;TZID=Europe/Moscow:20350420T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20350421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350421T170000
+DTEND;TZID=Europe/Moscow:20350421T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20350422-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350422T080000
+DTEND;TZID=Europe/Moscow:20350422T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20350426-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350426T080000
+DTEND;TZID=Europe/Moscow:20350426T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20350427-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350427T140000
+DTEND;TZID=Europe/Moscow:20350427T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20350428-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350428T080000
+DTEND;TZID=Europe/Moscow:20350428T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20350429-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350429T000000
+DTEND;TZID=Europe/Moscow:20350429T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20350508-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350508T090000
+DTEND;TZID=Europe/Moscow:20350508T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20350607-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350607T083000
+DTEND;TZID=Europe/Moscow:20350607T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20350616-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350616T170000
+DTEND;TZID=Europe/Moscow:20350616T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20350617-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20350617T080000
+DTEND;TZID=Europe/Moscow:20350617T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20350625-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20350625
+DTEND;VALUE=DATE:20350626
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20360303-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20360303
+DTEND;VALUE=DATE:20360304
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360305-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360305T080000
+DTEND;TZID=Europe/Moscow:20360305T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360307-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360307T080000
+DTEND;TZID=Europe/Moscow:20360307T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360312T080000
+DTEND;TZID=Europe/Moscow:20360312T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360314-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360314T080000
+DTEND;TZID=Europe/Moscow:20360314T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360319T080000
+DTEND;TZID=Europe/Moscow:20360319T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360321T080000
+DTEND;TZID=Europe/Moscow:20360321T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360326T080000
+DTEND;TZID=Europe/Moscow:20360326T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360328T080000
+DTEND;TZID=Europe/Moscow:20360328T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360402T080000
+DTEND;TZID=Europe/Moscow:20360402T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360404T080000
+DTEND;TZID=Europe/Moscow:20360404T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20360409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360409T080000
+DTEND;TZID=Europe/Moscow:20360409T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20360411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360411T080000
+DTEND;TZID=Europe/Moscow:20360411T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20360412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360412T170000
+DTEND;TZID=Europe/Moscow:20360412T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20360413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360413T080000
+DTEND;TZID=Europe/Moscow:20360413T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20360417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360417T080000
+DTEND;TZID=Europe/Moscow:20360417T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20360418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360418T140000
+DTEND;TZID=Europe/Moscow:20360418T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20360419-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360419T080000
+DTEND;TZID=Europe/Moscow:20360419T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20360420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360420T000000
+DTEND;TZID=Europe/Moscow:20360420T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20360429-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360429T090000
+DTEND;TZID=Europe/Moscow:20360429T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20360529-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360529T083000
+DTEND;TZID=Europe/Moscow:20360529T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20360607-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360607T170000
+DTEND;TZID=Europe/Moscow:20360607T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20360608-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20360608T080000
+DTEND;TZID=Europe/Moscow:20360608T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20360616-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20360616
+DTEND;VALUE=DATE:20360617
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20370216-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20370216
+DTEND;VALUE=DATE:20370217
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370218-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370218T080000
+DTEND;TZID=Europe/Moscow:20370218T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370220-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370220T080000
+DTEND;TZID=Europe/Moscow:20370220T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370225-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370225T080000
+DTEND;TZID=Europe/Moscow:20370225T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370227-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370227T080000
+DTEND;TZID=Europe/Moscow:20370227T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370304-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370304T080000
+DTEND;TZID=Europe/Moscow:20370304T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370306T080000
+DTEND;TZID=Europe/Moscow:20370306T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370311T080000
+DTEND;TZID=Europe/Moscow:20370311T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370313-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370313T080000
+DTEND;TZID=Europe/Moscow:20370313T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370318T080000
+DTEND;TZID=Europe/Moscow:20370318T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370320-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370320T080000
+DTEND;TZID=Europe/Moscow:20370320T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20370325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370325T080000
+DTEND;TZID=Europe/Moscow:20370325T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20370327-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370327T080000
+DTEND;TZID=Europe/Moscow:20370327T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20370328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370328T170000
+DTEND;TZID=Europe/Moscow:20370328T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20370329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370329T080000
+DTEND;TZID=Europe/Moscow:20370329T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20370402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370402T080000
+DTEND;TZID=Europe/Moscow:20370402T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20370403-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370403T140000
+DTEND;TZID=Europe/Moscow:20370403T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20370404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370404T080000
+DTEND;TZID=Europe/Moscow:20370404T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20370405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370405T000000
+DTEND;TZID=Europe/Moscow:20370405T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20370414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370414T090000
+DTEND;TZID=Europe/Moscow:20370414T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20370514-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370514T083000
+DTEND;TZID=Europe/Moscow:20370514T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20370523-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370523T170000
+DTEND;TZID=Europe/Moscow:20370523T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20370524-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20370524T080000
+DTEND;TZID=Europe/Moscow:20370524T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20370601-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20370601
+DTEND;VALUE=DATE:20370602
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20380308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20380308
+DTEND;VALUE=DATE:20380309
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380310-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380310T080000
+DTEND;TZID=Europe/Moscow:20380310T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380312-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380312T080000
+DTEND;TZID=Europe/Moscow:20380312T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380317-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380317T080000
+DTEND;TZID=Europe/Moscow:20380317T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380319T080000
+DTEND;TZID=Europe/Moscow:20380319T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380324-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380324T080000
+DTEND;TZID=Europe/Moscow:20380324T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380326-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380326T080000
+DTEND;TZID=Europe/Moscow:20380326T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380331-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380331T080000
+DTEND;TZID=Europe/Moscow:20380331T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380402-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380402T080000
+DTEND;TZID=Europe/Moscow:20380402T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380407-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380407T080000
+DTEND;TZID=Europe/Moscow:20380407T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380409T080000
+DTEND;TZID=Europe/Moscow:20380409T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20380414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380414T080000
+DTEND;TZID=Europe/Moscow:20380414T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20380416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380416T080000
+DTEND;TZID=Europe/Moscow:20380416T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20380417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380417T170000
+DTEND;TZID=Europe/Moscow:20380417T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20380418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380418T080000
+DTEND;TZID=Europe/Moscow:20380418T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20380422-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380422T080000
+DTEND;TZID=Europe/Moscow:20380422T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20380423-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380423T140000
+DTEND;TZID=Europe/Moscow:20380423T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20380424-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380424T080000
+DTEND;TZID=Europe/Moscow:20380424T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20380425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380425T000000
+DTEND;TZID=Europe/Moscow:20380425T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20380504-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380504T090000
+DTEND;TZID=Europe/Moscow:20380504T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20380603-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380603T083000
+DTEND;TZID=Europe/Moscow:20380603T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20380612-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380612T170000
+DTEND;TZID=Europe/Moscow:20380612T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20380613-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20380613T080000
+DTEND;TZID=Europe/Moscow:20380613T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20380621-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20380621
+DTEND;VALUE=DATE:20380622
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20390228-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20390228
+DTEND;VALUE=DATE:20390301
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390302-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390302T080000
+DTEND;TZID=Europe/Moscow:20390302T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390304-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390304T080000
+DTEND;TZID=Europe/Moscow:20390304T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390309-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390309T080000
+DTEND;TZID=Europe/Moscow:20390309T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390311-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390311T080000
+DTEND;TZID=Europe/Moscow:20390311T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390316-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390316T080000
+DTEND;TZID=Europe/Moscow:20390316T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390318-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390318T080000
+DTEND;TZID=Europe/Moscow:20390318T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390323T080000
+DTEND;TZID=Europe/Moscow:20390323T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390325-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390325T080000
+DTEND;TZID=Europe/Moscow:20390325T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390330T080000
+DTEND;TZID=Europe/Moscow:20390330T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390401-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390401T080000
+DTEND;TZID=Europe/Moscow:20390401T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20390406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390406T080000
+DTEND;TZID=Europe/Moscow:20390406T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20390408-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390408T080000
+DTEND;TZID=Europe/Moscow:20390408T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20390409-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390409T170000
+DTEND;TZID=Europe/Moscow:20390409T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20390410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390410T080000
+DTEND;TZID=Europe/Moscow:20390410T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20390414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390414T080000
+DTEND;TZID=Europe/Moscow:20390414T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20390415-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390415T140000
+DTEND;TZID=Europe/Moscow:20390415T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20390416-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390416T080000
+DTEND;TZID=Europe/Moscow:20390416T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20390417-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390417T000000
+DTEND;TZID=Europe/Moscow:20390417T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20390426-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390426T090000
+DTEND;TZID=Europe/Moscow:20390426T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20390526-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390526T083000
+DTEND;TZID=Europe/Moscow:20390526T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20390604-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390604T170000
+DTEND;TZID=Europe/Moscow:20390604T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20390605-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20390605T080000
+DTEND;TZID=Europe/Moscow:20390605T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20390613-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20390613
+DTEND;VALUE=DATE:20390614
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20400319-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20400319
+DTEND;VALUE=DATE:20400320
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400321-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400321T080000
+DTEND;TZID=Europe/Moscow:20400321T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400323-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400323T080000
+DTEND;TZID=Europe/Moscow:20400323T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400328-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400328T080000
+DTEND;TZID=Europe/Moscow:20400328T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400330-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400330T080000
+DTEND;TZID=Europe/Moscow:20400330T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400404-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400404T080000
+DTEND;TZID=Europe/Moscow:20400404T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400406-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400406T080000
+DTEND;TZID=Europe/Moscow:20400406T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400411-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400411T080000
+DTEND;TZID=Europe/Moscow:20400411T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400413T080000
+DTEND;TZID=Europe/Moscow:20400413T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400418T080000
+DTEND;TZID=Europe/Moscow:20400418T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400420T080000
+DTEND;TZID=Europe/Moscow:20400420T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20400425-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400425T080000
+DTEND;TZID=Europe/Moscow:20400425T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20400427-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400427T080000
+DTEND;TZID=Europe/Moscow:20400427T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20400428-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400428T170000
+DTEND;TZID=Europe/Moscow:20400428T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20400429-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400429T080000
+DTEND;TZID=Europe/Moscow:20400429T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20400503-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400503T080000
+DTEND;TZID=Europe/Moscow:20400503T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20400504-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400504T140000
+DTEND;TZID=Europe/Moscow:20400504T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20400505-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400505T080000
+DTEND;TZID=Europe/Moscow:20400505T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20400506-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400506T000000
+DTEND;TZID=Europe/Moscow:20400506T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20400515-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400515T090000
+DTEND;TZID=Europe/Moscow:20400515T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20400614-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400614T083000
+DTEND;TZID=Europe/Moscow:20400614T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20400623-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400623T170000
+DTEND;TZID=Europe/Moscow:20400623T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20400624-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20400624T080000
+DTEND;TZID=Europe/Moscow:20400624T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20400702-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20400702
+DTEND;VALUE=DATE:20400703
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-lent-start-20410304-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20410304
+DTEND;VALUE=DATE:20410305
+SUMMARY:Начало Великого поста
+DESCRIPTION:Великий пост (Четыредесятница). Литургия Преждеосвященных Даров — по средам и пятницам\, не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410306-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410306T080000
+DTEND;TZID=Europe/Moscow:20410306T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410308-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410308T080000
+DTEND;TZID=Europe/Moscow:20410308T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410313-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410313T080000
+DTEND;TZID=Europe/Moscow:20410313T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410315-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410315T080000
+DTEND;TZID=Europe/Moscow:20410315T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410320-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410320T080000
+DTEND;TZID=Europe/Moscow:20410320T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410322-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410322T080000
+DTEND;TZID=Europe/Moscow:20410322T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410327-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410327T080000
+DTEND;TZID=Europe/Moscow:20410327T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410329-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410329T080000
+DTEND;TZID=Europe/Moscow:20410329T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410403-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410403T080000
+DTEND;TZID=Europe/Moscow:20410403T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410405-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410405T080000
+DTEND;TZID=Europe/Moscow:20410405T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-wed-20410410-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410410T080000
+DTEND;TZID=Europe/Moscow:20410410T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-presanctified-fri-20410412-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410412T080000
+DTEND;TZID=Europe/Moscow:20410412T100000
+SUMMARY:Богослужение — Литургия Преждеосвященных Даров
+LOCATION:Храм
+DESCRIPTION:Великий пост: Литургия Преждеосвященных Даров. В приходе служится не каждый день.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-vigil-20410413-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410413T170000
+DTEND;TZID=Europe/Moscow:20410413T190000
+SUMMARY:Богослужение — Всенощное бдение на Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Входа Господня в Иерусалим.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-palm-sunday-20410414-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410414T080000
+DTEND;TZID=Europe/Moscow:20410414T103000
+SUMMARY:Богослужение — Вход Господень в Иерусалим
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Освящение ваий. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-thursday-20410418-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410418T080000
+DTEND;TZID=Europe/Moscow:20410418T103000
+SUMMARY:Богослужение — Великий четверг
+LOCATION:Храм
+DESCRIPTION:Воспоминание Тайной Вечери. Литургия Василия Великого.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-good-friday-20410419-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410419T140000
+DTEND;TZID=Europe/Moscow:20410419T160000
+SUMMARY:Богослужение — Великая пятница: вынос Плащаницы
+LOCATION:Храм
+DESCRIPTION:Страстная пятница. Строгий пост\; вынос Плащаницы и чин погребения.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-holy-saturday-20410420-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410420T080000
+DTEND;TZID=Europe/Moscow:20410420T103000
+SUMMARY:Богослужение — Великая суббота
+LOCATION:Храм
+DESCRIPTION:Литургия Василия Великого. Освящение куличей и пасох.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pascha-20410421-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410421T000000
+DTEND;TZID=Europe/Moscow:20410421T030000
+SUMMARY:Богослужение — Пасхальная заутреня и Божественная литургия
+LOCATION:Храм
+DESCRIPTION:Светлое Христово Воскресение. Пасха — праздник праздников.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-radonitsa-20410430-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410430T090000
+DTEND;TZID=Europe/Moscow:20410430T110000
+SUMMARY:Богослужение — Радоница. Панихида
+LOCATION:Храм
+DESCRIPTION:Поминовение усопших во вторник второй седмицы по Пасхе.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-ascension-20410530-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410530T083000
+DTEND;TZID=Europe/Moscow:20410530T103000
+SUMMARY:Богослужение — Вознесение Господне
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-vigil-20410608-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410608T170000
+DTEND;TZID=Europe/Moscow:20410608T190000
+SUMMARY:Богослужение — Всенощное бдение на Пятидесятницу
+LOCATION:Храм
+DESCRIPTION:Вечернее богослужение накануне Дня Святой Троицы.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-pentecost-20410609-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;TZID=Europe/Moscow:20410609T080000
+DTEND;TZID=Europe/Moscow:20410609T103000
+SUMMARY:Богослужение — Пятидесятница. День Святой Троицы
+LOCATION:Храм
+DESCRIPTION:Двунадесятый праздник. Сошествие Святого Духа. Праздничная литургия — служба обязательна.
+END:VEVENT
+BEGIN:VEVENT
+UID:orth-apostles-fast-start-20410617-2@churchy-example
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20410617
+DTEND;VALUE=DATE:20410618
+SUMMARY:Начало Петрова поста
+DESCRIPTION:Петров (Апостольский) пост до 11 июля. Завершается в день памяти апостолов Петра и Павла.
+END:VEVENT
+END:VCALENDAR
