@@ -21,7 +21,7 @@ return [
     'contract' => 1,
     // The version is part of the cache key: a code change resets cached pages.
     // Версия входит в ключ кеша: правка кода сбрасывает закешированные страницы.
-    'version' => '1.0.0',
+    'version' => '1.0.1',
     'name' => ['ru' => 'Цвета сайта', 'en' => 'Site colours'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -39,8 +39,8 @@ return [
                 'default' => ['ru' => 'Без изменений', 'en' => 'No changes'],
                 'warm' => ['ru' => 'Тёплая классика (как на tt.stannamsk.ru)', 'en' => 'Warm classic (as on tt.stannamsk.ru)'],
                 'churchy' => ['ru' => 'Churchy: бежевый, коричневый, бордовый', 'en' => 'Churchy: beige, brown, burgundy'],
-                'orthodox' => ['ru' => 'Православная: слоновая кость, золото, синий', 'en' => 'Orthodox: ivory, gold, blue'],
-                'catholic' => ['ru' => 'Католическая: крем, фиолетовый, золото', 'en' => 'Catholic: cream, purple, gold'],
+                'orthodox' => ['ru' => 'Православная: красный, золото', 'en' => 'Orthodox: red, gold'],
+                'catholic' => ['ru' => 'Католическая: фиолетовый, золото', 'en' => 'Catholic: purple, gold'],
                 'custom' => ['ru' => 'Свои цвета (ниже)', 'en' => 'Custom colours (below)'],
             ],
         ],
