@@ -22,28 +22,28 @@
  * только --primary и --secondary.
  */
 :root {
-    --bg: #171717;
-    --nav: #1e1e1e;
-    --surface: #222;
-    --text: #fff;
+    --bg: #f2e8d2;
+    --nav: #eae0c8;
+    --surface: #e6dbc0;
+    --text: #232c36;
     /* Два фирменных цвета прихода: основной и дополнительный. Имена не привязаны к
        конкретному оттенку — у другого прихода дополнительный может быть синим или красным. */
     /* The two brand colours of a parish: primary and secondary. The names carry no
        particular hue — another parish may have a blue or red secondary one. */
-    --primary: #94e4b1;
-    --secondary: #ffde59;
-    --muted: #9d9d9d;
-    --dim: #777;
-    --line: rgba(255, 222, 89, .15);
-    --card: rgba(255, 255, 255, .035);
-    --danger: #5a1e25;
+    --primary: #2f5d8a;
+    --secondary: #7a2533;
+    --muted: #6c6350;
+    --dim: #91856c;
+    --line: rgba(122, 37, 51, .15);
+    --card: rgba(47, 93, 138, .05);
+    --danger: #8a2a2a;
     /* Текст поверх primary: вычисляется по контрасту, чтобы читался на любом цвете */
-    --on-primary: #393838;
-    --primary-soft: rgba(148, 228, 177, .12);
-    --primary-faint: rgba(148, 228, 177, .07);
-    --primary-line: rgba(148, 228, 177, .25);
-    --secondary-soft: rgba(255, 222, 89, .16);
-    --secondary-line: rgba(255, 222, 89, .15);
+    --on-primary: #ffffff;
+    --primary-soft: rgba(47, 93, 138, .12);
+    --primary-faint: rgba(47, 93, 138, .07);
+    --primary-line: rgba(47, 93, 138, .25);
+    --secondary-soft: rgba(122, 37, 51, .12);
+    --secondary-line: rgba(122, 37, 51, .15);
     --font-body: "Ubuntu Sans", system-ui, sans-serif;
     --font-title: "Roboto Condensed", system-ui, sans-serif;
     --radius: 10px;
@@ -109,10 +109,10 @@ a { color: inherit; text-decoration: none; }
 .hero h1 { font-family: var(--font-title); font-size: clamp(40px, 7vw, 92px); line-height: .95; margin: 0 0 28px; color: var(--secondary); }
 .hero-event { font-family: var(--font-title); font-size: clamp(28px, 4vw, 54px); font-weight: 600; }
 .hero-event a { color: inherit; text-decoration: none; }
-.hero-date { margin-top: 12px; font-size: 22px; color: #ddd; }
+.hero-date { margin-top: 12px; font-size: 22px; color: var(--muted); }
 .hero-time { margin-top: 8px; font-size: 30px; color: var(--primary); font-weight: 700; }
-.hero-meta { margin: 22px auto 0; max-width: 600px; color: #aaa; line-height: 1.6; }
-.scroll { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #777; }
+.hero-meta { margin: 22px auto 0; max-width: 600px; color: var(--muted); line-height: 1.6; }
+.scroll { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--dim); }
 
 /* Layout */
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 25px 80px; }
@@ -120,14 +120,14 @@ a { color: inherit; text-decoration: none; }
 .section-title { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
 .section h2 { font-family: var(--font-title); font-size: 42px; color: var(--secondary); margin: 0; }
 .message { padding: 18px; border-radius: var(--radius); background: var(--danger); color: #fff; }
-.empty { color: #777; padding: 25px 0; }
+.empty { color: var(--dim); padding: 25px 0; }
 
 /* View switcher and filters */
 .switch { display: flex; gap: 5px; background: var(--surface); padding: 4px; border-radius: var(--radius); }
-.switch a { padding: 9px 13px; border-radius: 7px; color: #aaa; font-size: 14px; }
+.switch a { padding: 9px 13px; border-radius: 7px; color: var(--muted); font-size: 14px; }
 .switch a.active { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 30px; }
-.filter { border: 1px solid var(--primary-line); padding: 8px 12px; border-radius: 999px; color: #aaa; font-size: 13px; }
+.filter { border: 1px solid var(--primary-line); padding: 8px 12px; border-radius: 999px; color: var(--muted); font-size: 13px; }
 .filter.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
 
 /* List */
@@ -146,21 +146,21 @@ a { color: inherit; text-decoration: none; }
    sideways scrolling. */
 .event-title { font-size: 19px; font-weight: 700; overflow-wrap: break-word; }
 .event-title a:hover { color: var(--primary); }
-.details { font-size: 14px; color: #999; margin-top: 5px; line-height: 1.5; overflow-wrap: break-word; }
+.details { font-size: 14px; color: var(--muted); margin-top: 5px; line-height: 1.5; overflow-wrap: break-word; }
 
 /* Month grid */
 .calendar-month { margin-bottom: 55px; }
 .calendar-month-title { font-family: var(--font-title); font-size: 30px; color: var(--secondary); margin: 0 0 15px; }
 /* overflow:visible обязателен — иначе подсказка обрезается границей сетки */
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: visible; }
-.cal-head { padding: 12px; background: var(--surface); color: #999; font-size: 12px; text-transform: uppercase; }
+.cal-head { padding: 12px; background: var(--surface); color: var(--muted); font-size: 12px; text-transform: uppercase; }
 .cal-cell { min-height: 135px; padding: 12px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); transition: background-color .2s ease, border-color .2s ease; }
 .cal-cell:nth-child(7n) { border-right: 0; }
-.cal-day { font-family: var(--font-title); color: #aaa; }
+.cal-day { font-family: var(--font-title); color: var(--muted); }
 .cal-today .cal-day { color: var(--primary); font-weight: 700; }
-.cal-past { opacity: .28; background: rgba(0, 0, 0, .15); }
-.cal-past .cal-day { color: #555; }
-.cal-empty { background: rgba(0, 0, 0, .08); }
+.cal-past { opacity: .28; background: rgba(35, 44, 54, .05); }
+.cal-past .cal-day { color: var(--dim); }
+.cal-empty { background: rgba(35, 44, 54, .03); }
 
 /* Event chip */
 .cal-event { position: relative; display: block; text-decoration: none; font-size: 12px; padding: 6px 7px; margin-top: 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); }
@@ -177,7 +177,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Tooltip: position:fixed lifts it out of the grid, so neither the calendar overflow nor
    the mobile horizontal scroll clips it. The script sets the coordinates and the side. */
-.cal-event::after { content: attr(data-tip); display: none; position: fixed; left: var(--tip-left, 0); top: var(--tip-top, 0); z-index: 120; width: 250px; max-height: 70vh; padding: 10px 12px; background: #1b1b1b; color: #e8e8e8; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); pointer-events: none; overflow: hidden; }
+.cal-event::after { content: attr(data-tip); display: none; position: fixed; left: var(--tip-left, 0); top: var(--tip-top, 0); z-index: 120; width: 250px; max-height: 70vh; padding: 10px 12px; background: #232c36; color: #f2e8d2; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; box-shadow: 0 10px 28px rgba(35, 44, 54, .28); pointer-events: none; overflow: hidden; }
 .cal-event.tip-open::after { display: block; }
 
 /* Module pages (a module renders only this part) */
@@ -243,11 +243,11 @@ a { color: inherit; text-decoration: none; }
 .notfound-inner { position: relative; max-width: 560px; }
 .notfound .code { font-family: var(--font-title); font-size: clamp(72px, 16vw, 180px); color: var(--secondary); line-height: 1; margin: 0; }
 .notfound h1 { font-family: var(--font-title); font-size: 28px; margin: 10px 0 14px; }
-.notfound-text { color: #999; margin: 0 auto 26px; max-width: 460px; }
+.notfound-text { color: var(--muted); margin: 0 auto 26px; max-width: 460px; }
 .button { display: inline-block; padding: 12px 20px; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-weight: 700; }
 
 /* Footer */
-.footer { padding: 40px 25px; color: #666; font-size: 13px; border-top: 1px solid var(--line); }
+.footer { padding: 40px 25px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
 .footnav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
 .footnav a:hover { color: var(--primary); }
 /* Контакты и соцсети: две колонки на широком экране, столбик на узком. Пустые
@@ -287,7 +287,7 @@ a { color: inherit; text-decoration: none; }
         padding: 8px 18px 14px;
         background: var(--bg);
         border-bottom: 1px solid var(--line);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, .18);
+        box-shadow: 0 12px 24px rgba(35, 44, 54, .14);
     }
     .js .topnav.is-open { display: flex; }
     .js .topnav a { padding: 11px 0; font-size: 15px; border-bottom: 1px solid var(--line); }

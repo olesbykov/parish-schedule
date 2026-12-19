@@ -323,13 +323,13 @@ const FAVICON_DIR = 'data/favicon';
  * line the dividers, card the background of event cards.
  */
 const THEME_COLORS = [
-    'bg' => '#171717',
-    'nav' => '#1e1e1e',
-    'surface' => '#222222',
-    'text' => '#ffffff',
-    'primary' => '#94e4b1',
-    'secondary' => '#ffde59',
-    'muted' => '#9d9d9d',
+    'bg' => '#f2e8d2',
+    'nav' => '#eae0c8',
+    'surface' => '#e6dbc0',
+    'text' => '#232c36',
+    'primary' => '#2f5d8a',
+    'secondary' => '#7a2533',
+    'muted' => '#6c6350',
     // Пустая строка — вычислить из secondary | An empty string derives it from secondary
     'line' => '',
     'card' => '',

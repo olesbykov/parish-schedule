@@ -553,7 +553,7 @@ final class Config
     public static function themeColor(): string
     {
         $colors = self::themeColors();
-        return $colors['--bg'] ?? '#171717';
+        return $colors['--bg'] ?? '#f2e8d2';
     }
 
     /**

@@ -129,8 +129,8 @@
 }
 
 .admin-note-err {
-    border-color: rgba(200, 60, 60, .45);
-    background: rgba(200, 60, 60, .08);
+    border-color: rgba(138, 42, 42, .45);
+    background: rgba(138, 42, 42, .08);
 }
 
 .admin-note-warn {
@@ -142,7 +142,7 @@
     margin: 10px 0;
     padding: 12px;
     border-radius: 10px;
-    background: rgba(0, 0, 0, .25);
+    background: rgba(47, 93, 138, .07);
     font-size: 12px;
     line-height: 1.5;
     overflow-x: auto;
@@ -547,7 +547,7 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
-    background: rgba(0, 0, 0, .2);
+    background: rgba(47, 93, 138, .06);
 }
 
 .admin-thumb-main {
@@ -565,7 +565,7 @@
     display: flex;
     gap: 2px;
     padding: 4px;
-    background: rgba(0, 0, 0, .35);
+    background: rgba(35, 44, 54, .12);
 }
 
 .admin-thumb-bar form {
@@ -595,8 +595,8 @@
 }
 
 .admin-thumb-drop:hover {
-    border-color: #e06c75;
-    color: #e06c75;
+    border-color: #8a2a35;
+    color: #8a2a35;
 }
 
 .admin-thumb-tag {
@@ -663,13 +663,13 @@
 }
 
 .admin-btn-danger {
-    border-color: #b4453d;
-    color: #e2706a;
+    border-color: #7a2533;
+    color: #8a2a35;
 }
 
 .admin-btn-danger:hover {
-    border-color: #e2706a;
-    background: rgba(226, 112, 106, .12);
+    border-color: #8a2a35;
+    background: rgba(138, 42, 53, .12);
 }
 
 /* Таблица страниц на телефоне прокручивается, а не ломает панель. */

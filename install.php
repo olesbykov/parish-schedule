@@ -870,7 +870,7 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
 <meta name="robots" content="noindex">
 <title>Установка · Parish Schedule</title>
 <style>
-    :root { --bg:#171717; --card:#1f1f1f; --text:#eee; --primary:#94e4b1; --secondary:#ffde59; --muted:#9d9d9d; --line:rgba(255,222,89,.18); --bad:#ff8a8a; --good:#94e4b1; }
+    :root { --bg:#f2e8d2; --card:#e6dbc0; --text:#232c36; --primary:#2f5d8a; --secondary:#7a2533; --muted:#6c6350; --line:rgba(122,37,51,.15); --bad:#8a2a2a; --good:#2f5d8a; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; padding:40px 20px 80px; }
     main { max-width:760px; margin:0 auto; }
