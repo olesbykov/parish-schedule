@@ -335,6 +335,23 @@ const THEME_COLORS = [
     'card' => '',
 ];
 
+/*
+ * Высота первого экрана в процентах от высоты окна: целое число от 65 до 100.
+ * 100 — прежний вид, первый экран во всю высоту; меньшее значение подтягивает
+ * расписание ближе к шапке.
+ * The first screen height as a percentage of the viewport height: an integer from
+ * 65 to 100. 100 keeps the previous full-height look; a smaller value brings the
+ * schedule closer to the header.
+ *
+ * Значение попадает в CSS-переменную --hero-min-height (например 70svh), которую
+ * тема берёт в .hero; файл темы править не нужно. Значение вне диапазона
+ * считается опечаткой и даёт полный экран.
+ * The value becomes the CSS variable --hero-min-height (for example 70svh), read
+ * by the theme in .hero; the theme file stays untouched. A value outside the range
+ * is treated as a typo and falls back to a full screen.
+ */
+const HERO_MIN_HEIGHT = 100;
+
 /* ------------------------------------------------------------------ *
  * 6. Publication pictures
  * ------------------------------------------------------------------ */

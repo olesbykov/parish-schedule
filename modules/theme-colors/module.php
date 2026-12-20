@@ -21,7 +21,7 @@ return [
     'contract' => 1,
     // The version is part of the cache key: a code change resets cached pages.
     // Версия входит в ключ кеша: правка кода сбрасывает закешированные страницы.
-    'version' => '1.0.1',
+    'version' => '1.0.2',
     'name' => ['ru' => 'Цвета сайта', 'en' => 'Site colours'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -99,6 +99,15 @@ return [
             'hint' => [
                 'ru' => 'Например rgba(86,121,140,.05).',
                 'en' => 'For example rgba(86,121,140,.05).',
+            ],
+        ],
+        'hero_height' => [
+            'type' => 'number',
+            'label' => ['ru' => 'Высота первого экрана, %', 'en' => 'First screen height, %'],
+            'default' => 0,
+            'hint' => [
+                'ru' => 'От 65 до 100: сколько высоты окна занимает первый экран. 0 — не менять, остаётся значение из config.php.',
+                'en' => 'From 65 to 100: how much of the window height the first screen takes. 0 leaves the config.php value as it is.',
             ],
         ],
     ],

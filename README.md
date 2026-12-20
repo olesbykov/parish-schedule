@@ -127,6 +127,9 @@ The settings a parish usually touches:
 - `THEME_COLORS` — nine colours; shades used by chips and dividers are derived
   from `primary` and `secondary`, and the text on top of `primary` follows the
   contrast
+- `HERO_MIN_HEIGHT` — height of the first screen as a percentage of the
+  viewport, from 65 to 100 (100 by default); the value reaches the theme as the
+  `--hero-min-height` CSS variable
 - `BRAND_MODE` (`text`, `logo`, `both`) and `BRAND_LOGO` — a path from the site
   root or a full `https://…` address. The installer can also store an uploaded
   PNG, JPEG or WebP in `data/`, which is the one folder it keeps open to the web;
@@ -294,7 +297,10 @@ composer install
 Полный список с пояснениями — в `config.example.php`. В `config.php` пишутся
 только те значения, которые отличаются от умолчаний. Цвета задаются в
 `THEME_COLORS`: оттенки для плашек и разделителей вычисляются из `primary` и
-`secondary`, а цвет текста поверх `primary` подбирается по контрасту.
+`secondary`, а цвет текста поверх `primary` подбирается по контрасту. Высота
+первого экрана задаётся в `HERO_MIN_HEIGHT` — целое число процентов от высоты
+окна от 65 до 100 (по умолчанию 100) — и приходит в тему переменной
+`--hero-min-height`.
 
 База данных необязательна: расписание, донаты и публикация работают на файлах.
 Она нужна модулям, у которых данные растут, — например «Страницам». Пустой
@@ -376,7 +382,7 @@ composer install
 | `rector-word` | короткое приветствие над расписанием (`above_schedule`): заголовок, абзацы, подпись и необязательная фотография; пустой текст скрывает блок целиком |
 | `pages` | любой адрес, который придумает приход (`?p=<slug>`), хранится в базе и правится в панели; `*` отвечает только за адреса, которых нет у других модулей |
 | `news` | объявления с датой и своими адресами: список `?p=news`, новость `?p=news/<slug>`, вкладка в панели, три свежие под расписанием и пункт меню, который появляется, когда есть что показать; правка видна сразу, потому что отпечаток данных входит в ключ кеша |
-| `theme-colors` | цвета сайта без правки темы: наборы палитр (`warm` — схема tt.stannamsk.ru, `churchy`, `orthodox`, `catholic`) и свои цвета; по умолчанию ничего не меняет, выводит CSS-переменные в зоне `head.assets` |
+| `theme-colors` | цвета сайта и высота первого экрана без правки темы: наборы палитр (`warm` — схема tt.stannamsk.ru, `churchy`, `orthodox`, `catholic`), свои цвета и `hero_height` от 65 до 100; по умолчанию ничего не меняет, выводит CSS-переменные в зоне `head.assets` |
 
 Готовые примеры календарей на 15 лет и оформления сайтов разных традиций (лютеранской, католической, православной) — в [`examples/README.md`](examples/README.md).
 

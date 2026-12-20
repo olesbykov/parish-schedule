@@ -25,4 +25,7 @@ return [
     'muted' => '',
     'line' => '',
     'card' => '',
+    // Высота первого экрана, % от высоты окна (65–100); 0 — не менять.
+    // First screen height, % of the viewport height (65–100); 0 leaves it unchanged.
+    'hero_height' => 0,
 ];

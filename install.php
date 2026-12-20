@@ -123,6 +123,13 @@ function writeConfig(string $root, array $values): bool
             . "// Site colours; missing keys take their value from theme/style.css.\n"
             . "const THEME_COLORS = " . exportArray($values['colors'], 0) . ";\n";
     }
+    // Высота первого экрана пишется, только если её меняли: 100 — значение темы.
+    // The hero height is written only when it was changed: 100 is the theme default.
+    if ((int)$values['heroHeight'] !== 100) {
+        $php .= "\n// Высота первого экрана, % от высоты окна (от 65 до 100).\n"
+            . "// Hero height as a percentage of the viewport height (65 to 100).\n"
+            . "const HERO_MIN_HEIGHT = " . (int)$values['heroHeight'] . ";\n";
+    }
     // Папка значков пишется, только если в ней что-то есть: пустая константа
     // означала бы «папка задана», и поиск файлов шёл бы впустую.
     // The icon folder is written only when it holds something: an empty constant
@@ -667,6 +674,7 @@ $values = [
     'brandMode' => 'text',
     'brandLogo' => '',
     'colors' => [],
+    'heroHeight' => 100,
     // Значки, уже лежащие в data/favicon/: форма показывает их, а не просит заново.
     // Icons already in data/favicon/: the form shows them instead of asking again.
     'favicons' => existingFavicons($root),
@@ -759,6 +767,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
         $colors[$colorKey] = strtolower($raw);
     }
     $values['colors'] = $colors;
+
+    // Высота первого экрана: целое число процентов от 65 до 100.
+    // The hero height: an integer percentage from 65 to 100.
+    $heroRaw = trim((string)($_POST['heroHeight'] ?? '100'));
+    if (preg_match('~^\d{1,3}$~', $heroRaw) !== 1 || (int)$heroRaw < 65 || (int)$heroRaw > 100) {
+        $errors[] = 'Высота первого экрана должна быть числом от 65 до 100 / '
+            . 'Hero height must be a number from 65 to 100: ' . $heroRaw;
+        $values['heroHeight'] = 100;
+    } else {
+        $values['heroHeight'] = (int)$heroRaw;
+    }
 
     // Настройки модулей собираются по их собственной схеме: чужие ключи в POST
     // игнорируются, поэтому форма не может записать в модуль произвольные данные.
@@ -1146,6 +1165,15 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                    chips, hover states and dividers are derived from the primary and secondary colours, and the
                    text on the primary colour follows the contrast. Ticked fields are written to
                    <code>THEME_COLORS</code>; picking a colour ticks its box.</p>
+
+                <div class="row">
+                    <div>
+                        <label for="heroHeight">Высота первого экрана, % · Hero height, %</label>
+                        <input type="number" id="heroHeight" name="heroHeight" min="65" max="100" step="1"
+                               value="<?= (int)$values['heroHeight'] ?>">
+                        <span class="hint">От 65 до 100: сколько высоты окна занимает первый экран. 100 — во весь экран.<br>From 65 to 100: how much of the window height the first screen takes. 100 fills the screen.</span>
+                    </div>
+                </div>
 
                 <?php if ($modules !== []): ?>
                     <h2>4. Модули · Modules</h2>

@@ -126,6 +126,24 @@ final class SiteSettings
                     ],
                 ],
             ],
+            'appearance' => [
+                'label' => ['ru' => 'Внешний вид', 'en' => 'Appearance'],
+                'hint' => [
+                    'ru' => 'Оформление первого экрана. Цвета и шрифты меняются в config.php и в настройках модуля «Цвета сайта».',
+                    'en' => 'The first screen. Colours and fonts live in config.php and in the site colours module.',
+                ],
+                'fields' => [
+                    'HERO_MIN_HEIGHT' => [
+                        'type' => 'number',
+                        'label' => ['ru' => 'Высота первого экрана, %', 'en' => 'First screen height, %'],
+                        'default' => 100,
+                        'hint' => [
+                            'ru' => 'От 65 до 100: сколько высоты окна занимает первый экран. 100 — во весь экран.',
+                            'en' => 'From 65 to 100: how much of the window height the first screen takes. 100 fills the screen.',
+                        ],
+                    ],
+                ],
+            ],
             'schedule' => [
                 'label' => ['ru' => 'Расписание', 'en' => 'Schedule'],
                 'hint' => [
@@ -234,6 +252,7 @@ final class SiteSettings
                 'LANGUAGE' => Config::string('LANGUAGE', 'ru'),
                 'TIMEZONE' => Config::string('TIMEZONE', 'UTC'),
                 'WEEK_START' => Config::weekStart(),
+                'HERO_MIN_HEIGHT' => Config::heroMinHeight(),
                 'MONTHS_TO_SHOW' => Config::monthsToShow(),
                 'SHOW_EMPTY_MONTHS' => Config::showEmptyMonths(),
                 'CALENDAR_TITLE_WRAP' => Config::titleWrap(),
@@ -412,6 +431,9 @@ final class SiteSettings
             $number = (int)$value;
             if ($key === 'MONTHS_TO_SHOW' && ($number < 1 || $number > 12)) {
                 return ['ok' => false, 'detail' => Lang::t('admin.err.range', ['field' => self::label($field), 'min' => '1', 'max' => '12'])];
+            }
+            if ($key === 'HERO_MIN_HEIGHT' && ($number < 65 || $number > 100)) {
+                return ['ok' => false, 'detail' => Lang::t('admin.err.range', ['field' => self::label($field), 'min' => '65', 'max' => '100'])];
             }
             return ['ok' => true, 'value' => $number];
         }

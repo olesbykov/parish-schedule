@@ -410,6 +410,20 @@ final class Config
     }
 
     /**
+     * Height of the first screen as a percentage of the viewport: 65 to 100.
+     * Высота первого экрана в процентах от высоты окна: от 65 до 100.
+     *
+     * Anything missing or outside the range falls back to a full screen, so a typo
+     * in config.php cannot make the hero disappear or overflow.
+     * Отсутствующее или выходящее за пределы значение даёт полный экран, поэтому
+     * опечатка в config.php не заставит первый экран исчезнуть или вылезти.
+     */
+    public static function heroMinHeight(): int
+    {
+        return max(65, min(100, self::int('HERO_MIN_HEIGHT', 100)));
+    }
+
+    /**
      * Colours a parish may override, in the order they are documented.
      * Цвета, которые приход может переопределить, в порядке документации.
      *
@@ -488,6 +502,13 @@ final class Config
     public static function themeStyle(): string
     {
         $colors = self::themeColors();
+        // Высота первого экрана выводится той же таблицей переменных: тема берёт
+        // --hero-min-height в .hero, и файл темы править не нужно.
+        // The hero height comes through the same variable block: the theme reads
+        // --hero-min-height in .hero, so the theme file stays untouched.
+        if (defined('HERO_MIN_HEIGHT')) {
+            $colors['--hero-min-height'] = self::heroMinHeight() . 'svh';
+        }
         if ($colors === []) {
             return '';
         }

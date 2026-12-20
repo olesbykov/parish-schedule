@@ -116,20 +116,49 @@ final class ThemeColors
     }
 
     /**
-     * CSS body for the selected palette, or an empty string when nothing changes.
+     * Height of the first screen from the module settings, or null when it is unset
+     * or outside the allowed 65..100 range.
+     * Высота первого экрана из настроек модуля или null, если она не задана или
+     * выходит за допустимые пределы 65..100.
+     *
+     * @param array<string, mixed> $settings
+     */
+    public static function heroHeight(array $settings): ?int
+    {
+        $value = $settings['hero_height'] ?? null;
+        if (!is_scalar($value)) {
+            return null;
+        }
+        $value = trim((string)$value);
+        if (preg_match('~^\d{1,3}$~', $value) !== 1) {
+            return null;
+        }
+        $height = (int)$value;
+
+        return ($height >= 65 && $height <= 100) ? $height : null;
+    }
+
+    /**
+     * CSS body for the selected palette and hero height, or an empty string when
+     * nothing changes.
+     * CSS-тело для выбранной палитры и высоты первого экрана или пустая строка,
+     * когда менять нечего.
      *
      * @param array<string, mixed> $settings
      */
     public static function style(array $settings): string
     {
         $palette = self::palette($settings);
-        if ($palette === []) {
-            return '';
-        }
-
         $css = [];
         foreach ($palette as $key => $value) {
             $css['--' . $key] = $value;
+        }
+        $heroHeight = self::heroHeight($settings);
+        if ($heroHeight !== null) {
+            $css['--hero-min-height'] = $heroHeight . 'svh';
+        }
+        if ($css === []) {
+            return '';
         }
 
         $primary = self::parseColor($css['--primary'] ?? '');
