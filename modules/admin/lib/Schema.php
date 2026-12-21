@@ -106,6 +106,33 @@ final class Schema
     }
 
     /**
+     * Field label with its CSS variable in brackets when the schema names one.
+     * Подпись поля с названием CSS-переменной в скобках, если схема его указала.
+     *
+     * The variable is written in the schema as "css_var": "--text". A parish
+     * administrator looks for the colour in theme code by that name, so the form
+     * tells it next to the human label instead of hiding it in the docs.
+     * Переменная задаётся в схеме ключом "css_var": "--text". Приходской
+     * администратор ищет цвет в коде темы именно по этому имени, поэтому форма
+     * показывает его рядом с человеческой подписью, а не прячет в документации.
+     *
+     * @param array<string, mixed> $field
+     */
+    private static function renderLabel(string $name, array $field): string
+    {
+        $label = self::label($field['label'] ?? $name);
+        $cssVar = $field['css_var'] ?? null;
+        if (!is_string($cssVar)) {
+            return $label;
+        }
+        $cssVar = trim($cssVar);
+        if ($cssVar === '') {
+            return $label;
+        }
+        return $label . ' <span class="field-var">(' . htmlspecialchars($cssVar, ENT_QUOTES, 'UTF-8') . ')</span>';
+    }
+
+    /**
      * One field, by type.
      * Одно поле, по типу.
      *
@@ -114,7 +141,7 @@ final class Schema
     private static function renderField(string $name, array $field, mixed $value, string $inputName): string
     {
         $type = (string)($field['type'] ?? 'text');
-        $label = self::label($field['label'] ?? $name);
+        $label = self::renderLabel($name, $field);
         $hint = self::label($field['hint'] ?? '');
         $id = 'f_' . preg_replace('~[^a-z0-9_]~i', '_', $inputName);
         // Значение может прийти массивом: карта языков от установщика, остаток

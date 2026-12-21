@@ -107,6 +107,14 @@ final class Settings
             @unlink($tmp);
             return ['ok' => false, 'detail' => 'не удалось заменить файл настроек'];
         }
+        // Новый файл мог ещё секунду отдаваться из OPcache со старым содержимым:
+        // при revalidate_freq > 0 первый рендер после сохранения показывал прежние цвета.
+        // The fresh file could still be served from OPcache for a second: with
+        // revalidate_freq > 0 the first render after saving showed old colours.
+        clearstatcache(true, $file);
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
         return ['ok' => true, 'detail' => 'сохранено'];
     }
 

@@ -20,7 +20,7 @@ require_once __DIR__ . '/lib/Admin.php';
 return [
     'id' => 'admin',
     'contract' => 1,
-    'version' => '1.7.0',
+    'version' => '1.7.1',
     'name' => ['ru' => 'Панель управления', 'en' => 'Control panel'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -74,6 +74,17 @@ return [
             if (is_file($preview)) {
                 $html .= '<script defer src="' . htmlspecialchars(
                     Request::url('modules/admin/preview.js') . '?v=' . (string)filemtime($preview),
+                    ENT_QUOTES
+                ) . '"></script>';
+            }
+            // Скрипт сохранения отправляет форму настроек модуля без перезагрузки
+            // и показывает итог на месте. Без него форма сохраняется как раньше.
+            // The save script posts the module settings form without a reload and
+            // shows the result in place. Without it the form saves as before.
+            $save = BASE_PATH . '/modules/admin/save.js';
+            if (is_file($save)) {
+                $html .= '<script defer src="' . htmlspecialchars(
+                    Request::url('modules/admin/save.js') . '?v=' . (string)filemtime($save),
                     ENT_QUOTES
                 ) . '"></script>';
             }

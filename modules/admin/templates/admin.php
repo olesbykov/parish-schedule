@@ -179,11 +179,17 @@ $token = htmlspecialchars($csrf, ENT_QUOTES);
                     · <?= Lang::t('admin.set.willcreate') ?>
                 <?php endif; ?>
             </p>
-            <form method="post" action="<?= htmlspecialchars($base . '&tab=module&id=' . urlencode($id), ENT_QUOTES) ?>" class="admin-form">
+            <form method="post" action="<?= htmlspecialchars($base . '&tab=module&id=' . urlencode($id), ENT_QUOTES) ?>" class="admin-form" data-ajax-save>
                 <input type="hidden" name="action" value="save">
                 <input type="hidden" name="csrf" value="<?= $token ?>">
                 <input type="hidden" name="id" value="<?= htmlspecialchars($id, ENT_QUOTES) ?>">
                 <?= $schema_html ?? '' ?>
+                <?php // Сообщение о сохранении без перезагрузки: скрипт панели пишет сюда
+                      // итог, а без скрипта страница возвращается обычным POST с тем же
+                      // сообщением наверху.
+                      // The save result without a reload: the panel script writes here, while
+                      // without it the page returns through a plain POST with the same note. ?>
+                <div class="admin-note" data-save-note hidden></div>
                 <div class="admin-actions">
                     <button type="submit" class="admin-btn admin-btn-main"><?= Lang::t('admin.set.save') ?></button>
                     <a class="admin-btn" href="<?= htmlspecialchars($base, ENT_QUOTES) ?>"><?= Lang::t('admin.cancel') ?></a>

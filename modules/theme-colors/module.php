@@ -21,7 +21,7 @@ return [
     'contract' => 1,
     // The version is part of the cache key: a code change resets cached pages.
     // Версия входит в ключ кеша: правка кода сбрасывает закешированные страницы.
-    'version' => '1.0.2',
+    'version' => '1.0.3',
     'name' => ['ru' => 'Цвета сайта', 'en' => 'Site colours'],
     'settings_file' => 'config.php',
     'needs' => [],
@@ -47,6 +47,7 @@ return [
         'primary' => [
             'type' => 'text',
             'label' => ['ru' => 'Основной цвет', 'en' => 'Primary colour'],
+            'css_var' => '--primary',
             'hint' => [
                 'ru' => 'Например #56798c. Пусто — берётся из набора.',
                 'en' => 'For example #56798c. Empty takes the preset value.',
@@ -55,6 +56,7 @@ return [
         'secondary' => [
             'type' => 'text',
             'label' => ['ru' => 'Дополнительный цвет', 'en' => 'Secondary colour'],
+            'css_var' => '--secondary',
             'hint' => [
                 'ru' => 'Например #b95f43. Пусто — берётся из набора.',
                 'en' => 'For example #b95f43. Empty takes the preset value.',
@@ -63,31 +65,37 @@ return [
         'bg' => [
             'type' => 'text',
             'label' => ['ru' => 'Фон страницы', 'en' => 'Page background'],
+            'css_var' => '--bg',
             'hint' => ['ru' => 'Например #fff7e8.', 'en' => 'For example #fff7e8.'],
         ],
         'nav' => [
             'type' => 'text',
             'label' => ['ru' => 'Фон шапки и меню', 'en' => 'Header and menu background'],
+            'css_var' => '--nav',
             'hint' => ['ru' => 'Например #f2d9a6.', 'en' => 'For example #f2d9a6.'],
         ],
         'surface' => [
             'type' => 'text',
             'label' => ['ru' => 'Фон плашек и переключателей', 'en' => 'Chips and switcher background'],
+            'css_var' => '--surface',
             'hint' => ['ru' => 'Например #fffcf6.', 'en' => 'For example #fffcf6.'],
         ],
         'text' => [
             'type' => 'text',
             'label' => ['ru' => 'Основной текст', 'en' => 'Body text'],
+            'css_var' => '--text',
             'hint' => ['ru' => 'Например #354052.', 'en' => 'For example #354052.'],
         ],
         'muted' => [
             'type' => 'text',
             'label' => ['ru' => 'Приглушённый текст', 'en' => 'Muted text'],
+            'css_var' => '--muted',
             'hint' => ['ru' => 'Например #6b625a.', 'en' => 'For example #6b625a.'],
         ],
         'line' => [
             'type' => 'text',
             'label' => ['ru' => 'Разделители', 'en' => 'Dividers'],
+            'css_var' => '--line',
             'hint' => [
                 'ru' => 'Например rgba(185,95,67,.15). Пусто — из дополнительного цвета.',
                 'en' => 'For example rgba(185,95,67,.15). Empty derives from secondary.',
@@ -96,6 +104,7 @@ return [
         'card' => [
             'type' => 'text',
             'label' => ['ru' => 'Фон карточек событий', 'en' => 'Event card background'],
+            'css_var' => '--card',
             'hint' => [
                 'ru' => 'Например rgba(86,121,140,.05).',
                 'en' => 'For example rgba(86,121,140,.05).',
@@ -104,6 +113,7 @@ return [
         'hero_height' => [
             'type' => 'number',
             'label' => ['ru' => 'Высота первого экрана, %', 'en' => 'First screen height, %'],
+            'css_var' => '--hero-min-height',
             'default' => 0,
             'hint' => [
                 'ru' => 'От 65 до 100: сколько высоты окна занимает первый экран. 0 — не менять, остаётся значение из config.php.',

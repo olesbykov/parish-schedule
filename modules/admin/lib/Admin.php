@@ -30,6 +30,13 @@ final class Admin
         // Actions run before any output: otherwise a Location header can no longer be sent.
         $action = $_POST['action'] ?? null;
         if (is_string($action) && $action !== '') {
+            // Сохранение из формы модуля скрипт панели отправляет без перезагрузки:
+            // в ответ приходит JSON, а не страница с редиректом.
+            // The panel script saves the module form without a reload: the answer is
+            // JSON rather than a page with a redirect.
+            if ($action === 'save' && self::isAjax()) {
+                self::saveAjax();
+            }
             self::handle($action, $ctx);
             self::redirect(self::back());
         }
@@ -466,6 +473,65 @@ final class Admin
             self::flash(false, 'модуль не найден');
             return;
         }
+        $result = self::writeModuleSettings($id, $manifest);
+        self::flash($result['ok'], $result['ok']
+            ? Lang::t('admin.saved', ['module' => $id])
+            : $result['detail']);
+    }
+
+    /**
+     * Save module settings and answer the script with JSON.
+     * Сохраняет настройки модуля и отвечает скрипту JSON-ом.
+     *
+     * Same CSRF and password rules as the plain form: the AJAX path is only a
+     * different way to deliver the answer, not a second door into the settings.
+     * Те же проверки токена и пароля, что у обычной формы: AJAX — только другой
+     * способ доставить ответ, а не вторая дверь к настройкам.
+     */
+    private static function saveAjax(): never
+    {
+        if (!Auth::check()) {
+            self::json(['ok' => false, 'text' => Lang::t('admin.err.auth')]);
+        }
+        if (!Auth::csrfOk($_POST['csrf'] ?? null)) {
+            self::json(['ok' => false, 'text' => Lang::t('admin.err.csrf')]);
+        }
+        $id = self::moduleId();
+        $manifest = Modules::instance()->manifests()[$id] ?? null;
+        if ($manifest === null) {
+            self::json(['ok' => false, 'text' => 'модуль не найден']);
+        }
+        $result = self::writeModuleSettings($id, $manifest);
+        $payload = [
+            'ok' => $result['ok'],
+            'text' => $result['ok']
+                ? Lang::t('admin.saved', ['module' => $id])
+                : $result['detail'],
+        ];
+        if ($result['ok']) {
+            // Значения возвращаются, чтобы форма показала ровно то, что легло в
+            // config.php: сохранённые числа и обрезанные пробелы. Пароли и токены
+            // не уходят даже в ответ.
+            // The values come back so the form shows exactly what was written to
+            // config.php: saved numbers and trimmed spaces. Passwords and tokens are
+            // never sent, not even in the answer.
+            $payload['values'] = self::safeValues(
+                (array)($manifest['schema'] ?? []),
+                Settings::read($id)
+            );
+        }
+        self::json($payload);
+    }
+
+    /**
+     * Write one module's settings from the submitted form.
+     * Записывает настройки одного модуля из присланной формы.
+     *
+     * @param array<string, mixed> $manifest
+     * @return array{ok: bool, detail: string}
+     */
+    private static function writeModuleSettings(string $id, array $manifest): array
+    {
         $schema = (array)($manifest['schema'] ?? []);
         $current = Settings::read($id);
         $submitted = $_POST['settings'] ?? [];
@@ -484,9 +550,80 @@ final class Admin
         // Keys the schema does not know are kept: a person may have written them by hand.
         $merged = array_replace($current, $values);
         $result = Settings::write($id, $merged);
-        self::flash($result['ok'], $result['ok']
-            ? Lang::t('admin.saved', ['module' => $id])
-            : $result['detail']);
+        if ($result['ok']) {
+            // Настройки модуля меняют и HTML (цвета, блоки), поэтому кеш страниц и
+            // фрагментов сбрасывается сразу: иначе сохранённые цвета появились бы на
+            // сайте только после clear-cache или истечения ttl.
+            // Module settings change HTML too (colours, blocks), so page and fragment
+            // caches are dropped at once: otherwise saved colours would show on the site
+            // only after a clear-cache or when the ttl runs out.
+            self::flushSiteCache();
+        }
+        return $result;
+    }
+
+    /**
+     * Values safe to echo back into the form: no secrets, no password fields.
+     * Значения, которые можно вернуть в форму: без секретов и полей пароля.
+     *
+     * @param array<string, mixed> $schema
+     * @param array<string, mixed> $values
+     * @return array<string, mixed>
+     */
+    private static function safeValues(array $schema, array $values): array
+    {
+        $out = [];
+        foreach ($schema as $key => $field) {
+            if (!is_string($key) || !is_array($field)) {
+                continue;
+            }
+            $type = (string)($field['type'] ?? 'text');
+            if ($type === 'secret' || $type === 'password' || $type === 'list') {
+                continue;
+            }
+            if (array_key_exists($key, $values)) {
+                $out[$key] = $values[$key];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Is this request the panel script rather than a plain form submit?
+     * Это запрос скрипта панели, а не обычная отправка формы?
+     */
+    private static function isAjax(): bool
+    {
+        return (string)($_POST['ajax'] ?? '') === '1'
+            || strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'fetch';
+    }
+
+    /**
+     * Answer with JSON and stop: the page around it is not built.
+     * Отвечает JSON-ом и завершает работу: страница вокруг не собирается.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private static function json(array $payload): never
+    {
+        if (!headers_sent()) {
+            http_response_code(200);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+        }
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    /**
+     * Drop rendered pages and fragments without touching the calendar feed.
+     * Сбрасывает собранные страницы и фрагменты, не трогая календарь.
+     */
+    private static function flushSiteCache(): void
+    {
+        $root = Config::path('cache');
+        (new PageCache($root))->flush();
+        (new Cache($root))->flush();
     }
 
     /**
