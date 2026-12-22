@@ -118,6 +118,9 @@ function writeConfig(string $root, array $values): bool
     if ($values['brandLogo'] !== '') {
         $php .= "const BRAND_LOGO = " . var_export($values['brandLogo'], true) . ";\n";
     }
+    if ($values['brandFavicon'] !== '') {
+        $php .= "const BRAND_FAVICON = " . var_export($values['brandFavicon'], true) . ";\n";
+    }
     if ($values['colors'] !== []) {
         $php .= "\n// Цвета сайта; отсутствующие берут значения из theme/style.css.\n"
             . "// Site colours; missing keys take their value from theme/style.css.\n"
@@ -465,7 +468,7 @@ function normalizeLogoRef(string $value): ?string
     if ($path === '' || str_contains($path, '..')) {
         return null;
     }
-    if (preg_match('~^[\w./-]+\.(png|jpe?g|svg|webp)$~i', $path) !== 1) {
+    if (preg_match('~^[\w./-]+\.(png|jpe?g|svg|webp|ico)$~i', $path) !== 1) {
         return null;
     }
     // cache/ и logs/ закрыты от веба правилами .htaccess: картинка оттуда не
@@ -525,6 +528,51 @@ function saveLogoUpload(string $root, array $file, array &$errors): string
     // The name follows the contents: re-uploading the same file adds no copy,
     // and a new logo gets a new address instead of sticking in the browser cache.
     $name = 'logo-' . substr((string)hash_file('sha256', $tmp), 0, 12) . '.' . $extension;
+    if (!is_file($root . '/data/' . $name) && !@move_uploaded_file($tmp, $root . '/data/' . $name)) {
+        $errors[] = 'Не удалось сохранить data/' . $name . ' — проверьте права на папку';
+        return '';
+    }
+    return 'data/' . $name;
+}
+
+/**
+ * Store an uploaded favicon in data/ and return its path, or '' when nothing came.
+ * Сохраняем загруженный значок в data/ и возвращаем путь; '' — если файла не было.
+ *
+ * PNG and ICO only: SVG is not accepted as an upload for the same reason as a logo.
+ * Только PNG и ICO: SVG файлом не принимается по той же причине, что и логотип.
+ *
+ * @param array<string, mixed> $file entry from $_FILES
+ * @param list<string> $errors collected messages
+ */
+function saveFaviconUpload(string $root, array $file, array &$errors): string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return '';
+    }
+    if (($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
+        $errors[] = 'Значок не загрузился / The icon was not uploaded';
+        return '';
+    }
+    $tmp = (string)$file['tmp_name'];
+    if ((int)($file['size'] ?? 0) > 512 * 1024) {
+        $errors[] = 'Значок больше 512 КБ / The icon is larger than 512 KB';
+        return '';
+    }
+    $extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $types = [
+        'png' => IMAGETYPE_PNG,
+        'ico' => IMAGETYPE_ICO,
+    ];
+    $info = @getimagesize($tmp);
+    if (!isset($types[$extension]) || $info === false || ($info[2] ?? 0) !== $types[$extension]) {
+        $errors[] = 'Значок: нужен файл PNG или ICO / The icon must be a PNG or ICO image';
+        return '';
+    }
+    if (!is_dir($root . '/data')) {
+        @mkdir($root . '/data', 0775, true);
+    }
+    $name = 'favicon-' . substr((string)hash_file('sha256', $tmp), 0, 12) . '.' . $extension;
     if (!is_file($root . '/data/' . $name) && !@move_uploaded_file($tmp, $root . '/data/' . $name)) {
         $errors[] = 'Не удалось сохранить data/' . $name . ' — проверьте права на папку';
         return '';
@@ -673,6 +721,7 @@ $values = [
     'notfoundCopyright' => false,
     'brandMode' => 'text',
     'brandLogo' => '',
+    'brandFavicon' => '',
     'colors' => [],
     'heroHeight' => 100,
     // Значки, уже лежащие в data/favicon/: форма показывает их, а не просит заново.
@@ -735,6 +784,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === '2' && !$installed && $bl
     // In the name-only mode no logo is asked for or required: an empty value
     // simply does not reach config.php.
     $values['brandLogo'] = $logo;
+
+    // Значок сайта: загруженный файл важнее строки в поле, как и у логотипа.
+    // Site icon: an uploaded file wins over the field, as with the logo.
+    $favicon = saveFaviconUpload($root, $_FILES['favicon_single'] ?? [], $errors);
+    if ($favicon === '') {
+        $faviconInput = trim((string)($_POST['brandFavicon'] ?? ''));
+        $normalized = normalizeLogoRef($faviconInput);
+        if ($normalized === null) {
+            $errors[] = 'Значок: путь вида favicon.png, файл из data/ или полный адрес https://… / '
+                . 'The icon must be a path like favicon.png, a file in data/ or a full https://… address: ' . $faviconInput;
+            $normalized = '';
+        }
+        $favicon = $normalized;
+    }
+    $values['brandFavicon'] = $favicon;
 
     // Значки сайта загружаются вместе с логотипом: имена файлов фиксированы, поэтому
     // повторная отправка формы после ошибки не теряет уже загруженные варианты —
@@ -1116,6 +1180,15 @@ $languages = ['ru' => 'Русский', 'en' => 'English'];
                             или адресом.<br>PNG, JPEG or WebP up to 2 MB; the file is stored in <code>data/</code> and
                             wins over the path. SVG is not accepted as an upload, as it may carry a script — reference
                             it by path or address.</span>
+                    </div>
+                    <div style="flex-basis:100%">
+                        <label for="brandFavicon">Значок сайта · Favicon</label>
+                        <input type="text" id="brandFavicon" name="brandFavicon" value="<?= htmlspecialchars($values['brandFavicon'], ENT_QUOTES, 'UTF-8') ?>" placeholder="data/favicon.png">
+                        <span class="hint">Путь от корня сайта или полный адрес https://… Пусто — берётся логотип, а без логотипа рисуется значок в цвете заголовков.<br>Path from the site root or a full https://… address. Empty uses the logo; with no logo an icon in the heading colour is drawn.</span>
+
+                        <label for="favicon_single">…или загрузите файл · …or upload a file</label>
+                        <input type="file" id="favicon_single" name="favicon_single" accept="image/png,image/x-icon,image/vnd.microsoft.icon,.ico">
+                        <span class="hint">PNG или ICO до 512 КБ; файл сохранится в <code>data/</code>.<br>PNG or ICO up to 512 KB; the file is stored in <code>data/</code>.</span>
                     </div>
                 </div>
 

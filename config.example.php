@@ -192,6 +192,16 @@ const BRAND_MODE = 'text';
 // The cache/ and logs/ folders are closed by .htaccess, so an image there never loads.
 const BRAND_LOGO = '';
 
+// Значок сайта (favicon): путь от корня сайта или полный адрес https://…
+// Если не задан, берётся BRAND_LOGO; если нет и логотипа — движок рисует
+// квадратный SVG со скруглёнными углами в цвете заголовков с первой буквой
+// названия. Готовые файлы в FAVICON_DIR важнее этой настройки.
+// The site icon (favicon): a path from the site root or a full https://… address.
+// When empty, BRAND_LOGO is used instead; with no logo either the engine draws a
+// rounded square SVG in the heading colour with the first letter of the site name.
+// Ready files in FAVICON_DIR take precedence over this setting.
+const BRAND_FAVICON = '';
+
 // Показывать меню ещё и в подвале.
 // Show the menu in the footer as well.
 const MENU_IN_FOOTER = true;

@@ -135,6 +135,10 @@ The settings a parish usually touches:
   PNG, JPEG or WebP in `data/`, which is the one folder it keeps open to the web;
   `cache/` is closed, so an image there never loads. SVG is accepted by path or
   address only: as an upload it could carry a script
+- `BRAND_FAVICON` — the site icon: a path from the site root or a full
+  `https://…` address. Empty takes `BRAND_LOGO`; with no logo either the engine
+  draws a rounded square SVG in the heading colour with the first letter of the
+  site name. Ready files in `FAVICON_DIR` take precedence over this setting
 - `FONTS_URL` — leave empty to use the system fonts
 - `FAVICON_DIR` — folder with ready-made icons; a `<link>` tag appears only for
   files that exist. The names are fixed: `favicon.ico`, `favicon-96x96.png`,

@@ -133,6 +133,24 @@ final class SiteSettings
                     'en' => 'The first screen. Colours and fonts live in config.php and in the site colours module.',
                 ],
                 'fields' => [
+                    'BRAND_LOGO' => [
+                        'type' => 'text',
+                        'label' => ['ru' => 'Логотип', 'en' => 'Logo'],
+                        'default' => '',
+                        'hint' => [
+                            'ru' => 'Путь от корня сайта (data/logo.png) или полный адрес https://…. Пустое поле — логотипа нет.',
+                            'en' => 'A path from the site root (data/logo.png) or a full https://… address. Empty means no logo.',
+                        ],
+                    ],
+                    'BRAND_FAVICON' => [
+                        'type' => 'text',
+                        'label' => ['ru' => 'Значок сайта (favicon)', 'en' => 'Site icon (favicon)'],
+                        'default' => '',
+                        'hint' => [
+                            'ru' => 'Путь или адрес файла значка. Пусто — берётся логотип, а без логотипа движок рисует значок в цвете заголовков с первой буквой названия.',
+                            'en' => 'A path or address of the icon file. Empty uses the logo; with no logo the engine draws an icon in the heading colour with the first letter of the site name.',
+                        ],
+                    ],
                     'HERO_MIN_HEIGHT' => [
                         'type' => 'number',
                         'label' => ['ru' => 'Высота первого экрана, %', 'en' => 'First screen height, %'],
@@ -468,6 +486,26 @@ final class SiteSettings
                 return ['ok' => false, 'detail' => Lang::t('admin.err.nofile', ['path' => $value])];
             }
             return ['ok' => true, 'value' => ltrim($value, '/')];
+        }
+        if ($key === 'BRAND_LOGO' || $key === 'BRAND_FAVICON') {
+            if ($value === '') {
+                return ['ok' => true, 'value' => ''];
+            }
+            if (preg_match('~^https?://~i', $value) === 1) {
+                if (filter_var($value, FILTER_VALIDATE_URL) === false) {
+                    return ['ok' => false, 'detail' => Lang::t('admin.err.url')];
+                }
+                return ['ok' => true, 'value' => $value];
+            }
+            $path = ltrim($value, '/');
+            if (str_contains($path, '..') || preg_match('~^[a-z]+:~i', $path) === 1
+                || preg_match('~^(cache|logs)/~', $path) === 1) {
+                return ['ok' => false, 'detail' => Lang::t('admin.err.path')];
+            }
+            if (!is_file(BASE_PATH . '/' . $path)) {
+                return ['ok' => false, 'detail' => Lang::t('admin.err.nofile', ['path' => $value])];
+            }
+            return ['ok' => true, 'value' => $path];
         }
         return ['ok' => true, 'value' => $value];
     }

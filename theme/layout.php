@@ -144,7 +144,15 @@ $favicons = Config::favicons();
 ?>
 <script>document.documentElement.className += ' js';</script>
 <?php foreach ($favicons as $favicon): ?>
-<link rel="<?= h($favicon['rel']) ?>" href="<?= h(Request::url($favicon['href'])) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
+<?php
+// Готовый data URI и полный адрес отдаются браузеру как есть; путь от корня
+// сайта превращается в адрес, иначе он сломался бы на глубокой странице.
+// A ready data URI and a full address go as is; a site-root path becomes an URL.
+$faviconHref = (string)$favicon['href'];
+$faviconAbsolute = preg_match('~^https?://~i', $faviconHref) === 1
+    || str_starts_with($faviconHref, 'data:');
+?>
+<link rel="<?= h($favicon['rel']) ?>" href="<?= h($faviconAbsolute ? $faviconHref : Request::url($faviconHref)) ?>" sizes="<?= h($favicon['sizes']) ?>" type="<?= h($favicon['type']) ?>">
 <?php endforeach; ?>
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($description) ?>">

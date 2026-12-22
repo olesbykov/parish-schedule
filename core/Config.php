@@ -541,11 +541,11 @@ final class Config
         // a foreign URL cannot be checked, and a tag with a broken link is worse than none.
         $dir = trim(self::string('FAVICON_DIR', 'data/favicon'), '/');
         if ($dir === '' || preg_match('~^https?://~i', $dir) === 1) {
-            return [];
+            $dir = '';
         }
 
         $out = [];
-        foreach (self::FAVICON_FILES as $variant) {
+        foreach ($dir === '' ? [] : self::FAVICON_FILES as $variant) {
             $file = BASE_PATH . '/' . $dir . '/' . $variant['file'];
             if (!is_file($file)) {
                 continue;
@@ -561,7 +561,118 @@ final class Config
                 'type' => $variant['type'],
             ];
         }
-        return $out;
+        if ($out !== []) {
+            return $out;
+        }
+        return self::fallbackFavicons();
+    }
+
+    /**
+     * Favicon when the folder holds no ready-made icons: BRAND_FAVICON, then the
+     * logo, then a square rounded SVG in the heading colour with the first letter
+     * of the site name.
+     * Значок, когда в папке нет готовых файлов: BRAND_FAVICON, затем логотип,
+     * затем квадратный SVG со скруглёнными углами в цвете заголовков с первой
+     * буквой названия сайта.
+     *
+     * @return array<int, array{href: string, rel: string, sizes: string, type: string}>
+     */
+    private static function fallbackFavicons(): array
+    {
+        foreach (['BRAND_FAVICON', 'BRAND_LOGO'] as $name) {
+            $ref = self::brandRef($name);
+            if ($ref !== null) {
+                return [[
+                    'href' => $ref['href'],
+                    'rel' => 'icon',
+                    'sizes' => 'any',
+                    'type' => $ref['type'],
+                ]];
+            }
+        }
+        return [self::generatedFavicon()];
+    }
+
+    /**
+     * BRAND_FAVICON or BRAND_LOGO as an icon reference: a full https://… address
+     * or an existing file inside the site.
+     * Ссылка BRAND_FAVICON или BRAND_LOGO как значок: полный адрес https://… или
+     * существующий файл внутри сайта.
+     *
+     * @return array{href: string, type: string}|null
+     */
+    private static function brandRef(string $name): ?array
+    {
+        $path = trim(self::string($name, ''));
+        if ($path === '') {
+            return null;
+        }
+        if (preg_match('~^https?://~i', $path) === 1) {
+            return ['href' => $path, 'type' => self::iconType($path)];
+        }
+        $relative = ltrim($path, '/');
+        if ($relative === '' || str_contains($relative, '..')
+            || preg_match('~^(cache|logs)/~', $relative) === 1) {
+            return null;
+        }
+        $file = BASE_PATH . '/' . $relative;
+        if (!is_file($file)) {
+            return null;
+        }
+        return [
+            // Метка времени сбрасывает кеш браузера после замены файла.
+            'href' => $relative . '?v=' . (int)filemtime($file),
+            'type' => self::iconType($relative),
+        ];
+    }
+
+    /** MIME type of an icon by its file extension. */
+    private static function iconType(string $path): string
+    {
+        $urlPath = parse_url($path, PHP_URL_PATH);
+        $ext = strtolower(pathinfo(is_string($urlPath) ? $urlPath : $path, PATHINFO_EXTENSION));
+        return match ($ext) {
+            'svg' => 'image/svg+xml',
+            'png' => 'image/png',
+            'ico' => 'image/x-icon',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            default => 'image/x-icon',
+        };
+    }
+
+    /**
+     * Generated icon: a rounded square in the heading colour with the first letter
+     * of the site name. Returned as an inline SVG data URI so no file is needed.
+     * Сгенерированный значок: скруглённый квадрат в цвете заголовков с первой
+     * буквой названия. Отдаётся как data URI SVG, чтобы не создавать файл.
+     *
+     * @return array{href: string, rel: string, sizes: string, type: string}
+     */
+    private static function generatedFavicon(): array
+    {
+        $colors = self::themeColors();
+        $bg = $colors['--secondary'] ?? '#b95f43';
+        $rgb = self::parseColor($bg);
+        if ($rgb === null) {
+            $bg = '#b95f43';
+            $rgb = [185, 95, 67];
+        }
+        $fg = self::readableOn($rgb);
+        $letter = mb_strtoupper(mb_substr(self::siteName(), 0, 1));
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            . '<rect width="64" height="64" rx="14" fill="' . $bg . '"/>'
+            . '<text x="32" y="33" text-anchor="middle" dominant-baseline="middle" '
+            . 'font-family="Georgia, Times, serif" font-weight="700" font-size="34" fill="' . $fg . '">'
+            . htmlspecialchars($letter, ENT_XML1 | ENT_QUOTES, 'UTF-8')
+            . '</text></svg>';
+        return [
+            'href' => 'data:image/svg+xml,' . rawurlencode($svg),
+            'rel' => 'icon',
+            'sizes' => 'any',
+            'type' => 'image/svg+xml',
+        ];
     }
 
     /**
